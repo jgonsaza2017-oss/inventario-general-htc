@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTC • Tablero Central (33 PDV + Bodega)</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --border: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --primary: #22c55e;
+      --accent: #38bdf8; --warn: #f59e0b; --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 18px; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+    button { padding: 9px 14px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .btn-accent { background: var(--accent); color: #082f49; }
+    .btn-primary { background: var(--primary); color: #052e16; }
+    .btn-danger { background: var(--danger); color: #fff; font-size: 0.78rem; padding: 6px 10px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .kpi-val { font-size: 1.35rem; font-weight: 800; color: var(--accent); }
+    .kpi-lbl { font-size: 0.75rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .neg { color: var(--danger); font-weight: 700; }
+    .pos { color: var(--primary); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1 style="margin:0;font-size:1.3rem;">📊 Tablero Central • Inventario General HTC</h1>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-accent" onclick="cargar()">🔄 Actualizar datos</button>
+        <button class="btn-primary" onclick="recalcular()">🧮 Generar CONSOLIDADO en Sheet</button>
+      </div>
+    </header>
+
+    <div class="kpis">
+      <div class="card" style="margin:0;"><div id="kTeo" class="kpi-val">0</div><div class="kpi-lbl">Teórico LIKE (Unid.)</div></div>
+      <div class="card" style="margin:0;"><div id="kFis" class="kpi-val">0</div><div class="kpi-lbl">Físico Final (Unid.)</div></div>
+      <div class="card" style="margin:0;"><div id="kFal" class="kpi-val" style="color:var(--danger);">0</div><div class="kpi-lbl">Faltantes (Unid.)</div></div>
+      <div class="card" style="margin:0;"><div id="kSob" class="kpi-val" style="color:var(--primary);">0</div><div class="kpi-lbl">Sobrantes (Unid.)</div></div>
+      <div class="card" style="margin:0;"><div id="kDif" class="kpi-val">$0</div><div class="kpi-lbl">Valor Total Dif.</div></div>
+      <div class="card" style="margin:0;"><div id="kCob" class="kpi-val" style="color:var(--warn);">$0</div><div class="kpi-lbl">Cobro Total (1.2x)</div></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 10px 0;font-size:1rem;">Resumen por Tienda (33 PDV + Bodega Principal)</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Tienda</th>
+              <th class="num">Teórico</th>
+              <th class="num">Día 4</th>
+              <th class="num">Día 5</th>
+              <th class="num">Faltantes</th>
+              <th class="num">Sobrantes</th>
+              <th class="num">Valor Dif.</th>
+              <th class="num">Cobro 1.2x</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tbTiendas"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 10px 0;font-size:1rem;">Sesiones Activas &amp; Auditoría Manual</h2>
+      <div id="boxManual" style="font-size:0.85rem;color:var(--muted);margin-bottom:10px;"></div>
+      <div id="boxSesiones" style="font-size:0.85rem;"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxX584VkJPH8Hrm5Rrn6ikWSx1fn1G3T2_rTE6U3-guQ3TW-AwO8Nal6wAKk30s3FwK_w/exec";
+    const fmt = n => "$" + Math.round(Number(n) || 0).toLocaleString("es-CO");
+
+    async function cargar() {
+      const res = await fetch(`${API_URL}?accion=resumen`);
+      const data = await res.json();
+      if (!data.ok) { alert(data.error); return; }
+
+      const t = data.totalGeneral;
+      document.getElementById("kTeo").textContent = t.totalTeorico;
+      document.getElementById("kFis").textContent = t.totalFisico;
+      document.getElementById("kFal").textContent = t.totalFaltantes;
+      document.getElementById("kSob").textContent = t.totalSobrantes;
+      document.getElementById("kDif").textContent = fmt(t.totalValorDif);
+      document.getElementById("kCob").textContent = fmt(t.totalCobro);
+
+      document.getElementById("tbTiendas").innerHTML = (data.resumenTiendas || []).map(r => `
+        <tr>
+          <td><strong>${r.tienda}</strong></td>
+          <td class="num">${r.teorico}</td>
+          <td class="num">${r.fisico_d4}</td>
+          <td class="num">${r.hallazgo_d5}</td>
+          <td class="num neg">${r.faltantes_unid}</td>
+          <td class="num pos">${r.sobrantes_unid}</td>
+          <td class="num ${r.valor_total_dif < 0 ? 'neg' : 'pos'}">${fmt(r.valor_total_dif)}</td>
+          <td class="num" style="color:var(--warn);font-weight:700;">${fmt(r.cobro_1_2)}</td>
+          <td><button class="btn-danger" onclick="desbloquear('${r.tienda.replace(/'/g,"")}')">Desbloquear</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="9" style="color:var(--muted);">Sin datos todavía. Carga BASE_TEORICA en tu Google Sheet.</td></tr>`;
+
+      const m = data.auditoriaManual || {};
+      document.getElementById("boxManual").innerHTML =
+        `Pistoleo rápido: <strong>${m.pistoleo || 0}</strong> • Manual (Código no leído): <strong>${m.manualNoLeido || 0}</strong> • Manual (Está en cinta): <strong>${m.manualCinta || 0}</strong>`;
+
+      const ses = data.sesionesActivas || [];
+      document.getElementById("boxSesiones").innerHTML = ses.length
+        ? ses.map(s => `• <strong>${s.tienda}</strong> — ${s.usuario} (${s.modo})`).join("<br>")
+        : "No hay sesiones activas en este momento.";
+    }
+
+    async function desbloquear(tienda) {
+      if (!confirm(`¿Liberar todas las sesiones activas de ${tienda}?`)) return;
+      await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "desbloquear_tienda", tienda }) });
+      cargar();
+    }
+
+    async function recalcular() {
+      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "recalcular_consolidado" }) });
+      const data = await res.json();
+      alert(data.ok ? `CONSOLIDADO actualizado (${data.totalFilas} filas).` : data.error);
+      cargar();
+    }
+
+    cargar();
+  </script>
+</body>
+</html>

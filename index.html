@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HTC • Inventario General</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --border: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --primary: #22c55e;
+      --accent: #38bdf8; --warn: #f59e0b; --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .container { max-width: 540px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    header h1 { font-size: 1.05rem; margin: 0; }
+    .badge { font-size: 0.72rem; padding: 4px 8px; border-radius: 999px; font-weight: 700; background: #064e3b; color: #6ee7b7; }
+    .badge.offline { background: #78350f; color: #fde68a; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 11px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-size: 0.95rem;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    button { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: #052e16; }
+    .btn-accent { background: var(--accent); color: #082f49; }
+    .btn-danger { background: var(--danger); color: #fff; font-size: 0.8rem; padding: 7px 10px; width: auto; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .stat-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+    .stat-val { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+    .stat-lbl { font-size: 0.7rem; color: var(--muted); }
+    .hidden { display: none !important; }
+    .manual-alert {
+      margin-top: 10px; padding: 10px; border-radius: 8px;
+      background: #451a03; border: 1px solid var(--warn);
+    }
+    .manual-alert p { margin: 0 0 8px 0; font-size: 0.82rem; color: #fde68a; font-weight: 600; }
+    .chip-row { display: flex; gap: 8px; }
+    .chip {
+      flex: 1; padding: 9px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .chip.active { background: var(--warn); color: #451a03; border-color: #fbbf24; }
+    .list { max-height: 280px; overflow-y: auto; margin-top: 8px; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 9px 6px; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+    .item-meta { font-size: 0.72rem; color: var(--muted); }
+    .pill { font-size: 0.68rem; padding: 2px 6px; border-radius: 6px; font-weight: 700; }
+    .pill.manual { background: #78350f; color: #fde68a; }
+    .pill.sobrante { background: #4c1d95; color: #ddd6fe; }
+    .pill.faltante { background: #7f1d1d; color: #fecaca; }
+    .pill.ok { background: #064e3b; color: #6ee7b7; }
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; border: 1px solid var(--primary); color: var(--text);
+      padding: 10px 16px; border-radius: 999px; font-size: 0.85rem; display: none; z-index: 99;
+    }
+    .toast.error { border-color: var(--danger); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 id="appTitle">📦 Inventario General HTC</h1>
+      <span id="statusBadge" class="badge">En línea</span>
+    </header>
+
+    <!-- LOGIN POR CÓDIGO -->
+    <div id="viewLogin" class="card">
+      <h2 style="font-size:1rem;margin-top:0;">Ingreso por Código de Tienda</h2>
+      <div style="margin-bottom:10px;">
+        <label for="loginCodigo">Código único (Día 4 o Día 5)</label>
+        <input id="loginCodigo" type="text" placeholder="Ej: BOSA-D4-402" style="text-transform:uppercase;" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <label for="loginUsuario">Tu nombre completo</label>
+        <input id="loginUsuario" type="text" placeholder="Ej: Johan González / Oscar" />
+      </div>
+      <button id="btnIngresar" class="btn-primary">Entrar a la tienda</button>
+      <p id="loginError" style="color:var(--danger);font-size:0.82rem;margin:8px 0 0 0;"></p>
+    </div>
+
+    <!-- BARRA SESIÓN ACTIVA -->
+    <div id="barSesion" class="card hidden" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;">
+      <div>
+        <div id="lblTienda" style="font-weight:800;font-size:0.95rem;"></div>
+        <div id="lblSesionMeta" class="item-meta"></div>
+      </div>
+      <button id="btnSalir" class="btn-danger">Liberar</button>
+    </div>
+
+    <!-- MODO DÍA 4 -->
+    <div id="viewDia4" class="hidden">
+      <div class="card">
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label for="zona">Zona</label>
+            <select id="zona">
+              <option value="Vitrina">Vitrina</option>
+              <option value="Bodega">Bodega</option>
+              <option value="Accesorios">Accesorios</option>
+              <option value="Obsoleto >130d">Obsoleto &gt;130d</option>
+              <option value="Garantía / RMA">Garantía / RMA</option>
+            </select>
+          </div>
+          <div>
+            <label for="cantidad">Cantidad</label>
+            <input id="cantidad" type="number" min="1" value="1" />
+          </div>
+        </div>
+
+        <label for="codigoInput">Escanear IMEI / Serial / Código</label>
+        <input id="codigoInput" type="text" autocomplete="off" placeholder="Pistolea aquí..." />
+
+        <!-- AVISO AUTOMÁTICO DE ESCRITURA MANUAL (2 OPCIONES) -->
+        <div id="manualAlert" class="manual-alert hidden">
+          <p>✍️ Escritura manual detectada. Selecciona el motivo y continúa escribiendo:</p>
+          <div class="chip-row">
+            <button type="button" class="chip" data-motivo="NO_LEIDO">Código no leído</button>
+            <button type="button" class="chip" data-motivo="EN_CINTA">Está en cinta</button>
+          </div>
+        </div>
+
+        <button id="btnRegistrarD4" class="btn-primary" style="margin-top:10px;">➕ Registrar (Enter)</button>
+      </div>
+
+      <div class="card">
+        <div class="stats">
+          <div class="stat-box"><div id="stTotal" class="stat-val">0</div><div class="stat-lbl">Pistoleados</div></div>
+          <div class="stat-box"><div id="stPend" class="stat-val" style="color:var(--warn);">0</div><div class="stat-lbl">Sin subir</div></div>
+          <div class="stat-box"><div id="stSub" class="stat-val" style="color:var(--primary);">0</div><div class="stat-lbl">Subidos</div></div>
+        </div>
+        <button id="btnSync" class="btn-accent" style="margin-top:10px;">☁️ Sincronizar lote ahora</button>
+      </div>
+
+      <div class="card">
+        <label>Últimos registros en esta sesión</label>
+        <div id="listaD4" class="list"></div>
+      </div>
+    </div>
+
+    <!-- MODO DÍA 5 -->
+    <div id="viewDia5" class="hidden">
+      <div class="card">
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <label for="filtroEstadoD5">Estado</label>
+            <select id="filtroEstadoD5">
+              <option value="DIFERENCIAS">Solo diferencias</option>
+              <option value="FALTANTE">Faltantes</option>
+              <option value="SOBRANTE">Sobrantes</option>
+              <option value="TODOS">Todos</option>
+            </select>
+          </div>
+          <div>
+            <label for="filtroCatD5">Categoría</label>
+            <select id="filtroCatD5"><option value="">Todas</option></select>
+          </div>
+        </div>
+        <input id="buscarD5" type="text" placeholder="Buscar código o producto..." />
+      </div>
+
+      <div class="card">
+        <label>Ítems para conciliar (foto en vivo obligatoria)</label>
+        <div id="listaD5" class="list" style="max-height:380px;"></div>
+      </div>
+
+      <div id="boxConciliar" class="card hidden" style="border-color:var(--accent);">
+        <h3 id="cTitle" style="margin:0 0 6px 0;font-size:0.95rem;"></h3>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div><label>Cantidad hallada</label><input id="cCant" type="number" min="1" value="1" /></div>
+          <div><label>Foto obligatoria (cámara)</label><input id="cFoto" type="file" accept="image/*" capture="environment" /></div>
+        </div>
+        <input id="cNota" type="text" placeholder="Nota breve (ej: encontrado en vitrina 2)" style="margin-bottom:8px;" />
+        <div class="grid-2">
+          <button id="btnCancelarD5" class="chip">Cancelar</button>
+          <button id="btnGuardarD5" class="btn-primary">Guardar con foto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxX584VkJPH8Hrm5Rrn6ikWSx1fn1G3T2_rTE6U3-guQ3TW-AwO8Nal6wAKk30s3FwK_w/exec";
+
+    let sesion = null;
+    let catalogoD4 = new Map();
+    let itemsD5 = [];
+    let itemActivoD5 = null;
+
+    let esManual = false;
+    let motivoManual = "";
+    let manualTimer = null;
+
+    const DB_NAME = "InvGeneralHTC_v2";
+    const STORE_D4 = "escaneos_d4";
+    let db = null;
+
+    function abrirDB() {
+      return new Promise((res, rej) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = e => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains(STORE_D4)) d.createObjectStore(STORE_D4, { keyPath: "id_unico" });
+        };
+        req.onsuccess = e => { db = e.target.result; res(db); };
+        req.onerror = e => rej(e.target.error);
+      });
+    }
+    const idbPut = reg => new Promise((res, rej) => {
+      const tx = db.transaction(STORE_D4, "readwrite");
+      tx.objectStore(STORE_D4).put(reg);
+      tx.oncomplete = () => res(); tx.onerror = e => rej(e.target.error);
+    });
+    const idbAll = () => new Promise((res, rej) => {
+      const tx = db.transaction(STORE_D4, "readonly");
+      const r = tx.objectStore(STORE_D4).getAll();
+      r.onsuccess = () => res(r.result || []); r.onerror = e => rej(e.target.error);
+    });
+
+    function toast(msg, err = false) {
+      const t = document.getElementById("toast");
+      t.textContent = msg; t.className = err ? "toast error" : "toast";
+      t.style.display = "block"; setTimeout(() => t.style.display = "none", 2600);
+    }
+
+    function actualizarRed() {
+      const b = document.getElementById("statusBadge");
+      b.textContent = navigator.onLine ? "En línea" : "Offline (Cola)";
+      b.classList.toggle("offline", !navigator.onLine);
+    }
+
+    document.getElementById("btnIngresar").addEventListener("click", async () => {
+      const codigo = document.getElementById("loginCodigo").value.trim().toUpperCase();
+      const usuario = document.getElementById("loginUsuario").value.trim();
+      const errEl = document.getElementById("loginError");
+      errEl.textContent = "";
+      if (!codigo || !usuario) { errEl.textContent = "Completa el código y tu nombre."; return; }
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ accion: "ingresar_con_codigo", codigo, usuario })
+        });
+        const data = await res.json();
+        if (!data.ok) { errEl.textContent = data.error; return; }
+
+        sesion = { token: data.token, tienda: data.tienda, usuario, modo: data.modo, cupoUsado: data.cupoUsado, cupoMax: data.cupoMax };
+        document.getElementById("viewLogin").classList.add("hidden");
+        document.getElementById("barSesion").classList.remove("hidden");
+        document.getElementById("lblTienda").textContent = `${data.tienda} • ${data.modo === "DIA4" ? "Día 4 (Conteo)" : "Día 5 (Conciliación)"}`;
+        document.getElementById("lblSesionMeta").textContent = `${usuario} • Cupo ${data.cupoUsado}/${data.cupoMax}`;
+
+        if (data.modo === "DIA4") {
+          catalogoD4 = new Map((data.catalogo || []).map(x => [String(x.codigo), x]));
+          document.getElementById("viewDia4").classList.remove("hidden");
+          document.getElementById("codigoInput").focus();
+          renderD4();
+        } else {
+          itemsD5 = data.items || [];
+          poblarFiltrosD5();
+          document.getElementById("viewDia5").classList.remove("hidden");
+          renderD5();
+        }
+      } catch (e) {
+        errEl.textContent = "No se pudo conectar al servidor.";
+      }
+    });
+
+    document.getElementById("btnSalir").addEventListener("click", async () => {
+      if (sesion && sesion.token) {
+        await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "cerrar_sesion", token: sesion.token }) }).catch(() => {});
+      }
+      location.reload();
+    });
+
+    const inputCod = document.getElementById("codigoInput");
+    inputCod.addEventListener("paste", e => { e.preventDefault(); toast("Pegar está bloqueado por seguridad.", true); });
+    inputCod.addEventListener("input", () => {
+      clearTimeout(manualTimer);
+      if (inputCod.value.length > 0 && !esManual) {
+        manualTimer = setTimeout(() => {
+          esManual = true;
+          document.getElementById("manualAlert").classList.remove("hidden");
+        }, 320);
+      }
+      if (inputCod.value.length === 0) resetManual();
+    });
+    inputCod.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); clearTimeout(manualTimer); registrarD4(); }
+    });
+
+    document.querySelectorAll(".chip[data-motivo]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        motivoManual = btn.dataset.motivo;
+        document.querySelectorAll(".chip[data-motivo]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        inputCod.focus();
+      });
+    });
+
+    function resetManual() {
+      clearTimeout(manualTimer);
+      esManual = false; motivoManual = "";
+      document.getElementById("manualAlert").classList.add("hidden");
+      document.querySelectorAll(".chip[data-motivo]").forEach(b => b.classList.remove("active"));
+    }
+
+    async function registrarD4() {
+      const codigo = inputCod.value.trim();
+      const cantidad = Math.max(1, Number(document.getElementById("cantidad").value) || 1);
+      const zona = document.getElementById("zona").value;
+      if (!codigo) { toast("Escanea o ingresa un código.", true); return; }
+      if (esManual && !motivoManual) {
+        toast("Elige: Código no leído o Está en cinta.", true);
+        return;
+      }
+
+      const enBase = catalogoD4.has(codigo);
+      const reg = {
+        id_unico: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        timestamp: new Date().toISOString(),
+        tienda: sesion.tienda, zona, usuario: sesion.usuario,
+        codigo, cantidad,
+        metodo: esManual ? "MANUAL" : "PISTOLEO",
+        motivo_manual: esManual ? motivoManual : "",
+        en_base: enBase,
+        sincronizado: false
+      };
+
+      await idbPut(reg);
+      inputCod.value = ""; document.getElementById("cantidad").value = 1;
+      resetManual(); inputCod.focus();
+      toast(enBase ? `+${cantidad} registrado` : `+${cantidad} registrado (NO EN BASE / SOBRANTE)`);
+      renderD4();
+    }
+
+    document.getElementById("btnRegistrarD4").addEventListener("click", registrarD4);
+
+    async function renderD4() {
+      const regs = (await idbAll()).filter(r => !sesion || r.tienda === sesion.tienda);
+      const total = regs.reduce((a, r) => a + (Number(r.cantidad) || 0), 0);
+      const pend = regs.filter(r => !r.sincronizado).length;
+      document.getElementById("stTotal").textContent = total;
+      document.getElementById("stPend").textContent = pend;
+      document.getElementById("stSub").textContent = regs.length - pend;
+      document.getElementById("btnSync").disabled = pend === 0;
+
+      const cont = document.getElementById("listaD4");
+      cont.innerHTML = regs.slice().sort((a,b) => b.timestamp.localeCompare(a.timestamp)).slice(0, 20).map(r => `
+        <div class="item">
+          <div>
+            <div><strong>${r.codigo}</strong> ${r.metodo === "MANUAL" ? `<span class="pill manual">MANUAL: ${r.motivo_manual}</span>` : ""} ${!r.en_base ? `<span class="pill sobrante">NO EN BASE</span>` : ""}</div>
+            <div class="item-meta">${r.zona} • ${r.sincronizado ? "✅ Subido" : "⏳ Pendiente"}</div>
+          </div>
+          <strong style="color:var(--primary);">+${r.cantidad}</strong>
+        </div>
+      `).join("") || `<div class="item-meta">Aún no hay escaneos.</div>`;
+    }
+
+    document.getElementById("btnSync").addEventListener("click", async () => {
+      if (!navigator.onLine) { toast("Sin internet: los datos siguen guardados en local.", true); return; }
+      const pend = (await idbAll()).filter(r => !r.sincronizado).slice(0, 30);
+      if (!pend.length) return;
+      try {
+        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "guardar_lote_dia4", registros: pend }) });
+        const data = await res.json();
+        if (data.ok) {
+          for (const r of pend) { r.sincronizado = true; await idbPut(r); }
+          toast(`Lote sincronizado (${pend.length}).`);
+          renderD4();
+        } else toast(data.error, true);
+      } catch { toast("Error de red al sincronizar.", true); }
+    });
+
+    function poblarFiltrosD5() {
+      const cats = Array.from(new Set(itemsD5.map(i => i.categoria).filter(Boolean))).sort();
+      const sel = document.getElementById("filtroCatD5");
+      sel.innerHTML = `<option value="">Todas</option>` + cats.map(c => `<option value="${c}">${c}</option>`).join("");
+    }
+    function renderD5() {
+      const est = document.getElementById("filtroEstadoD5").value;
+      const cat = document.getElementById("filtroCatD5").value;
+      const q = document.getElementById("buscarD5").value.trim().toLowerCase();
+      const lista = itemsD5.filter(i => {
+        if (est === "DIFERENCIAS" && i.diferencia_unid === 0) return false;
+        if (est === "FALTANTE" && i.estado_item !== "FALTANTE") return false;
+        if (est === "SOBRANTE" && i.estado_item !== "SOBRANTE") return false;
+        if (cat && i.categoria !== cat) return false;
+        if (q && !(`${i.codigo} ${i.producto}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      document.getElementById("listaD5").innerHTML = lista.map(i => `
+        <div class="item">
+          <div>
+            <div><strong>${i.codigo}</strong> <span class="pill ${i.estado_item.toLowerCase()}">${i.estado_item}</span></div>
+            <div class="item-meta">${i.producto} • Teó: ${i.teorico_like} | D4: ${i.fisico_dia4} | Dif: ${i.diferencia_unid}</div>
+          </div>
+          <button class="btn-accent" style="width:auto;padding:7px 10px;font-size:0.78rem;" onclick="abrirConciliar('${i.codigo.replace(/'/g,"")}')">📷 Conciliar</button>
+        </div>
+      `).join("") || `<div class="item-meta">Sin ítems para ese filtro.</div>`;
+    }
+    window.abrirConciliar = codigo => {
+      itemActivoD5 = itemsD5.find(i => i.codigo === codigo);
+      if (!itemActivoD5) return;
+      document.getElementById("cTitle").textContent = `${itemActivoD5.codigo} — ${itemActivoD5.producto}`;
+      document.getElementById("cFoto").value = ""; document.getElementById("cCant").value = 1; document.getElementById("cNota").value = "";
+      document.getElementById("boxConciliar").classList.remove("hidden");
+    };
+    document.getElementById("btnCancelarD5").addEventListener("click", () => document.getElementById("boxConciliar").classList.add("hidden"));
+    document.getElementById("btnGuardarD5").addEventListener("click", () => {
+      const file = document.getElementById("cFoto").files[0];
+      if (!file) { toast("La foto en vivo es obligatoria.", true); return; }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const res = await fetch(API_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              accion: "guardar_dia5_con_foto",
+              tienda: sesion.tienda, usuario: sesion.usuario,
+              codigo: itemActivoD5.codigo,
+              cantidad: Number(document.getElementById("cCant").value) || 1,
+              nota: document.getElementById("cNota").value.trim(),
+              fotoBase64: reader.result
+            })
+          });
+          const data = await res.json();
+          if (data.ok) {
+            toast("Hallazgo guardado con foto en Drive.");
+            document.getElementById("boxConciliar").classList.add("hidden");
+          } else toast(data.error, true);
+        } catch { toast("Error subiendo la foto.", true); }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    ["filtroEstadoD5","filtroCatD5","buscarD5"].forEach(id => document.getElementById(id).addEventListener("input", renderD5));
+    window.addEventListener("online", actualizarRed);
+    window.addEventListener("offline", actualizarRed);
+    abrirDB().then(actualizarRed);
+  </script>
+</body>
+</html>
