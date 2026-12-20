@@ -3,124 +3,329 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HTC • Tablero Central (33 PDV + Bodega)</title>
+  <title>HTE AuditPro • Consolidado Central Inventario General HTC</title>
   <style>
     :root {
-      --bg: #0f172a; --card: #1e293b; --border: #334155;
+      --bg: #0b1120; --panel: #111827; --border: #1f2937;
       --text: #f8fafc; --muted: #94a3b8; --primary: #22c55e;
       --accent: #38bdf8; --warn: #f59e0b; --danger: #ef4444;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; padding: 18px; background: var(--bg); color: var(--text); }
-    .wrap { max-width: 1200px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
-    button { padding: 9px 14px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 1320px; margin: 0 auto; }
+    header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge { background: #1e293b; border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-weight: 900; color: var(--accent); letter-spacing: 0.5px; }
+    button, .btn-like { padding: 8px 12px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.82rem; }
     .btn-accent { background: var(--accent); color: #082f49; }
     .btn-primary { background: var(--primary); color: #052e16; }
-    .btn-danger { background: var(--danger); color: #fff; font-size: 0.78rem; padding: 6px 10px; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-    .kpi-val { font-size: 1.35rem; font-weight: 800; color: var(--accent); }
-    .kpi-lbl { font-size: 0.75rem; color: var(--muted); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+    .btn-warn { background: var(--warn); color: #451a03; }
+    .btn-danger { background: var(--danger); color: #fff; font-size: 0.75rem; padding: 5px 9px; }
+    .btn-toggle { background: #0b1120; color: var(--text); border: 1px solid var(--border); padding: 3px 8px; font-size: 0.78rem; margin-right: 6px; border-radius: 6px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .kpi-val { font-size: 1.4rem; font-weight: 800; color: var(--text); }
+    .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .kpi-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+    .layout { display: grid; grid-template-columns: 1fr 310px; gap: 14px; align-items: start; }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .neg { color: var(--danger); font-weight: 700; }
     .pos { color: var(--primary); font-weight: 700; }
+    .bar-bg { width: 90px; height: 7px; background: #1e293b; border-radius: 999px; display: inline-block; overflow: hidden; vertical-align: middle; margin-right: 6px; }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+    .badge-ok { background: #064e3b; color: #6ee7b7; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .badge-run { background: #0c4a6e; color: #7dd3fc; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .move-up { color: var(--primary); font-size: 0.75rem; font-weight: 800; margin-left: 4px; }
+    .move-dn { color: var(--danger); font-size: 0.75rem; font-weight: 800; margin-left: 4px; }
+    .panel-detalle { background: #0b1120; border-left: 3px solid var(--accent); padding: 12px; }
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .cat-pill { background: #111827; border: 1px solid var(--border); border-radius: 999px; padding: 3px 8px; font-size: 0.72rem; color: var(--muted); }
+    .user-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .user-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 5px; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+    .dot.on { background: var(--primary); box-shadow: 0 0 8px var(--primary); }
+    .dot.off { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+    .meta { font-size: 0.74rem; color: var(--muted); }
+    .foto-link { display: inline-block; font-size: 0.7rem; color: var(--accent); text-decoration: none; border: 1px solid var(--accent); padding: 2px 6px; border-radius: 6px; margin-right: 4px; margin-top: 2px; }
+    .act-item { border-bottom: 1px solid var(--border); padding: 8px 0; font-size: 0.78rem; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <h1 style="margin:0;font-size:1.3rem;">📊 Tablero Central • Inventario General HTC</h1>
-      <div style="display:flex;gap:8px;">
-        <button class="btn-accent" onclick="cargar()">🔄 Actualizar datos</button>
-        <button class="btn-primary" onclick="recalcular()">🧮 Generar CONSOLIDADO en Sheet</button>
+      <div class="brand">
+        <span class="brand-badge">HTC</span>
+        <div>
+          <div style="font-weight:800;font-size:1.05rem;">HTE AuditPro • Consolidado Central</div>
+          <div class="meta">Inventario General Multi-Empresa (HYC, TYC, CDL, LTE) • Tiempo Real</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input id="buscarTienda" type="text" placeholder="Buscar tienda..." style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:#0b1120;color:var(--text);font-size:0.82rem;width:160px;" oninput="renderTabla()" />
+        <label class="btn-like btn-warn">
+          📥 Importar JSON LIKE
+          <input id="inputJsonLike" type="file" accept=".json" style="display:none;" onchange="importarJsonLike(event)" />
+        </label>
+        <button class="btn-accent" onclick="cargar()">🔄 Actualizar</button>
+        <button class="btn-primary" onclick="recalcular()">🧮 Generar CONSOLIDADO</button>
       </div>
     </header>
 
     <div class="kpis">
-      <div class="card" style="margin:0;"><div id="kTeo" class="kpi-val">0</div><div class="kpi-lbl">Teórico LIKE (Unid.)</div></div>
-      <div class="card" style="margin:0;"><div id="kFis" class="kpi-val">0</div><div class="kpi-lbl">Físico Final (Unid.)</div></div>
-      <div class="card" style="margin:0;"><div id="kFal" class="kpi-val" style="color:var(--danger);">0</div><div class="kpi-lbl">Faltantes (Unid.)</div></div>
-      <div class="card" style="margin:0;"><div id="kSob" class="kpi-val" style="color:var(--primary);">0</div><div class="kpi-lbl">Sobrantes (Unid.)</div></div>
-      <div class="card" style="margin:0;"><div id="kDif" class="kpi-val">$0</div><div class="kpi-lbl">Valor Total Dif.</div></div>
-      <div class="card" style="margin:0;"><div id="kCob" class="kpi-val" style="color:var(--warn);">$0</div><div class="kpi-lbl">Cobro Total (1.2x)</div></div>
-    </div>
-
-    <div class="card">
-      <h2 style="margin:0 0 10px 0;font-size:1rem;">Resumen por Tienda (33 PDV + Bodega Principal)</h2>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Tienda</th>
-              <th class="num">Teórico</th>
-              <th class="num">Día 4</th>
-              <th class="num">Día 5</th>
-              <th class="num">Faltantes</th>
-              <th class="num">Sobrantes</th>
-              <th class="num">Valor Dif.</th>
-              <th class="num">Cobro 1.2x</th>
-              <th>Acción</th>
-            </tr>
-          </thead>
-          <tbody id="tbTiendas"></tbody>
-        </table>
+      <div class="card" style="margin:0;">
+        <div class="kpi-lbl">Total Tiendas / Al día</div>
+        <div id="kTiendas" class="kpi-val">0 / 0</div>
+        <div class="kpi-sub" id="kSubTiendas">Puntos cargados</div>
+      </div>
+      <div class="card" style="margin:0;">
+        <div class="kpi-lbl">Auditores Conectados</div>
+        <div id="kAuditores" class="kpi-val" style="color:var(--primary);">0 Activos</div>
+        <div class="kpi-sub">1–3 por PDV</div>
+      </div>
+      <div class="card" style="margin:0;">
+        <div class="kpi-lbl">Ítems Escaneados</div>
+        <div id="kFis" class="kpi-val" style="color:var(--accent);">0</div>
+        <div id="kTeoSub" class="kpi-sub">de 0 teóricos</div>
+      </div>
+      <div class="card" style="margin:0;">
+        <div class="kpi-lbl">Diferencias (Costo / Venta)</div>
+        <div id="kDifCosto" class="kpi-val" style="color:var(--danger);font-size:1.15rem;">Costo: $0</div>
+        <div id="kDifVenta" class="kpi-sub">Venta: $0</div>
       </div>
     </div>
 
-    <div class="card">
-      <h2 style="margin:0 0 10px 0;font-size:1rem;">Sesiones Activas &amp; Auditoría Manual</h2>
-      <div id="boxManual" style="font-size:0.85rem;color:var(--muted);margin-bottom:10px;"></div>
-      <div id="boxSesiones" style="font-size:0.85rem;"></div>
+    <div class="layout">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="font-size:0.95rem;">Ranking en Vivo de Puntos de Venta (se ordena según avance)</strong>
+          <span class="meta">▲ subió / ▼ bajó posición</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>PDV / Tienda</th>
+                <th>Avance</th>
+                <th class="num">Día 4</th>
+                <th class="num">Inv. Total</th>
+                <th class="num">Faltan</th>
+                <th class="num">Sobran</th>
+                <th class="num">Dif. Costo / Venta</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tbTiendas"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong style="font-size:0.92rem;">⚡ Actividad Reciente</strong>
+        <div id="panelActividad" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <!-- Sección colapsable al final para el 20% / 1.2x pendiente de Angélica -->
+    <div class="card" style="border-color:var(--warn);">
+      <details>
+        <summary style="cursor:pointer;font-weight:700;color:var(--warn);font-size:0.9rem;">
+          🧾 Cobro 1.2x / Ajuste 20% (Pendiente validación con Angélica)
+        </summary>
+        <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;">
+          <span class="meta">Proyección referencial del 1.2x sobre faltantes a costo:</span>
+          <strong id="kCob" style="color:var(--warn);font-size:1.15rem;">$0</strong>
+        </div>
+      </details>
     </div>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxX584VkJPH8Hrm5Rrn6ikWSx1fn1G3T2_rTE6U3-guQ3TW-AwO8Nal6wAKk30s3FwK_w/exec";
     const fmt = n => "$" + Math.round(Number(n) || 0).toLocaleString("es-CO");
+    const fmtMin = m => m < 60 ? `${m}m` : `${Math.floor(m/60)}h ${m%60}m`;
+
+    const abiertas = new Set();
+    let ultData = null;
+    let rankAnterior = new Map();
+
+    async function importarJsonLike(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const limpiarPrimero = confirm(
+        `Archivo: "${file.name}"\n\n` +
+        `• Aceptar = BORRAR BASE_TEORICA y empezar de cero\n` +
+        `• Cancelar = AGREGAR estas filas a las que ya están cargadas`
+      );
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const data = JSON.parse(reader.result);
+          const LOTE = 500; let subidas = 0;
+          for (let i = 0; i < data.length; i += LOTE) {
+            const bloque = data.slice(i, i + LOTE);
+            const res = await fetch(API_URL, {
+              method: "POST",
+              body: JSON.stringify({ accion: "importar_base_lote", limpiar: limpiarPrimero && i === 0, filas: bloque })
+            });
+            const r = await res.json();
+            if (!r.ok) throw new Error(r.error);
+            subidas += bloque.length;
+            console.log(`Subidas ${subidas}/${data.length}`);
+          }
+          alert(`¡Listo! Se importaron ${subidas} unidades desde "${file.name}".`);
+          cargar();
+        } catch (err) {
+          alert("Error importando JSON: " + err.message);
+        } finally { event.target.value = ""; }
+      };
+      reader.readAsText(file);
+    }
+
+    function toggleTienda(id, tienda) {
+      const row = document.getElementById(id);
+      const visible = row.style.display === "table-row";
+      row.style.display = visible ? "none" : "table-row";
+      if (visible) abiertas.delete(tienda); else abiertas.add(tienda);
+    }
 
     async function cargar() {
       const res = await fetch(`${API_URL}?accion=resumen`);
       const data = await res.json();
       if (!data.ok) { alert(data.error); return; }
+      ultData = data;
 
       const t = data.totalGeneral;
-      document.getElementById("kTeo").textContent = t.totalTeorico;
-      document.getElementById("kFis").textContent = t.totalFisico;
-      document.getElementById("kFal").textContent = t.totalFaltantes;
-      document.getElementById("kSob").textContent = t.totalSobrantes;
-      document.getElementById("kDif").textContent = fmt(t.totalValorDif);
+      const tiendas = data.resumenTiendas || [];
+      const alDia = tiendas.filter(x => x.teorico > 0 && x.faltantes_unid === 0).length;
+
+      let totalActivos = 0;
+      Object.values(data.sesionesPorTienda || {}).forEach(arr => {
+        totalActivos += arr.filter(u => u.activo).length;
+      });
+
+      document.getElementById("kTiendas").textContent = `${alDia} / ${tiendas.length}`;
+      document.getElementById("kSubTiendas").textContent = `${alDia} completadas al día`;
+      document.getElementById("kAuditores").textContent = `${totalActivos} Activos`;
+      document.getElementById("kFis").textContent = t.totalFisico.toLocaleString("es-CO");
+      document.getElementById("kTeoSub").textContent = `de ${t.totalTeorico.toLocaleString("es-CO")} teóricos`;
+      document.getElementById("kDifCosto").textContent = `Costo: ${fmt(t.totalValorDifCosto)}`;
+      document.getElementById("kDifVenta").textContent = `Venta: ${fmt(t.totalValorDifVenta)}`;
       document.getElementById("kCob").textContent = fmt(t.totalCobro);
 
-      document.getElementById("tbTiendas").innerHTML = (data.resumenTiendas || []).map(r => `
-        <tr>
-          <td><strong>${r.tienda}</strong></td>
-          <td class="num">${r.teorico}</td>
-          <td class="num">${r.fisico_d4}</td>
-          <td class="num">${r.hallazgo_d5}</td>
-          <td class="num neg">${r.faltantes_unid}</td>
-          <td class="num pos">${r.sobrantes_unid}</td>
-          <td class="num ${r.valor_total_dif < 0 ? 'neg' : 'pos'}">${fmt(r.valor_total_dif)}</td>
-          <td class="num" style="color:var(--warn);font-weight:700;">${fmt(r.cobro_1_2)}</td>
-          <td><button class="btn-danger" onclick="desbloquear('${r.tienda.replace(/'/g,"")}')">Desbloquear</button></td>
-        </tr>
-      `).join("") || `<tr><td colspan="9" style="color:var(--muted);">Sin datos todavía. Carga BASE_TEORICA en tu Google Sheet.</td></tr>`;
+      const act = data.actividadReciente || [];
+      document.getElementById("panelActividad").innerHTML = act.length
+        ? act.map(a => `<div class="act-item"><strong>${a.tienda}</strong> (${a.usuario})<div class="meta">${a.zona} • ${a.codigo} • ${a.metodo}</div></div>`).join("")
+        : `<div class="meta">Sin lotes recientes todavía.</div>`;
 
-      const m = data.auditoriaManual || {};
-      document.getElementById("boxManual").innerHTML =
-        `Pistoleo rápido: <strong>${m.pistoleo || 0}</strong> • Manual (Código no leído): <strong>${m.manualNoLeido || 0}</strong> • Manual (Está en cinta): <strong>${m.manualCinta || 0}</strong>`;
-
-      const ses = data.sesionesActivas || [];
-      document.getElementById("boxSesiones").innerHTML = ses.length
-        ? ses.map(s => `• <strong>${s.tienda}</strong> — ${s.usuario} (${s.modo})`).join("<br>")
-        : "No hay sesiones activas en este momento.";
+      renderTabla();
     }
 
-    async function desbloquear(tienda) {
-      if (!confirm(`¿Liberar todas las sesiones activas de ${tienda}?`)) return;
+    function renderTabla() {
+      if (!ultData) return;
+      const q = (document.getElementById("buscarTienda").value || "").trim().toLowerCase();
+      const sesPorTienda = ultData.sesionesPorTienda || {};
+      const cupos = ultData.cuposPorTienda || {};
+
+      const tiendas = (ultData.resumenTiendas || []).filter(r => !q || r.tienda.toLowerCase().includes(q));
+      const nuevoRank = new Map();
+
+      document.getElementById("tbTiendas").innerHTML = tiendas.map((r, idx) => {
+        nuevoRank.set(r.tienda, idx);
+        let flecha = "";
+        if (rankAnterior.has(r.tienda)) {
+          const prev = rankAnterior.get(r.tienda);
+          if (idx < prev) flecha = `<span class="move-up">▲</span>`;
+          else if (idx > prev) flecha = `<span class="move-dn">▼</span>`;
+        }
+
+        const users = sesPorTienda[r.tienda] || [];
+        const cupoMax = cupos[r.tienda] || 3;
+        const rowId = `det_${idx}`;
+        const isOpen = abiertas.has(r.tienda);
+        const completo = r.teorico > 0 && r.faltantes_unid === 0;
+
+        const catsHtml = Object.entries(r.porCategoria || {})
+          .map(([cat, v]) => `<span class="cat-pill"><strong>${cat}:</strong> ${v.contado}/${v.teorico}</span>`)
+          .join("");
+
+        const cardsHtml = users.length
+          ? users.map(u => {
+              const fotosHtml = (u.fotosZona || []).length
+                ? u.fotosZona.map(f =>
+                    f.url === "SIN_FOTO_PC"
+                      ? `<span class="foto-link" style="color:var(--warn);border-color:var(--warn);">⚠️ ${f.zona}: Sin foto (PC)</span>`
+                      : `<a class="foto-link" href="${f.url}" target="_blank">📷 ${f.zona}</a>`
+                  ).join("")
+                : `<span class="meta">Sin fotos de zona aún</span>`;
+              return `
+                <div class="user-card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div><span class="dot ${u.activo ? 'on' : 'off'}"></span><strong>${u.usuario}</strong> <span class="meta">(${u.modo})</span></div>
+                    <button class="btn-danger" onclick="sacarUno('${u.token}','${u.usuario.replace(/'/g,"")}')">Sacar</button>
+                  </div>
+                  <div class="meta">Lleva: <strong>${fmtMin(u.minTotal)}</strong> • Últ.: hace <strong>${fmtMin(u.minDesdeUlt)}</strong></div>
+                  <div class="meta">Pistoleo: <strong>${u.pistoleo}</strong> | No leído: <strong>${u.noLeido}</strong> | En cinta: <strong>${u.enCinta}</strong></div>
+                  <div>${fotosHtml}</div>
+                </div>
+              `;
+            }).join("")
+          : `<div class="meta">No hay usuarios activos en esta tienda.</div>`;
+
+        return `
+          <tr>
+            <td>
+              <button class="btn-toggle" onclick="toggleTienda('${rowId}','${r.tienda.replace(/'/g,"")}')">☰</button>
+              <strong>${r.tienda}</strong>${flecha}
+              <span class="meta">(${users.length}/${cupoMax})</span>
+            </td>
+            <td>
+              <span class="bar-bg"><span class="bar-fill" style="width:${r.avance_pct}%;"></span></span>
+              <strong>${r.avance_pct}%</strong>
+            </td>
+            <td class="num">${r.fisico_d4}</td>
+            <td class="num">${r.teorico}</td>
+            <td class="num neg">${r.faltantes_unid}</td>
+            <td class="num pos">${r.sobrantes_unid}</td>
+            <td class="num">
+              <div class="${r.valor_dif_costo < 0 ? 'neg' : 'pos'}">C: ${fmt(r.valor_dif_costo)}</div>
+              <div class="meta">V: ${fmt(r.valor_dif_venta)}</div>
+            </td>
+            <td>${completo ? `<span class="badge-ok">🎉 ✅ Al día</span>` : `<span class="badge-run">En conteo</span>`}</td>
+          </tr>
+          <tr id="${rowId}" style="display:${isOpen ? 'table-row' : 'none'};">
+            <td colspan="8" style="padding:0;">
+              <div class="panel-detalle">
+                <div class="meta" style="margin-bottom:4px;"><strong>Desglose por PLU / Categoría:</strong></div>
+                <div class="cat-pills">${catsHtml || '<span class="meta">Sin categorías</span>'}</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <strong style="font-size:0.84rem;">Personal en campo — ${r.tienda}</strong>
+                  ${users.length ? `<button class="btn-danger" onclick="desbloquearToda('${r.tienda.replace(/'/g,"")}')">Liberar toda la tienda</button>` : ""}
+                </div>
+                <div class="user-grid">${cardsHtml}</div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="8" class="meta">Sin datos todavía.</td></tr>`;
+
+      rankAnterior = nuevoRank;
+    }
+
+    async function sacarUno(token, nombre) {
+      if (!confirm(`¿Sacar únicamente a ${nombre} y liberar su cupo?`)) return;
+      await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "desbloquear_sesion", token }) });
+      cargar();
+    }
+
+    async function desbloquearToda(tienda) {
+      if (!confirm(`¿Liberar TODOS los cupos de ${tienda}?`)) return;
       await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "desbloquear_tienda", tienda }) });
       cargar();
     }
@@ -133,6 +338,7 @@
     }
 
     cargar();
+    setInterval(cargar, 30000);
   </script>
 </body>
 </html>
