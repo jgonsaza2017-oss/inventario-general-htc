@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HTC AuditPro • Consolidado Central Nacional</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="v15-body">
@@ -22,7 +21,7 @@
 
         <nav class="v15-nav">
           <button class="v15-nav-btn active" data-view="dashboard" onclick="cambiarVista('dashboard')"><span>📊 Dashboard</span></button>
-          <button class="v15-nav-btn" data-view="mapa" onclick="cambiarVista('mapa')"><span>🗺️ Mapa Nacional</span></button>
+          <button class="v15-nav-btn" data-view="mapa" onclick="cambiarVista('mapa')"><span>🗺️ Cobertura Regional</span></button>
           <button class="v15-nav-btn" data-view="emp_HYC" onclick="cambiarVista('emp_HYC')"><span>🏢 HYC</span><span class="v15-nav-pill hyc">HYC</span></button>
           <button class="v15-nav-btn" data-view="emp_TYC" onclick="cambiarVista('emp_TYC')"><span>🏢 TYC</span><span class="v15-nav-pill tyc">TYC</span></button>
           <button class="v15-nav-btn" data-view="emp_CDL" onclick="cambiarVista('emp_CDL')"><span>🏢 CDL</span><span class="v15-nav-pill cdl">CDL</span></button>
@@ -97,13 +96,13 @@
           </div>
         </div>
 
-        <!-- BENTO: MAPA + EMPRESAS/CATEGORÍAS/ALERTAS -->
+        <!-- BENTO: RADAR REGIONAL + EMPRESAS/CATEGORÍAS/ALERTAS -->
         <div class="v15-bento" style="margin-top:14px;">
           <div class="v15-card">
             <div class="v15-card-title">
               <div>
-                <div>MAPA DE PDVS NACIONAL — COLOMBIA</div>
-                <div class="v15-muted" style="font-weight:400;">Cobertura y estado de tiendas en tiempo real</div>
+                <div>COBERTURA Y DIFERENCIAS — COLOMBIA</div>
+                <div class="v15-muted" style="font-weight:400;">Avance (verde) vs. Faltantes (rojo) por regional</div>
               </div>
               <div class="v15-map-tabs">
                 <button class="v15-tab active" onclick="enfocarMapa('nacional', this)">Nacional</button>
@@ -111,7 +110,7 @@
                 <button class="v15-tab" onclick="enfocarMapa('regionales', this)">Regionales</button>
               </div>
             </div>
-            <div id="mapaColombia"></div>
+            <div id="mapaVisualNacional"></div>
             <div class="v15-legend">
               <span><span class="v15-dot green"></span>Al día (<strong id="legOk">0</strong>)</span>
               <span><span class="v15-dot blue"></span>En conteo (<strong id="legRun">0</strong>)</span>
@@ -170,18 +169,18 @@
         </div>
       </section>
 
-      <!-- VISTA 2: MAPA NACIONAL AMPLIADO -->
+      <!-- VISTA 2: COBERTURA REGIONAL AMPLIADA -->
       <section id="view-mapa" class="vista hidden">
         <div class="v15-card">
           <div class="v15-card-title">
-            <span>🗺️ Mapa Nacional Interactivo de Puntos de Venta</span>
+            <span>🗺️ Radar Nacional y Regionales de Puntos de Venta</span>
             <div class="v15-map-tabs">
-              <button class="v15-tab active" onclick="enfocarMapa('nacional', this, true)">Nacional</button>
-              <button class="v15-tab" onclick="enfocarMapa('bogota', this, true)">Bogotá / Sabana</button>
-              <button class="v15-tab" onclick="enfocarMapa('regionales', this, true)">Regionales</button>
+              <button class="v15-tab active" onclick="enfocarMapa('nacional', this)">Nacional</button>
+              <button class="v15-tab" onclick="enfocarMapa('bogota', this)">Bogotá / Sabana</button>
+              <button class="v15-tab" onclick="enfocarMapa('regionales', this)">Regionales</button>
             </div>
           </div>
-          <div id="mapaColombiaFull"></div>
+          <div id="mapaVisualFull"></div>
         </div>
       </section>
 
@@ -289,98 +288,125 @@
     </main>
   </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxX584VkJPH8Hrm5Rrn6ikWSx1fn1G3T2_rTE6U3-guQ3TW-AwO8Nal6wAKk30s3FwK_w/exec";
     const fmt = n => "$" + Math.round(Number(n) || 0).toLocaleString("es-CO");
     const fmtMin = m => m < 60 ? `${m}m` : `${Math.floor(m/60)}h ${m%60}m`;
 
-    let ultData = null, empresaActivaVista = "HYC";
+    let ultData = null, empresaActivaVista = "HYC", filtroZonaMapa = "nacional";
     const abiertas = new Set();
     let rankAnterior = new Map();
-    let mapaMini = null, mapaFull = null, capaMini = null, capaFull = null;
 
-    // Coordenadas de referencia por ciudad/sede en Colombia
-    function obtenerCoords(nombreTienda) {
+    // Clasifica cada tienda en su regional de Colombia
+    function clasificarRegion(nombreTienda) {
       const n = String(nombreTienda || "").toUpperCase();
-      if (n.includes("BOSA")) return [4.618, -74.185];
-      if (n.includes("ALTAVISTA")) return [4.542, -74.132];
-      if (n.includes("UNISUR") || n.includes("SOACHA")) return [4.580, -74.215];
-      if (n.includes("VICTORIA")) return [4.558, -74.095];
-      if (n.includes("CHAPINERO")) return [4.648, -74.063];
-      if (n.includes("KENNEDY")) return [4.628, -74.150];
-      if (n.includes("MEDELLIN") || n.includes("MEDELLÍN")) return [6.244, -75.581];
-      if (n.includes("CALI")) return [3.451, -76.532];
-      if (n.includes("BARRANQUILLA") || n.includes("COSTA")) return [10.968, -74.781];
-      if (n.includes("CARTAGENA")) return [10.391, -75.479];
-      if (n.includes("MAICAO") || n.includes("GUAJIRA")) return [11.383, -72.243];
-      if (n.includes("BUCARAMANGA")) return [7.119, -73.122];
-      if (n.includes("PEREIRA")) return [4.813, -75.696];
-      // Default: Bogotá con leve desplazamiento determinista para no apilar pines
-      let hash = 0; for (let i = 0; i < n.length; i++) hash = n.charCodeAt(i) + ((hash << 5) - hash);
-      return [4.62 + ((hash % 100) / 1500), -74.10 + (((hash >> 4) % 100) / 1500)];
+      if (/BOSA|ALTAVISTA|UNISUR|SOACHA|VICTORIA|CHAPINERO|KENNEDY|SUBA|ENGATIVA|FONTIBON|BOGOTA|BOGOTÁ|BODEGA|CENTRO|RESTREPO|VENECIA|USME|CHIA|MOSQUERA|FUNZA|MADRID|ZIPAQUIRA/.test(n)) {
+        return { id: "bogota", nombre: "Bogotá y Sabana", tipo: "bogota", cx: 96, cy: 145 };
+      }
+      if (/BARRANQUILLA|CARTAGENA|SANTA MARTA|MAICAO|RIOHACHA|GUAJIRA|VALLEDUPAR|MONTERIA|SINCELEJO|COSTA|SOLEDAD/.test(n)) {
+        return { id: "costa", nombre: "Costa y La Guajira", tipo: "regionales", cx: 96, cy: 48 };
+      }
+      if (/MEDELLIN|MEDELLÍN|BELLO|ENVIGADO|ITAGUI|RIONEGRO|PEREIRA|MANIZALES|ARMENIA|ANTIOQUIA/.test(n)) {
+        return { id: "antioquia", nombre: "Antioquia y Eje Cafetero", tipo: "regionales", cx: 74, cy: 112 };
+      }
+      if (/CALI|PALMIRA|TULUA|BUGA|PASTO|POPAYAN|NEIVA|VALLE|CAUCA/.test(n)) {
+        return { id: "occidente", nombre: "Valle y Suroccidente", tipo: "regionales", cx: 64, cy: 175 };
+      }
+      return { id: "otras", nombre: "Otras Regionales", tipo: "regionales", cx: 126, cy: 110 };
     }
 
-    function iniciarMapas() {
-      const tileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-      if (!mapaMini) {
-        mapaMini = L.map("mapaColombia", { zoomControl: true }).setView([4.8, -74.1], 6);
-        L.tileLayer(tileUrl, { attribution: "© OpenStreetMap" }).addTo(mapaMini);
-        capaMini = L.layerGroup().addTo(mapaMini);
-      }
-      if (!mapaFull) {
-        mapaFull = L.map("mapaColombiaFull", { zoomControl: true }).setView([5.2, -74.1], 6);
-        L.tileLayer(tileUrl, { attribution: "© OpenStreetMap" }).addTo(mapaFull);
-        capaFull = L.layerGroup().addTo(mapaFull);
-      }
-    }
-
-    function enfocarMapa(zona, btn, esFull = false) {
+    function enfocarMapa(zona, btn) {
+      filtroZonaMapa = zona;
       if (btn && btn.parentElement) {
         btn.parentElement.querySelectorAll(".v15-tab").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
       }
-      const m = esFull ? mapaFull : mapaMini;
-      if (!m) return;
-      if (zona === "bogota") m.setView([4.60, -74.13], 11);
-      else if (zona === "regionales") m.setView([7.2, -74.6], 6);
-      else m.setView([5.5, -74.1], 6);
+      if (ultData) pintarPinesMapa(ultData.resumenTiendas || []);
     }
 
     function pintarPinesMapa(tiendas) {
-      iniciarMapas();
-      capaMini.clearLayers();
-      capaFull.clearLayers();
       let ok = 0, run = 0, pend = 0;
+      const regiones = new Map();
 
       tiendas.forEach(r => {
-        const coords = obtenerCoords(r.tienda);
         const completo = r.teorico > 0 && r.faltantes_unid === 0;
         const enConteo = !completo && r.fisico_final > 0;
-        let color = "#fbbf24";
-        if (completo) { color = "#34d399"; ok++; }
-        else if (enConteo) { color = "#38bdf8"; run++; }
-        else { pend++; }
+        if (completo) ok++; else if (enConteo) run++; else pend++;
 
-        const popup = `
-          <div style="min-width:170px;font-family:system-ui;">
-            <strong>${r.tienda}</strong> <span style="font-size:11px;color:#4f46e5;">(${r.empresa})</span><br/>
-            Avance: <strong>${r.avance_pct}%</strong><br/>
-            Teórico: ${r.teorico} | Físico: ${r.fisico_final}<br/>
-            Faltantes: <strong style="color:#dc2626;">${r.faltantes_unid}</strong><br/>
-            Dif. Costo: ${fmt(r.valor_dif_costo)}
-          </div>
-        `;
-        [capaMini, capaFull].forEach(capa => {
-          L.circleMarker(coords, { radius: 8, fillColor: color, color: "#ffffff", weight: 2, fillOpacity: 0.92 })
-            .bindPopup(popup)
-            .addTo(capa);
-        });
+        const reg = clasificarRegion(r.tienda);
+        if (!regiones.has(reg.id)) {
+          regiones.set(reg.id, { ...reg, teorico: 0, fisico: 0, faltantes: 0, difCosto: 0, tiendas: [] });
+        }
+        const g = regiones.get(reg.id);
+        g.teorico += r.teorico;
+        g.fisico += r.fisico_final;
+        g.faltantes += r.faltantes_unid;
+        g.difCosto += r.valor_dif_costo;
+        g.tiendas.push(r);
       });
 
       document.getElementById("legOk").textContent = ok;
       document.getElementById("legRun").textContent = run;
       document.getElementById("legPend").textContent = pend;
+
+      const listaRegiones = Array.from(regiones.values()).filter(g => {
+        if (filtroZonaMapa === "bogota") return g.tipo === "bogota";
+        if (filtroZonaMapa === "regionales") return g.tipo === "regionales";
+        return true;
+      }).sort((a, b) => b.faltantes - a.faltantes);
+
+      const nodosSvg = listaRegiones.map(g => {
+        const pct = g.teorico > 0 ? Math.round((g.fisico / g.teorico) * 100) : 0;
+        const color = g.faltantes === 0 && g.teorico > 0 ? "#34d399" : (g.fisico > 0 ? "#38bdf8" : "#f87171");
+        return `
+          <g>
+            <circle cx="${g.cx}" cy="${g.cy}" r="14" fill="${color}" fill-opacity="0.24"></circle>
+            <circle cx="${g.cx}" cy="${g.cy}" r="7" fill="${color}" stroke="#ffffff" stroke-width="2"></circle>
+            <text x="${g.cx}" y="${g.cy - 11}" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700">${g.tiendas.length} PDV (${pct}%)</text>
+          </g>
+        `;
+      }).join("");
+
+      const svgColombia = `
+        <div class="geo-svg-box">
+          <svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+            <path d="M98,16 L116,24 L112,42 L126,56 L124,78 L142,96 L166,112 L176,144 L162,174 L144,198 L138,234 L122,244 L106,216 L84,202 L60,194 L46,166 L54,132 L44,104 L58,76 L72,56 L84,32 Z"
+                  fill="rgba(99,102,241,0.35)" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linejoin="round"/>
+            ${nodosSvg}
+          </svg>
+          <div class="v15-muted" style="margin-top:6px;text-align:center;">Cobertura HTC Colombia</div>
+        </div>
+      `;
+
+      const cardsHtml = listaRegiones.map(g => {
+        const pctVerde = g.teorico > 0 ? Math.min(100, Math.round((g.fisico / g.teorico) * 100)) : 0;
+        const pctRojo = Math.max(0, 100 - pctVerde);
+        const topTiendas = g.tiendas.slice(0, 4).map(t => `${t.tienda} (${t.avance_pct}%)`).join(" • ");
+        return `
+          <div class="geo-card">
+            <div class="geo-card-head">
+              <span>📍 ${g.nombre}</span>
+              <span class="v15-nav-pill">${g.tiendas.length} sedes</span>
+            </div>
+            <div class="bar-dual" title="Verde: ${pctVerde}% pistoleado | Rojo: ${pctRojo}% faltante">
+              <div class="bar-green" style="width:${pctVerde}%;"></div>
+              <div class="bar-red" style="width:${pctRojo}%;"></div>
+            </div>
+            <div class="geo-metrics">
+              <span class="pos-light">✔ ${g.fisico} (${pctVerde}%)</span>
+              <span class="neg-light">✖ ${g.faltantes} faltan</span>
+            </div>
+            <div class="v15-muted">Dif. Costo: <strong class="${g.difCosto < 0 ? 'neg-light' : 'pos-light'}">${fmt(g.difCosto)}</strong></div>
+            <div class="geo-stores-list">${topTiendas}${g.tiendas.length > 4 ? ` +${g.tiendas.length - 4} más` : ""}</div>
+          </div>
+        `;
+      }).join("") || `<div class="v15-muted">No hay tiendas en esta vista.</div>`;
+
+      const htmlFinal = `<div class="geo-grid">${svgColombia}<div class="geo-cards">${cardsHtml}</div></div>`;
+      const contMini = document.getElementById("mapaVisualNacional");
+      const contFull = document.getElementById("mapaVisualFull");
+      if (contMini) contMini.innerHTML = htmlFinal;
+      if (contFull) contFull.innerHTML = htmlFinal;
     }
 
     function cambiarVista(vista) {
@@ -395,8 +421,6 @@
         document.getElementById(`view-${vista}`).classList.remove("hidden");
       }
 
-      if (vista === "dashboard" && mapaMini) setTimeout(() => mapaMini.invalidateSize(), 150);
-      if (vista === "mapa" && mapaFull) setTimeout(() => mapaFull.invalidateSize(), 150);
       if (vista === "informes") generarVistaPreviaInforme();
     }
 
@@ -465,13 +489,11 @@
       document.getElementById("kDifVenta").textContent = `Dif. Venta: ${fmt(t.totalValorDifVenta)}`;
       document.getElementById("kCobro").textContent = fmt(t.totalCobro);
 
-      // Poblar selector de tiendas en Informes
       const selRep = document.getElementById("repTienda");
       const valPrev = selRep.value;
       selRep.innerHTML = `<option value="">Todas las Tiendas</option>` + tiendas.map(x => `<option value="${x.tienda}">${x.tienda} (${x.empresa})</option>`).join("");
       selRep.value = valPrev;
 
-      // Resumen Empresas
       const emps = ultData.resumenEmpresas || [];
       document.getElementById("panelEmpresasResumen").innerHTML = emps.map(e => `
         <div class="v15-emp-row" onclick="cambiarVista('emp_${e.nombre}')">
@@ -487,7 +509,6 @@
         </div>
       `).join("") || `<div class="v15-muted">Sin empresas cargadas.</div>`;
 
-      // Top Categorías
       const cats = ultData.resumenCategorias || [];
       document.getElementById("panelCatsResumen").innerHTML = cats.slice(0, 5).map(c => `
         <div class="v15-cat-row">
@@ -500,7 +521,6 @@
         </div>
       `).join("") || `<div class="v15-muted">Sin categorías.</div>`;
 
-      // Alertas y Actividad
       const act = ultData.actividadReciente || [];
       const actHtml = act.slice(0, 4).map(a => `<div class="v15-cat-row">⚡ <strong>${a.tienda}</strong> (${a.usuario}) • ${a.zona} • <code>${a.codigo}</code></div>`).join("");
       const alertHtml = alertas.slice(0, 4).map(a => `<div class="v15-cat-row">${a}</div>`).join("");
@@ -508,7 +528,6 @@
       document.getElementById("panelAlertasFull").innerHTML = alertas.map(a => `<div class="v15-cat-row">${a}</div>`).join("") || `<div class="v15-muted">Sin alertas de riesgo.</div>`;
       document.getElementById("panelActividadFull").innerHTML = act.map(a => `<div class="v15-cat-row">⚡ <strong>${a.tienda}</strong> (${a.usuario}) • ${a.zona} • <code>${a.codigo}</code> • ${a.metodo}</div>`).join("") || `<div class="v15-muted">Sin actividad reciente.</div>`;
 
-      // Tablas completas de Categorías y Familias
       const renderGrupoRows = arr => arr.map(g => `<tr><td><strong>${g.nombre}</strong></td><td class="num">${g.teorico}</td><td class="num">${g.fisico_final}</td><td class="num neg-light">${g.faltantes_unid}</td><td class="num ${g.valor_dif_costo < 0 ? 'neg-light' : 'pos-light'}">${fmt(g.valor_dif_costo)}</td><td class="num">${fmt(g.valor_dif_venta)}</td></tr>`).join("");
       document.getElementById("tbCategoriasFull").innerHTML = renderGrupoRows(cats);
       document.getElementById("tbFamiliasFull").innerHTML = renderGrupoRows(ultData.resumenFamilias || []);
