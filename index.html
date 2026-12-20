@@ -42,7 +42,7 @@
     .chip-row { display: flex; gap: 8px; }
     .chip { flex: 1; padding: 9px; border-radius: 8px; border: 1px solid var(--border); background: #0b1120; color: var(--text); font-size: 0.82rem; font-weight: 700; cursor: pointer; }
     .chip.active { background: var(--warn); color: #451a03; border-color: #fbbf24; }
-    .list { max-height: 300px; overflow-y: auto; margin-top: 8px; }
+    .list { max-height: 320px; overflow-y: auto; margin-top: 8px; }
     .item { display: flex; justify-content: space-between; align-items: center; padding: 9px 6px; border-bottom: 1px solid var(--border); font-size: 0.84rem; gap: 8px; }
     .item-meta { font-size: 0.72rem; color: var(--muted); }
     .pill { font-size: 0.68rem; padding: 2px 6px; border-radius: 6px; font-weight: 700; }
@@ -147,11 +147,12 @@
         <button id="btnRegistrarD4" class="btn-primary" style="margin-top:10px;" disabled>➕ Registrar (Enter)</button>
       </div>
 
+      <!-- DESGLOSE POR PLU / PRODUCTO CON DESPLEGABLE DE CÓDIGOS SIN PISTOLEAR -->
       <div class="card">
         <details open>
-          <summary id="lblResumenFaltantesD4">📋 Códigos faltantes por pistolear (0)</summary>
+          <summary id="lblResumenFaltantesD4">📋 Desglose por PLU / Producto (0)</summary>
           <div style="margin-top:10px;">
-            <input id="buscarD4" type="text" placeholder="Buscar IMEI o producto..." style="margin-bottom:8px;" />
+            <input id="buscarD4" type="text" placeholder="Buscar PLU, IMEI o producto..." style="margin-bottom:8px;" />
             <div class="grid-3">
               <select id="filtroFamiliaD4"><option value="">Todas las Familias</option></select>
               <select id="filtroCatD4"><option value="">Todas las Categorías</option></select>
@@ -339,7 +340,6 @@
           catalogoLista = data.catalogo || [];
           catalogoD4 = new Map(catalogoLista.map(x => [String(x.codigo), x]));
           (data.contadosPrevios || []).forEach(c => contadosOtros.set(String(c.codigo), c));
-          poblarFiltrosD4();
           document.getElementById("viewDia4").classList.remove("hidden");
           actualizarEstadoZona();
           renderD4();
@@ -428,11 +428,32 @@
 
     document.getElementById("btnRegistrarD4").addEventListener("click", registrarD4);
 
-    function poblarFiltrosD4() {
-      const fams = [...new Set(catalogoLista.map(x => x.familia || "Sin familia"))].sort();
-      const cats = [...new Set(catalogoLista.map(x => x.categoria || "Sin categoría"))].sort();
-      document.getElementById("filtroFamiliaD4").innerHTML = `<option value="">Todas las Familias (${fams.length})</option>` + fams.map(f => `<option value="${f}">${f}</option>`).join("");
-      document.getElementById("filtroCatD4").innerHTML = `<option value="">Todas las Categorías (${cats.length})</option>` + cats.map(c => `<option value="${c}">${c}</option>`).join("");
+    function poblarFiltrosD4(codigosContados = new Set()) {
+      const famSel = document.getElementById("filtroFamiliaD4").value;
+      const catSel = document.getElementById("filtroCatD4").value;
+      const faltFam = {}, faltCat = {};
+
+      catalogoLista.forEach(x => {
+        const f = x.familia || "Sin familia";
+        const c = x.categoria || "Sin categoría";
+        const falta = codigosContados.has(String(x.codigo)) ? 0 : 1;
+        faltFam[f] = (faltFam[f] || 0) + falta;
+        faltCat[c] = (faltCat[c] || 0) + falta;
+      });
+
+      const fams = Object.keys(faltFam).sort();
+      const cats = Object.keys(faltCat).sort();
+
+      document.getElementById("filtroFamiliaD4").innerHTML =
+        `<option value="">Todas las Familias (${fams.length})</option>` +
+        fams.map(f => `<option value="${f}">${faltFam[f] > 0 ? "🔴 " : "🟢 "}${f} (Faltan ${faltFam[f]})</option>`).join("");
+
+      document.getElementById("filtroCatD4").innerHTML =
+        `<option value="">Todas las Categorías (${cats.length})</option>` +
+        cats.map(c => `<option value="${c}">${faltCat[c] > 0 ? "🔴 " : "🟢 "}${c} (Faltan ${faltCat[c]})</option>`).join("");
+
+      document.getElementById("filtroFamiliaD4").value = famSel;
+      document.getElementById("filtroCatD4").value = catSel;
     }
 
     async function renderD4() {
@@ -442,6 +463,8 @@
 
       const codigosContados = new Set(contadosOtros.keys());
       regs.forEach(r => codigosContados.add(String(r.codigo)));
+
+      poblarFiltrosD4(codigosContados);
 
       const teorico = catalogoLista.length;
       const unicosEnBase = catalogoLista.filter(x => codigosContados.has(String(x.codigo))).length;
@@ -456,9 +479,8 @@
       document.getElementById("stPend").textContent = pend;
       document.getElementById("stSub").textContent = totalEventos - pend;
       document.getElementById("btnSync").disabled = pend === 0;
-      document.getElementById("lblResumenFaltantesD4").textContent = `📋 Códigos faltantes por pistolear (${faltan} de ${teorico})`;
+      document.getElementById("lblResumenFaltantesD4").textContent = `📋 Desglose por PLU / Producto (Faltan ${faltan} de ${teorico})`;
 
-      // Confite / banner de realizado completo
       document.getElementById("bannerConfite").classList.toggle("hidden", !(teorico > 0 && faltan === 0));
 
       const q = (document.getElementById("buscarD4").value || "").trim().toLowerCase();
@@ -466,20 +488,71 @@
       const cat = document.getElementById("filtroCatD4").value;
       const est = document.getElementById("filtroEstadoD4").value;
 
-      const filtrados = catalogoLista.filter(x => {
-        const contado = codigosContados.has(String(x.codigo));
-        if (est === "FALTANTES" && contado) return false;
-        if (est === "PISTOLEADOS" && !contado) return false;
-        if (fam && (x.familia || "Sin familia") !== fam) return false;
-        if (cat && (x.categoria || "Sin categoría") !== cat) return false;
-        if (q && !(`${x.codigo} ${x.producto}`.toLowerCase().includes(q))) return false;
-        return true;
+      const grupos = new Map();
+      catalogoLista.forEach(x => {
+        if (fam && (x.familia || "Sin familia") !== fam) return;
+        if (cat && (x.categoria || "Sin categoría") !== cat) return;
+        if (q && !(`${x.plu || ""} ${x.codigo} ${x.producto}`.toLowerCase().includes(q))) return;
+
+        const key = x.plu ? `${x.plu}||${x.producto}` : x.producto;
+        if (!grupos.has(key)) {
+          grupos.set(key, {
+            plu: x.plu || "",
+            producto: x.producto || "Sin nombre",
+            familia: x.familia || "",
+            categoria: x.categoria || "",
+            total: 0,
+            contados: 0,
+            sinPistolear: [],
+            pistoleados: []
+          });
+        }
+        const g = grupos.get(key);
+        g.total++;
+        if (codigosContados.has(String(x.codigo))) {
+          g.contados++;
+          g.pistoleados.push(x.codigo);
+        } else {
+          g.sinPistolear.push(x.codigo);
+        }
       });
 
-      document.getElementById("listaFaltantesD4").innerHTML = filtrados.slice(0, 120).map(x => {
-        const contado = codigosContados.has(String(x.codigo));
-        return `<div class="item"><div><div><strong>${x.codigo}</strong> <span class="pill ${contado ? 'ok' : 'faltante'}">${contado ? 'CONTADO' : 'FALTA'}</span></div><div class="item-meta">${x.producto} • ${x.familia || ''} / ${x.categoria || ''}</div></div></div>`;
-      }).join("") || `<div class="item-meta">No hay códigos para ese filtro.</div>`;
+      const listaGrupos = Array.from(grupos.values()).filter(g => {
+        if (est === "FALTANTES") return g.sinPistolear.length > 0;
+        if (est === "PISTOLEADOS") return g.contados > 0;
+        return true;
+      }).sort((a, b) => b.sinPistolear.length - a.sinPistolear.length);
+
+      document.getElementById("listaFaltantesD4").innerHTML = listaGrupos.slice(0, 100).map(g => {
+        const falt = g.sinPistolear.length;
+        const tituloPlu = g.plu ? `PLU ${g.plu} • ` : "";
+        const listaMostrar = est === "PISTOLEADOS" ? g.pistoleados : g.sinPistolear;
+        const etiquetaLista = est === "PISTOLEADOS" ? "Pistoleados" : "Sin pistolear";
+
+        return `
+          <details style="border-bottom:1px solid var(--border);padding:8px 4px;">
+            <summary style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.84rem;color:var(--text);">
+              <div>
+                <strong>${tituloPlu}${g.producto}</strong>
+                <div class="item-meta">${g.familia} / ${g.categoria} • Total: ${g.total} | Contados: ${g.contados}</div>
+              </div>
+              <span class="pill ${falt > 0 ? 'faltante' : 'ok'}" style="white-space:nowrap;">
+                ${falt > 0 ? `Faltan ${falt}` : '✅ Completo'}
+              </span>
+            </summary>
+            <div style="margin-top:6px;padding-left:10px;border-left:2px solid var(--border);">
+              <div class="item-meta" style="margin-bottom:4px;">${etiquetaLista} (${listaMostrar.length}):</div>
+              ${listaMostrar.slice(0, 50).map(cod => `
+                <div style="font-size:0.8rem;padding:2px 0;display:flex;justify-content:space-between;">
+                  <span><code>${cod}</code></span>
+                  <span class="pill ${est === 'PISTOLEADOS' ? 'ok' : 'faltante'}">${est === 'PISTOLEADOS' ? 'CONTADO' : 'SIN PISTOLEAR'}</span>
+                </div>
+              `).join("") || `<div class="item-meta">Ninguno</div>`}
+              ${listaMostrar.length > 50 ? `<div class="item-meta">... y ${listaMostrar.length - 50} más</div>` : ""}
+            </div>
+          </details>
+        `;
+      }).join("") || `<div class="item-meta">No hay PLUs para ese filtro.</div>`;
 
       const cont = document.getElementById("listaD4");
       cont.innerHTML = regs.slice().sort((a,b) => b.timestamp.localeCompare(a.timestamp)).slice(0, 20).map(r => {
