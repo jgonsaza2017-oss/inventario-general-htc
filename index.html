@@ -3,73 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HTE AuditPro • Toma de Inventario</title>
-  <style>
-    :root {
-      --bg: #0b1120; --card: #111827; --border: #1f2937;
-      --text: #f8fafc; --muted: #94a3b8; --primary: #22c55e;
-      --accent: #38bdf8; --warn: #f59e0b; --danger: #ef4444;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); min-height: 100vh; }
-    .container { max-width: 580px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    header h1 { font-size: 1.05rem; margin: 0; }
-    .badge { font-size: 0.72rem; padding: 4px 8px; border-radius: 999px; font-weight: 700; background: #064e3b; color: #6ee7b7; }
-    .badge.offline { background: #78350f; color: #fde68a; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-    label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
-    input, select {
-      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
-      background: #0b1120; color: var(--text); font-size: 0.9rem;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--accent); }
-    button { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
-    button:disabled, input:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #052e16; }
-    .btn-accent { background: var(--accent); color: #082f49; }
-    .btn-danger { background: var(--danger); color: #fff; font-size: 0.8rem; padding: 7px 10px; width: auto; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
-    .stats-sub { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-top: 8px; }
-    .stat-box { background: #0b1120; border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
-    .stat-val { font-size: 1.15rem; font-weight: 800; color: var(--accent); }
-    .stat-lbl { font-size: 0.68rem; color: var(--muted); }
-    .hidden { display: none !important; }
-    .manual-alert { margin-top: 10px; padding: 10px; border-radius: 8px; background: #451a03; border: 1px solid var(--warn); }
-    .manual-alert p { margin: 0 0 8px 0; font-size: 0.82rem; color: #fde68a; font-weight: 600; }
-    .chip-row { display: flex; gap: 8px; }
-    .chip { flex: 1; padding: 9px; border-radius: 8px; border: 1px solid var(--border); background: #0b1120; color: var(--text); font-size: 0.82rem; font-weight: 700; cursor: pointer; }
-    .chip.active { background: var(--warn); color: #451a03; border-color: #fbbf24; }
-    .list { max-height: 320px; overflow-y: auto; margin-top: 8px; }
-    .item { display: flex; justify-content: space-between; align-items: center; padding: 9px 6px; border-bottom: 1px solid var(--border); font-size: 0.84rem; gap: 8px; }
-    .item-meta { font-size: 0.72rem; color: var(--muted); }
-    .pill { font-size: 0.68rem; padding: 2px 6px; border-radius: 6px; font-weight: 700; }
-    .pill.manual { background: #78350f; color: #fde68a; }
-    .pill.sobrante { background: #4c1d95; color: #ddd6fe; }
-    .pill.faltante { background: #7f1d1d; color: #fecaca; }
-    .pill.ok { background: #064e3b; color: #6ee7b7; }
-    .confite-banner {
-      background: linear-gradient(90deg, #064e3b, #0e7490);
-      border: 1px solid #34d399; border-radius: 10px; padding: 12px;
-      text-align: center; font-weight: 800; color: #ecfdf5; margin-bottom: 12px;
-      animation: pop 0.4s ease;
-    }
-    @keyframes pop { 0% { transform: scale(0.95); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-    details summary { cursor: pointer; font-weight: 700; font-size: 0.9rem; color: var(--accent); list-style: none; }
-    .toast {
-      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      background: #0b1120; border: 1px solid var(--primary); color: var(--text);
-      padding: 10px 16px; border-radius: 999px; font-size: 0.85rem; display: none; z-index: 99;
-    }
-    .toast.error { border-color: var(--danger); }
-  </style>
+  <title>HTC AuditPro • Toma de Inventario</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="container">
     <header>
-      <h1 id="appTitle">📦 HTE AuditPro • Toma</h1>
+      <div class="brand">
+        <span class="brand-badge">HTC</span>
+        <h1 id="appTitle" style="font-size:1.05rem;margin:0;">HTC AuditPro • Toma</h1>
+      </div>
       <span id="statusBadge" class="badge">En línea</span>
     </header>
 
@@ -83,7 +26,7 @@
         <label for="loginUsuario">Tu nombre completo</label>
         <input id="loginUsuario" type="text" placeholder="Ej: Johan González / Oscar" />
       </div>
-      <button id="btnIngresar" class="btn-primary">Entrar a la tienda</button>
+      <button id="btnIngresar" class="btn-primary btn-full">Entrar a la tienda</button>
       <p id="loginError" style="color:var(--danger);font-size:0.82rem;margin:8px 0 0 0;"></p>
     </div>
 
@@ -104,16 +47,16 @@
       <div class="card">
         <div class="stats">
           <div class="stat-box"><div id="stTeorico" class="stat-val">0</div><div class="stat-lbl">Inventario tienda</div></div>
-          <div class="stat-box"><div id="stUnicos" class="stat-val" style="color:var(--primary);">0</div><div class="stat-lbl">Pistoleados</div></div>
+          <div class="stat-box"><div id="stUnicos" class="stat-val" style="color:var(--htc-green);">0</div><div class="stat-lbl">Pistoleados</div></div>
           <div class="stat-box"><div id="stFaltan" class="stat-val" style="color:var(--danger);">0</div><div class="stat-lbl">Faltan</div></div>
           <div class="stat-box"><div id="stAvance" class="stat-val">0%</div><div class="stat-lbl">Avance</div></div>
         </div>
         <div class="stats-sub">
           <div class="stat-box"><div id="stTotal" class="stat-val" style="font-size:1rem;">0</div><div class="stat-lbl">Eventos sesión</div></div>
           <div class="stat-box"><div id="stPend" class="stat-val" style="color:var(--warn);font-size:1rem;">0</div><div class="stat-lbl">Sin subir</div></div>
-          <div class="stat-box"><div id="stSub" class="stat-val" style="color:var(--primary);font-size:1rem;">0</div><div class="stat-lbl">Subidos</div></div>
+          <div class="stat-box"><div id="stSub" class="stat-val" style="color:var(--htc-green);font-size:1rem;">0</div><div class="stat-lbl">Subidos</div></div>
         </div>
-        <button id="btnSync" class="btn-accent" style="margin-top:10px;">☁️ Sincronizar lote ahora</button>
+        <button id="btnSync" class="btn-accent btn-full" style="margin-top:10px;">☁️ Sincronizar lote ahora</button>
       </div>
 
       <div class="card">
@@ -129,7 +72,7 @@
         <div id="boxFotoZona" style="margin-bottom:10px;">
           <label for="fotoZonaInput">📷 Foto de <strong id="lblZonaFoto">Vitrina</strong></label>
           <input id="fotoZonaInput" type="file" accept="image/*" />
-          <button type="button" id="btnSubirFotoZona" class="btn-accent" style="margin-top:6px;">Subir foto y desbloquear pistoleo</button>
+          <button type="button" id="btnSubirFotoZona" class="btn-accent btn-full" style="margin-top:6px;">Subir foto y desbloquear pistoleo</button>
           <button type="button" id="btnOmitirFotoPC" class="chip hidden" style="margin-top:6px;width:100%;">💻 Continuar sin foto (PC)</button>
         </div>
 
@@ -144,10 +87,9 @@
           </div>
         </div>
 
-        <button id="btnRegistrarD4" class="btn-primary" style="margin-top:10px;" disabled>➕ Registrar (Enter)</button>
+        <button id="btnRegistrarD4" class="btn-primary btn-full" style="margin-top:10px;" disabled>➕ Registrar (Enter)</button>
       </div>
 
-      <!-- DESGLOSE POR PLU / PRODUCTO CON DESPLEGABLE DE CÓDIGOS SIN PISTOLEAR -->
       <div class="card">
         <details open>
           <summary id="lblResumenFaltantesD4">📋 Desglose por PLU / Producto (0)</summary>
@@ -191,7 +133,7 @@
         <label>Ítems para conciliar (foto obligatoria)</label>
         <div id="listaD5" class="list" style="max-height:380px;"></div>
       </div>
-      <div id="boxConciliar" class="card hidden" style="border-color:var(--accent);">
+      <div id="boxConciliar" class="card hidden" style="border-color:var(--htc-blue);">
         <h3 id="cTitle" style="margin:0 0 6px 0;font-size:0.95rem;"></h3>
         <div class="grid-2" style="margin-bottom:8px;">
           <div><label>Cantidad hallada</label><input id="cCant" type="number" min="1" value="1" /></div>
@@ -211,15 +153,9 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxX584VkJPH8Hrm5Rrn6ikWSx1fn1G3T2_rTE6U3-guQ3TW-AwO8Nal6wAKk30s3FwK_w/exec";
 
-    let sesion = null;
-    let catalogoLista = [];
-    let catalogoD4 = new Map();
-    let itemsD5 = [];
-    let itemActivoD5 = null;
-    const zonasConFoto = new Set();
-    const contadosOtros = new Map();
-
-    let esManual = false, motivoManual = "", manualTimer = null;
+    let sesion = null, catalogoLista = [], catalogoD4 = new Map(), itemsD5 = [], itemActivoD5 = null;
+    const zonasConFoto = new Set(), contadosOtros = new Map();
+    let esManual = false, motivoManual = "", manualTimer = null, audioCtx = null;
 
     const DB_NAME = "InvGeneralHTC_v2", STORE_D4 = "escaneos_d4";
     let db = null;
@@ -235,21 +171,32 @@
         req.onerror = e => rej(e.target.error);
       });
     }
-    const idbPut = reg => new Promise((res, rej) => {
-      const tx = db.transaction(STORE_D4, "readwrite");
-      tx.objectStore(STORE_D4).put(reg);
-      tx.oncomplete = () => res(); tx.onerror = e => rej(e.target.error);
-    });
-    const idbAll = () => new Promise((res, rej) => {
-      const tx = db.transaction(STORE_D4, "readonly");
-      const r = tx.objectStore(STORE_D4).getAll();
-      r.onsuccess = () => res(r.result || []); r.onerror = e => rej(e.target.error);
-    });
+    const idbPut = reg => new Promise((res, rej) => { const tx = db.transaction(STORE_D4, "readwrite"); tx.objectStore(STORE_D4).put(reg); tx.oncomplete = () => res(); tx.onerror = e => rej(e.target.error); });
+    const idbAll = () => new Promise((res, rej) => { const tx = db.transaction(STORE_D4, "readonly"); const r = tx.objectStore(STORE_D4).getAll(); r.onsuccess = () => res(r.result || []); r.onerror = e => rej(e.target.error); });
 
     function toast(msg, err = false) {
       const t = document.getElementById("toast");
       t.textContent = msg; t.className = err ? "toast error" : "toast";
       t.style.display = "block"; setTimeout(() => t.style.display = "none", 2600);
+    }
+
+    function sonar(tipo) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (tipo === "ok") {
+          osc.type = "sine"; osc.frequency.setValueAtTime(880, now); gain.gain.setValueAtTime(0.15, now);
+          osc.start(now); osc.stop(now + 0.09);
+        } else if (tipo === "sobrante") {
+          osc.type = "triangle"; osc.frequency.setValueAtTime(520, now); osc.frequency.setValueAtTime(660, now + 0.1); gain.gain.setValueAtTime(0.18, now);
+          osc.start(now); osc.stop(now + 0.22);
+        } else {
+          osc.type = "sawtooth"; osc.frequency.setValueAtTime(170, now); gain.gain.setValueAtTime(0.22, now);
+          osc.start(now); osc.stop(now + 0.28);
+        }
+      } catch {}
     }
 
     function actualizarRed() {
@@ -272,24 +219,16 @@
     document.getElementById("zona").addEventListener("change", actualizarEstadoZona);
 
     document.getElementById("btnSubirFotoZona").addEventListener("click", () => {
-      const file = document.getElementById("fotoZonaInput").files[0];
-      const zona = document.getElementById("zona").value;
+      const file = document.getElementById("fotoZonaInput").files[0], zona = document.getElementById("zona").value;
       if (!file) { toast("Selecciona o toma la foto de la zona primero.", true); return; }
       const reader = new FileReader();
       reader.onload = async () => {
         try {
-          const res = await fetch(API_URL, {
-            method: "POST",
-            body: JSON.stringify({ accion: "guardar_foto_zona", tienda: sesion.tienda, usuario: sesion.usuario, zona, fotoBase64: reader.result })
-          });
+          const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "guardar_foto_zona", tienda: sesion.tienda, usuario: sesion.usuario, zona, fotoBase64: reader.result }) });
           const data = await res.json();
-          if (data.ok) {
-            zonasConFoto.add(zona);
-            document.getElementById("fotoZonaInput").value = "";
-            toast(`Foto de ${zona} guardada. ¡Ya puedes pistolear!`);
-            actualizarEstadoZona();
-          } else toast(data.error, true);
-        } catch { toast("Error subiendo la foto de la zona.", true); }
+          if (data.ok) { zonasConFoto.add(zona); document.getElementById("fotoZonaInput").value = ""; toast(`Foto de ${zona} guardada.`); actualizarEstadoZona(); }
+          else toast(data.error, true);
+        } catch { toast("Error subiendo la foto.", true); }
       };
       reader.readAsDataURL(file);
     });
@@ -305,57 +244,41 @@
     document.getElementById("btnOmitirFotoPC").addEventListener("click", async () => {
       const zona = document.getElementById("zona").value;
       try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          body: JSON.stringify({ accion: "guardar_foto_zona", tienda: sesion.tienda, usuario: sesion.usuario, zona, sinFotoPC: true })
-        });
+        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "guardar_foto_zona", tienda: sesion.tienda, usuario: sesion.usuario, zona, sinFotoPC: true }) });
         const data = await res.json();
-        if (data.ok) {
-          zonasConFoto.add(zona);
-          toast(`Zona ${zona} desbloqueada (Sin foto PC).`);
-          actualizarEstadoZona();
-        } else toast(data.error, true);
+        if (data.ok) { zonasConFoto.add(zona); toast(`Zona ${zona} desbloqueada (Sin foto PC).`); actualizarEstadoZona(); }
+        else toast(data.error, true);
       } catch { toast("Error registrando estado en el servidor.", true); }
     });
 
     document.getElementById("btnIngresar").addEventListener("click", async () => {
-      const codigo = document.getElementById("loginCodigo").value.trim().toUpperCase();
-      const usuario = document.getElementById("loginUsuario").value.trim();
-      const errEl = document.getElementById("loginError");
-      errEl.textContent = "";
+      const codigo = document.getElementById("loginCodigo").value.trim().toUpperCase(), usuario = document.getElementById("loginUsuario").value.trim();
+      const errEl = document.getElementById("loginError"); errEl.textContent = "";
       if (!codigo || !usuario) { errEl.textContent = "Completa el código y tu nombre."; return; }
-
       try {
         const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "ingresar_con_codigo", codigo, usuario }) });
         const data = await res.json();
         if (!data.ok) { errEl.textContent = data.error; return; }
-
         sesion = { token: data.token, tienda: data.tienda, usuario, modo: data.modo, cupoUsado: data.cupoUsado, cupoMax: data.cupoMax };
         document.getElementById("viewLogin").classList.add("hidden");
         document.getElementById("barSesion").classList.remove("hidden");
         document.getElementById("lblTienda").textContent = `${data.tienda} • ${data.modo === "DIA4" ? "Día 4 (Conteo)" : "Día 5 (Conciliación)"}`;
         document.getElementById("lblSesionMeta").textContent = `${usuario} • Cupo ${data.cupoUsado}/${data.cupoMax}`;
-
         if (data.modo === "DIA4") {
           catalogoLista = data.catalogo || [];
           catalogoD4 = new Map(catalogoLista.map(x => [String(x.codigo), x]));
           (data.contadosPrevios || []).forEach(c => contadosOtros.set(String(c.codigo), c));
           document.getElementById("viewDia4").classList.remove("hidden");
-          actualizarEstadoZona();
-          renderD4();
+          actualizarEstadoZona(); renderD4();
         } else {
-          itemsD5 = data.items || [];
-          poblarFiltrosD5();
-          document.getElementById("viewDia5").classList.remove("hidden");
-          renderD5();
+          itemsD5 = data.items || []; poblarFiltrosD5();
+          document.getElementById("viewDia5").classList.remove("hidden"); renderD5();
         }
-      } catch (e) { errEl.textContent = "No se pudo conectar al servidor."; }
+      } catch { errEl.textContent = "No se pudo conectar al servidor."; }
     });
 
     document.getElementById("btnSalir").addEventListener("click", async () => {
-      if (sesion && sesion.token) {
-        await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "cerrar_sesion", token: sesion.token }) }).catch(() => {});
-      }
+      if (sesion && sesion.token) await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "cerrar_sesion", token: sesion.token }) }).catch(() => {});
       location.reload();
     });
 
@@ -363,21 +286,16 @@
     inputCod.addEventListener("paste", e => { e.preventDefault(); toast("Pegar está bloqueado por seguridad.", true); });
     inputCod.addEventListener("input", () => {
       clearTimeout(manualTimer);
-      if (inputCod.value.length > 0 && !esManual) {
-        manualTimer = setTimeout(() => { esManual = true; document.getElementById("manualAlert").classList.remove("hidden"); }, 320);
-      }
+      if (inputCod.value.length > 0 && !esManual) manualTimer = setTimeout(() => { esManual = true; document.getElementById("manualAlert").classList.remove("hidden"); }, 320);
       if (inputCod.value.length === 0) resetManual();
     });
-    inputCod.addEventListener("keydown", e => {
-      if (e.key === "Enter") { e.preventDefault(); clearTimeout(manualTimer); registrarD4(); }
-    });
+    inputCod.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(manualTimer); registrarD4(); } });
 
     document.querySelectorAll(".chip[data-motivo]").forEach(btn => {
       btn.addEventListener("click", () => {
         motivoManual = btn.dataset.motivo;
         document.querySelectorAll(".chip[data-motivo]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        inputCod.focus();
+        btn.classList.add("active"); inputCod.focus();
       });
     });
 
@@ -398,30 +316,27 @@
       const yaLocal = regsLocales.find(r => r.codigo === codigo);
       if (yaLocal) {
         inputCod.value = ""; resetManual(); inputCod.focus();
-        toast(`⚠️ Ya lo registraste tú en ${yaLocal.zona}.`, true);
-        return;
+        sonar("error"); toast(`⚠️ Ya lo registraste tú en ${yaLocal.zona}.`, true); return;
       }
 
       const otro = contadosOtros.get(codigo);
       if (otro && otro.usuario.toLowerCase() !== sesion.usuario.toLowerCase()) {
         inputCod.value = ""; resetManual(); inputCod.focus();
-        toast(`⚠️ Ya lo contó ${otro.usuario} en ${otro.zona}.`, true);
-        return;
+        sonar("error"); toast(`⚠️ Ya lo contó ${otro.usuario} en ${otro.zona}.`, true); return;
       }
 
       const prod = catalogoD4.get(codigo);
       const reg = {
         id_unico: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-        timestamp: new Date().toISOString(),
-        tienda: sesion.tienda, zona, usuario: sesion.usuario,
+        timestamp: new Date().toISOString(), tienda: sesion.tienda, zona, usuario: sesion.usuario,
         codigo, producto: prod ? prod.producto : "NO EN BASE / SOBRANTE",
-        cantidad: 1, metodo: esManual ? "MANUAL" : "PISTOLEO",
-        motivo_manual: esManual ? motivoManual : "",
+        cantidad: 1, metodo: esManual ? "MANUAL" : "PISTOLEO", motivo_manual: esManual ? motivoManual : "",
         en_base: Boolean(prod), sincronizado: false
       };
 
       await idbPut(reg);
       inputCod.value = ""; resetManual(); inputCod.focus();
+      sonar(prod ? "ok" : "sobrante");
       toast(prod ? `+1 ${prod.producto}` : "+1 (NO EN BASE / SOBRANTE)");
       renderD4();
     }
@@ -429,41 +344,23 @@
     document.getElementById("btnRegistrarD4").addEventListener("click", registrarD4);
 
     function poblarFiltrosD4(codigosContados = new Set()) {
-      const famSel = document.getElementById("filtroFamiliaD4").value;
-      const catSel = document.getElementById("filtroCatD4").value;
+      const famSel = document.getElementById("filtroFamiliaD4").value, catSel = document.getElementById("filtroCatD4").value;
       const faltFam = {}, faltCat = {};
-
       catalogoLista.forEach(x => {
-        const f = x.familia || "Sin familia";
-        const c = x.categoria || "Sin categoría";
+        const f = x.familia || "Sin familia", c = x.categoria || "Sin categoría";
         const falta = codigosContados.has(String(x.codigo)) ? 0 : 1;
-        faltFam[f] = (faltFam[f] || 0) + falta;
-        faltCat[c] = (faltCat[c] || 0) + falta;
+        faltFam[f] = (faltFam[f] || 0) + falta; faltCat[c] = (faltCat[c] || 0) + falta;
       });
-
-      const fams = Object.keys(faltFam).sort();
-      const cats = Object.keys(faltCat).sort();
-
-      document.getElementById("filtroFamiliaD4").innerHTML =
-        `<option value="">Todas las Familias (${fams.length})</option>` +
-        fams.map(f => `<option value="${f}">${faltFam[f] > 0 ? "🔴 " : "🟢 "}${f} (Faltan ${faltFam[f]})</option>`).join("");
-
-      document.getElementById("filtroCatD4").innerHTML =
-        `<option value="">Todas las Categorías (${cats.length})</option>` +
-        cats.map(c => `<option value="${c}">${faltCat[c] > 0 ? "🔴 " : "🟢 "}${c} (Faltan ${faltCat[c]})</option>`).join("");
-
-      document.getElementById("filtroFamiliaD4").value = famSel;
-      document.getElementById("filtroCatD4").value = catSel;
+      const fams = Object.keys(faltFam).sort(), cats = Object.keys(faltCat).sort();
+      document.getElementById("filtroFamiliaD4").innerHTML = `<option value="">Todas las Familias (${fams.length})</option>` + fams.map(f => `<option value="${f}">${faltFam[f] > 0 ? "🔴 " : "🟢 "}${f} (Faltan ${faltFam[f]})</option>`).join("");
+      document.getElementById("filtroCatD4").innerHTML = `<option value="">Todas las Categorías (${cats.length})</option>` + cats.map(c => `<option value="${c}">${faltCat[c] > 0 ? "🔴 " : "🟢 "}${c} (Faltan ${faltCat[c]})</option>`).join("");
+      document.getElementById("filtroFamiliaD4").value = famSel; document.getElementById("filtroCatD4").value = catSel;
     }
 
     async function renderD4() {
       const regs = (await idbAll()).filter(r => !sesion || r.tienda === sesion.tienda);
-      const totalEventos = regs.length;
-      const pend = regs.filter(r => !r.sincronizado).length;
-
-      const codigosContados = new Set(contadosOtros.keys());
-      regs.forEach(r => codigosContados.add(String(r.codigo)));
-
+      const totalEventos = regs.length, pend = regs.filter(r => !r.sincronizado).length;
+      const codigosContados = new Set(contadosOtros.keys()); regs.forEach(r => codigosContados.add(String(r.codigo)));
       poblarFiltrosD4(codigosContados);
 
       const teorico = catalogoLista.length;
@@ -480,84 +377,34 @@
       document.getElementById("stSub").textContent = totalEventos - pend;
       document.getElementById("btnSync").disabled = pend === 0;
       document.getElementById("lblResumenFaltantesD4").textContent = `📋 Desglose por PLU / Producto (Faltan ${faltan} de ${teorico})`;
-
       document.getElementById("bannerConfite").classList.toggle("hidden", !(teorico > 0 && faltan === 0));
 
       const q = (document.getElementById("buscarD4").value || "").trim().toLowerCase();
-      const fam = document.getElementById("filtroFamiliaD4").value;
-      const cat = document.getElementById("filtroCatD4").value;
-      const est = document.getElementById("filtroEstadoD4").value;
+      const fam = document.getElementById("filtroFamiliaD4").value, cat = document.getElementById("filtroCatD4").value, est = document.getElementById("filtroEstadoD4").value;
 
       const grupos = new Map();
       catalogoLista.forEach(x => {
         if (fam && (x.familia || "Sin familia") !== fam) return;
         if (cat && (x.categoria || "Sin categoría") !== cat) return;
         if (q && !(`${x.plu || ""} ${x.codigo} ${x.producto}`.toLowerCase().includes(q))) return;
-
         const key = x.plu ? `${x.plu}||${x.producto}` : x.producto;
-        if (!grupos.has(key)) {
-          grupos.set(key, {
-            plu: x.plu || "",
-            producto: x.producto || "Sin nombre",
-            familia: x.familia || "",
-            categoria: x.categoria || "",
-            total: 0,
-            contados: 0,
-            sinPistolear: [],
-            pistoleados: []
-          });
-        }
-        const g = grupos.get(key);
-        g.total++;
-        if (codigosContados.has(String(x.codigo))) {
-          g.contados++;
-          g.pistoleados.push(x.codigo);
-        } else {
-          g.sinPistolear.push(x.codigo);
-        }
+        if (!grupos.has(key)) grupos.set(key, { plu: x.plu || "", producto: x.producto || "Sin nombre", familia: x.familia || "", categoria: x.categoria || "", total: 0, contados: 0, sinPistolear: [], pistoleados: [] });
+        const g = grupos.get(key); g.total++;
+        if (codigosContados.has(String(x.codigo))) { g.contados++; g.pistoleados.push(x.codigo); } else g.sinPistolear.push(x.codigo);
       });
 
-      const listaGrupos = Array.from(grupos.values()).filter(g => {
-        if (est === "FALTANTES") return g.sinPistolear.length > 0;
-        if (est === "PISTOLEADOS") return g.contados > 0;
-        return true;
-      }).sort((a, b) => b.sinPistolear.length - a.sinPistolear.length);
+      const listaGrupos = Array.from(grupos.values()).filter(g => est === "FALTANTES" ? g.sinPistolear.length > 0 : (est === "PISTOLEADOS" ? g.contados > 0 : true)).sort((a, b) => b.sinPistolear.length - a.sinPistolear.length);
 
       document.getElementById("listaFaltantesD4").innerHTML = listaGrupos.slice(0, 100).map(g => {
-        const falt = g.sinPistolear.length;
-        const tituloPlu = g.plu ? `PLU ${g.plu} • ` : "";
+        const falt = g.sinPistolear.length, tituloPlu = g.plu ? `PLU ${g.plu} • ` : "";
         const listaMostrar = est === "PISTOLEADOS" ? g.pistoleados : g.sinPistolear;
         const etiquetaLista = est === "PISTOLEADOS" ? "Pistoleados" : "Sin pistolear";
-
-        return `
-          <details style="border-bottom:1px solid var(--border);padding:8px 4px;">
-            <summary style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.84rem;color:var(--text);">
-              <div>
-                <strong>${tituloPlu}${g.producto}</strong>
-                <div class="item-meta">${g.familia} / ${g.categoria} • Total: ${g.total} | Contados: ${g.contados}</div>
-              </div>
-              <span class="pill ${falt > 0 ? 'faltante' : 'ok'}" style="white-space:nowrap;">
-                ${falt > 0 ? `Faltan ${falt}` : '✅ Completo'}
-              </span>
-            </summary>
-            <div style="margin-top:6px;padding-left:10px;border-left:2px solid var(--border);">
-              <div class="item-meta" style="margin-bottom:4px;">${etiquetaLista} (${listaMostrar.length}):</div>
-              ${listaMostrar.slice(0, 50).map(cod => `
-                <div style="font-size:0.8rem;padding:2px 0;display:flex;justify-content:space-between;">
-                  <span><code>${cod}</code></span>
-                  <span class="pill ${est === 'PISTOLEADOS' ? 'ok' : 'faltante'}">${est === 'PISTOLEADOS' ? 'CONTADO' : 'SIN PISTOLEAR'}</span>
-                </div>
-              `).join("") || `<div class="item-meta">Ninguno</div>`}
-              ${listaMostrar.length > 50 ? `<div class="item-meta">... y ${listaMostrar.length - 50} más</div>` : ""}
-            </div>
-          </details>
-        `;
+        return `<details style="border-bottom:1px solid rgba(255,255,255,0.08);padding:8px 4px;"><summary style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.84rem;color:var(--text);"><div><strong>${tituloPlu}${g.producto}</strong><div class="item-meta">${g.familia} / ${g.categoria} • Total: ${g.total} | Contados: ${g.contados}</div></div><span class="pill ${falt > 0 ? 'faltante' : 'ok'}" style="white-space:nowrap;">${falt > 0 ? `Faltan ${falt}` : '✅ Completo'}</span></summary><div style="margin-top:6px;padding-left:10px;border-left:2px solid var(--border);"><div class="item-meta" style="margin-bottom:4px;">${etiquetaLista} (${listaMostrar.length}):</div>${listaMostrar.slice(0, 50).map(cod => `<div style="font-size:0.8rem;padding:2px 0;display:flex;justify-content:space-between;"><span><code>${cod}</code></span><span class="pill ${est === 'PISTOLEADOS' ? 'ok' : 'faltante'}">${est === 'PISTOLEADOS' ? 'CONTADO' : 'SIN PISTOLEAR'}</span></div>`).join("") || `<div class="item-meta">Ninguno</div>`}${listaMostrar.length > 50 ? `<div class="item-meta">... y ${listaMostrar.length - 50} más</div>` : ""}</div></details>`;
       }).join("") || `<div class="item-meta">No hay PLUs para ese filtro.</div>`;
 
-      const cont = document.getElementById("listaD4");
-      cont.innerHTML = regs.slice().sort((a,b) => b.timestamp.localeCompare(a.timestamp)).slice(0, 20).map(r => {
+      document.getElementById("listaD4").innerHTML = regs.slice().sort((a,b) => b.timestamp.localeCompare(a.timestamp)).slice(0, 20).map(r => {
         const desc = r.producto || (catalogoD4.get(r.codigo)?.producto) || "NO EN BASE / SOBRANTE";
-        return `<div class="item"><div><div><strong>${r.codigo}</strong> ${r.metodo === "MANUAL" ? `<span class="pill manual">MANUAL: ${r.motivo_manual}</span>` : ""} ${!r.en_base ? `<span class="pill sobrante">NO EN BASE</span>` : ""}</div><div class="item-meta">${desc} • ${r.zona} • ${r.sincronizado ? "✅ Subido" : "⏳ Pendiente"}</div></div><strong style="color:var(--primary);">+1</strong></div>`;
+        return `<div class="item"><div><div><strong>${r.codigo}</strong> ${r.metodo === "MANUAL" ? `<span class="pill manual">MANUAL: ${r.motivo_manual}</span>` : ""} ${!r.en_base ? `<span class="pill sobrante">NO EN BASE</span>` : ""}</div><div class="item-meta">${desc} • ${r.zona} • ${r.sincronizado ? "✅ Subido" : "⏳ Pendiente"}</div></div><strong style="color:var(--htc-green);">+1</strong></div>`;
       }).join("") || `<div class="item-meta">Aún no hay escaneos.</div>`;
     }
 
@@ -571,23 +418,16 @@
         if (data.ok) {
           for (const r of pend) { r.sincronizado = true; await idbPut(r); }
           if (Array.isArray(data.contadosTienda)) data.contadosTienda.forEach(item => contadosOtros.set(String(item.codigo), item));
-          toast(`Lote sincronizado (${pend.length}).`);
-          renderD4();
+          toast(`Lote sincronizado (${pend.length}).`); renderD4();
         } else toast(data.error, true);
       } catch { toast("Error de red al sincronizar.", true); }
     });
 
-    ["buscarD4", "filtroFamiliaD4", "filtroCatD4", "filtroEstadoD4"].forEach(id => {
-      const el = document.getElementById(id); if (el) el.addEventListener("input", renderD4);
-    });
+    ["buscarD4", "filtroFamiliaD4", "filtroCatD4", "filtroEstadoD4"].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener("input", renderD4); });
 
     function poblarFiltrosD5() {
       const faltFam = {}, faltCat = {};
-      itemsD5.forEach(i => {
-        const falt = i.diferencia_unid < 0 ? Math.abs(i.diferencia_unid) : 0;
-        const f = i.familia || "Sin familia", c = i.categoria || "Sin categoría";
-        faltFam[f] = (faltFam[f] || 0) + falt; faltCat[c] = (faltCat[c] || 0) + falt;
-      });
+      itemsD5.forEach(i => { const falt = i.diferencia_unid < 0 ? Math.abs(i.diferencia_unid) : 0; const f = i.familia || "Sin familia", c = i.categoria || "Sin categoría"; faltFam[f] = (faltFam[f] || 0) + falt; faltCat[c] = (faltCat[c] || 0) + falt; });
       const fams = Object.keys(faltFam).sort(), cats = Object.keys(faltCat).sort();
       document.getElementById("filtroFamiliaD5").innerHTML = `<option value="">Todas las Familias (${fams.length})</option>` + fams.map(f => `<option value="${f}">${faltFam[f] > 0 ? "🔴 " : "🟢 "}${f} (Faltan ${faltFam[f]})</option>`).join("");
       document.getElementById("filtroCatD5").innerHTML = `<option value="">Todas las Categorías (${cats.length})</option>` + cats.map(c => `<option value="${c}">${faltCat[c] > 0 ? "🔴 " : "🟢 "}${c} (Faltan ${faltCat[c]})</option>`).join("");
@@ -595,14 +435,7 @@
 
     function renderD5() {
       const est = document.getElementById("filtroEstadoD5").value, fam = document.getElementById("filtroFamiliaD5").value, cat = document.getElementById("filtroCatD5").value, q = document.getElementById("buscarD5").value.trim().toLowerCase();
-      const lista = itemsD5.filter(i => {
-        if (est === "FALTANTE" && i.estado_item !== "FALTANTE") return false;
-        if (est === "SOBRANTE" && i.estado_item !== "SOBRANTE") return false;
-        if (fam && i.familia !== fam) return false;
-        if (cat && i.categoria !== cat) return false;
-        if (q && !(`${i.codigo} ${i.producto}`.toLowerCase().includes(q))) return false;
-        return true;
-      });
+      const lista = itemsD5.filter(i => (! (est === "FALTANTE" && i.estado_item !== "FALTANTE")) && (!(est === "SOBRANTE" && i.estado_item !== "SOBRANTE")) && (!fam || i.familia === fam) && (!cat || i.categoria === cat) && (!q || `${i.codigo} ${i.producto}`.toLowerCase().includes(q)));
       document.getElementById("listaD5").innerHTML = lista.map(i => `<div class="item"><div><div><strong>${i.codigo}</strong> <span class="pill ${i.estado_item.toLowerCase()}">${i.estado_item}</span></div><div class="item-meta">${i.producto} • Teó: ${i.teorico_like} | D4: ${i.fisico_dia4} | Dif: ${i.diferencia_unid}</div></div><button class="btn-accent" style="width:auto;padding:7px 10px;font-size:0.78rem;" onclick="abrirConciliar('${i.codigo.replace(/'/g,"")}')">📷 Conciliar</button></div>`).join("") || `<div class="item-meta">Sin ítems para ese filtro.</div>`;
     }
 
@@ -614,8 +447,7 @@
     };
     document.getElementById("btnCancelarD5").addEventListener("click", () => document.getElementById("boxConciliar").classList.add("hidden"));
     document.getElementById("btnGuardarD5").addEventListener("click", () => {
-      const file = document.getElementById("cFoto").files[0];
-      if (!file) { toast("La foto es obligatoria.", true); return; }
+      const file = document.getElementById("cFoto").files[0]; if (!file) { toast("La foto es obligatoria.", true); return; }
       const reader = new FileReader();
       reader.onload = async () => {
         try {
@@ -627,10 +459,7 @@
       reader.readAsDataURL(file);
     });
 
-    ["filtroEstadoD5","filtroFamiliaD5","filtroCatD5","buscarD5"].forEach(id => {
-      const el = document.getElementById(id); if (el) el.addEventListener("input", renderD5);
-    });
-
+    ["filtroEstadoD5","filtroFamiliaD5","filtroCatD5","buscarD5"].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener("input", renderD5); });
     setInterval(() => { if (sesion && sesion.modo === "DIA4" && navigator.onLine) document.getElementById("btnSync").click(); }, 30000);
     window.addEventListener("online", actualizarRed); window.addEventListener("offline", actualizarRed);
     abrirDB().then(actualizarRed);
