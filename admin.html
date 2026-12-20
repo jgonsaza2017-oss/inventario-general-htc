@@ -3,166 +3,407 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HTE AuditPro • Consolidado Central Inventario General HTC</title>
-  <style>
-    :root {
-      --bg: #0b1120; --panel: #111827; --border: #1f2937;
-      --text: #f8fafc; --muted: #94a3b8; --primary: #22c55e;
-      --accent: #38bdf8; --warn: #f59e0b; --danger: #ef4444;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
-    .wrap { max-width: 1320px; margin: 0 auto; }
-    header {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-badge { background: #1e293b; border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-weight: 900; color: var(--accent); letter-spacing: 0.5px; }
-    button, .btn-like { padding: 8px 12px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.82rem; }
-    .btn-accent { background: var(--accent); color: #082f49; }
-    .btn-primary { background: var(--primary); color: #052e16; }
-    .btn-warn { background: var(--warn); color: #451a03; }
-    .btn-danger { background: var(--danger); color: #fff; font-size: 0.75rem; padding: 5px 9px; }
-    .btn-toggle { background: #0b1120; color: var(--text); border: 1px solid var(--border); padding: 3px 8px; font-size: 0.78rem; margin-right: 6px; border-radius: 6px; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-    .kpi-val { font-size: 1.4rem; font-weight: 800; color: var(--text); }
-    .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
-    .kpi-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
-    .layout { display: grid; grid-template-columns: 1fr 310px; gap: 14px; align-items: start; }
-    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
-    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
-    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
-    .num { text-align: right; font-variant-numeric: tabular-nums; }
-    .neg { color: var(--danger); font-weight: 700; }
-    .pos { color: var(--primary); font-weight: 700; }
-    .bar-bg { width: 90px; height: 7px; background: #1e293b; border-radius: 999px; display: inline-block; overflow: hidden; vertical-align: middle; margin-right: 6px; }
-    .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
-    .badge-ok { background: #064e3b; color: #6ee7b7; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
-    .badge-run { background: #0c4a6e; color: #7dd3fc; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
-    .move-up { color: var(--primary); font-size: 0.75rem; font-weight: 800; margin-left: 4px; }
-    .move-dn { color: var(--danger); font-size: 0.75rem; font-weight: 800; margin-left: 4px; }
-    .panel-detalle { background: #0b1120; border-left: 3px solid var(--accent); padding: 12px; }
-    .cat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .cat-pill { background: #111827; border: 1px solid var(--border); border-radius: 999px; padding: 3px 8px; font-size: 0.72rem; color: var(--muted); }
-    .user-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
-    .user-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 5px; }
-    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
-    .dot.on { background: var(--primary); box-shadow: 0 0 8px var(--primary); }
-    .dot.off { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
-    .meta { font-size: 0.74rem; color: var(--muted); }
-    .foto-link { display: inline-block; font-size: 0.7rem; color: var(--accent); text-decoration: none; border: 1px solid var(--accent); padding: 2px 6px; border-radius: 6px; margin-right: 4px; margin-top: 2px; }
-    .act-item { border-bottom: 1px solid var(--border); padding: 8px 0; font-size: 0.78rem; }
-  </style>
+  <title>HTC AuditPro • Consolidado Central Nacional</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <div class="wrap">
-    <header>
-      <div class="brand">
-        <span class="brand-badge">HTC</span>
+<body class="v15-body">
+  <div class="v15-shell">
+    <!-- BARRA LATERAL FIJA -->
+    <aside class="v15-sidebar">
+      <div>
+        <div class="v15-logo">
+          <div class="v15-logo-mark">HTC</div>
+          <div>
+            <div style="font-weight:900;font-size:0.98rem;">HTC AuditPro</div>
+            <div class="v15-muted" style="font-size:0.68rem;">Control Nacional</div>
+          </div>
+        </div>
+
+        <nav class="v15-nav">
+          <button class="v15-nav-btn active" data-view="dashboard" onclick="cambiarVista('dashboard')"><span>📊 Dashboard</span></button>
+          <button class="v15-nav-btn" data-view="mapa" onclick="cambiarVista('mapa')"><span>🗺️ Mapa Nacional</span></button>
+          <button class="v15-nav-btn" data-view="emp_HYC" onclick="cambiarVista('emp_HYC')"><span>🏢 HYC</span><span class="v15-nav-pill hyc">HYC</span></button>
+          <button class="v15-nav-btn" data-view="emp_TYC" onclick="cambiarVista('emp_TYC')"><span>🏢 TYC</span><span class="v15-nav-pill tyc">TYC</span></button>
+          <button class="v15-nav-btn" data-view="emp_CDL" onclick="cambiarVista('emp_CDL')"><span>🏢 CDL</span><span class="v15-nav-pill cdl">CDL</span></button>
+          <button class="v15-nav-btn" data-view="emp_LTE" onclick="cambiarVista('emp_LTE')"><span>🏢 LTE</span><span class="v15-nav-pill lte">LTE</span></button>
+          <button class="v15-nav-btn" data-view="categorias" onclick="cambiarVista('categorias')"><span>🗂️ Categorías & Familias</span></button>
+          <button class="v15-nav-btn" data-view="informes" onclick="cambiarVista('informes')"><span>📄 Informes & Actas</span></button>
+          <button class="v15-nav-btn" data-view="alertas" onclick="cambiarVista('alertas')"><span>🚨 Alertas & Logs</span><span id="navAlertBadge" class="v15-nav-pill">0</span></button>
+        </nav>
+      </div>
+
+      <div class="v15-user-box">
+        <div class="v15-avatar">JG</div>
         <div>
-          <div style="font-weight:800;font-size:1.05rem;">HTE AuditPro • Consolidado Central</div>
-          <div class="meta">Inventario General Multi-Empresa (HYC, TYC, CDL, LTE) • Tiempo Real</div>
+          <div style="font-weight:800;font-size:0.82rem;">Johan González</div>
+          <div class="v15-muted" style="font-size:0.68rem;">Auditor Líder • HTC</div>
         </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <input id="buscarTienda" type="text" placeholder="Buscar tienda..." style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:#0b1120;color:var(--text);font-size:0.82rem;width:160px;" oninput="renderTabla()" />
-        <label class="btn-like btn-warn">
-          📥 Importar JSON LIKE
-          <input id="inputJsonLike" type="file" accept=".json" style="display:none;" onchange="importarJsonLike(event)" />
-        </label>
-        <button class="btn-accent" onclick="cargar()">🔄 Actualizar</button>
-        <button class="btn-primary" onclick="recalcular()">🧮 Generar CONSOLIDADO</button>
-      </div>
-    </header>
+    </aside>
 
-    <div class="kpis">
-      <div class="card" style="margin:0;">
-        <div class="kpi-lbl">Total Tiendas / Al día</div>
-        <div id="kTiendas" class="kpi-val">0 / 0</div>
-        <div class="kpi-sub" id="kSubTiendas">Puntos cargados</div>
-      </div>
-      <div class="card" style="margin:0;">
-        <div class="kpi-lbl">Auditores Conectados</div>
-        <div id="kAuditores" class="kpi-val" style="color:var(--primary);">0 Activos</div>
-        <div class="kpi-sub">1–3 por PDV</div>
-      </div>
-      <div class="card" style="margin:0;">
-        <div class="kpi-lbl">Ítems Escaneados</div>
-        <div id="kFis" class="kpi-val" style="color:var(--accent);">0</div>
-        <div id="kTeoSub" class="kpi-sub">de 0 teóricos</div>
-      </div>
-      <div class="card" style="margin:0;">
-        <div class="kpi-lbl">Diferencias (Costo / Venta)</div>
-        <div id="kDifCosto" class="kpi-val" style="color:var(--danger);font-size:1.15rem;">Costo: $0</div>
-        <div id="kDifVenta" class="kpi-sub">Venta: $0</div>
-      </div>
-    </div>
-
-    <div class="layout">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <strong style="font-size:0.95rem;">Ranking en Vivo de Puntos de Venta (se ordena según avance)</strong>
-          <span class="meta">▲ subió / ▼ bajó posición</span>
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="v15-main">
+      <!-- ENCABEZADO SUPERIOR FIJO -->
+      <div class="v15-topbar">
+        <div>
+          <div class="v15-title">
+            HTC AuditPro
+            <span id="badgeSedes" class="v15-sub-badge">HTC • 0 Sedes Nacional</span>
+          </div>
+          <div class="v15-muted">Consolidado Central • Inventario General (HYC, TYC, CDL, LTE)</div>
         </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>PDV / Tienda</th>
-                <th>Avance</th>
-                <th class="num">Día 4</th>
-                <th class="num">Inv. Total</th>
-                <th class="num">Faltan</th>
-                <th class="num">Sobran</th>
-                <th class="num">Dif. Costo / Venta</th>
-                <th>Estado</th>
-              </tr>
-            </thead>
-            <tbody id="tbTiendas"></tbody>
-          </table>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input id="buscarTienda" class="v15-search" type="text" placeholder="🔍 Buscar tienda, empresa..." oninput="renderTodo()" />
+          <span class="v15-chip-status">● LIKE Sincronizada</span>
+          <span id="topAuditores" class="v15-sub-badge">👥 0 Activos</span>
+          <label class="v15-btn-gold" style="margin:0;">
+            📥 Importar JSON
+            <input id="inputJsonLike" type="file" accept=".json" style="display:none;" onchange="importarJsonLike(event)" />
+          </label>
+          <button class="v15-btn-glass" onclick="cargar()">🔄</button>
+          <button class="v15-btn-emerald" onclick="recalcular()">🧮 Consolidar</button>
         </div>
       </div>
 
-      <div class="card">
-        <strong style="font-size:0.92rem;">⚡ Actividad Reciente</strong>
-        <div id="panelActividad" style="margin-top:8px;"></div>
-      </div>
-    </div>
-
-    <!-- Sección colapsable al final para el 20% / 1.2x pendiente de Angélica -->
-    <div class="card" style="border-color:var(--warn);">
-      <details>
-        <summary style="cursor:pointer;font-weight:700;color:var(--warn);font-size:0.9rem;">
-          🧾 Cobro 1.2x / Ajuste 20% (Pendiente validación con Angélica)
-        </summary>
-        <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;">
-          <span class="meta">Proyección referencial del 1.2x sobre faltantes a costo:</span>
-          <strong id="kCob" style="color:var(--warn);font-size:1.15rem;">$0</strong>
+      <!-- VISTA 1: DASHBOARD GENERAL -->
+      <section id="view-dashboard" class="vista">
+        <div class="v15-kpis">
+          <div class="v15-card">
+            <div class="v15-muted">📦 Inventario Teórico</div>
+            <div id="kTeorico" class="v15-kpi-val">0 Unidades</div>
+            <div id="kSedesSub" class="v15-muted">0 PDVs cargados • 0 al día</div>
+          </div>
+          <div class="v15-card">
+            <div class="v15-muted">🔫 Día 4 Pistoleado</div>
+            <div id="kFisico" class="v15-kpi-val">0 (0%)</div>
+            <div class="v15-bar-track"><div id="kBarAvance" class="v15-bar-fill" style="width:0%;"></div></div>
+            <div id="kFaltanSub" class="v15-muted" style="margin-top:4px;">0 Faltantes</div>
+          </div>
+          <div class="v15-card">
+            <div class="v15-muted">⇅ Diferencias Netas</div>
+            <div id="kDifUnid" class="v15-kpi-val">0 Unidades</div>
+            <div id="kDifCosto" class="v15-muted">Dif. Costo: $0</div>
+            <div id="kDifVenta" class="v15-muted">Dif. Venta: $0</div>
+          </div>
+          <div class="v15-card" style="border-color:rgba(251,191,36,0.45);">
+            <details>
+              <summary style="color:#fde68a;font-size:0.78rem;cursor:pointer;">⚠️ Cobro 1.2x (Pend. Angélica)</summary>
+              <div id="kCobro" class="v15-kpi-val" style="color:#fde68a;font-size:1.35rem;">$0</div>
+              <div class="v15-bar-track"><div class="v15-bar-fill v15-bar-warn" style="width:100%;"></div></div>
+              <div class="v15-muted" style="margin-top:4px;">Referencial sobre faltantes a costo</div>
+            </details>
+          </div>
         </div>
-      </details>
-    </div>
+
+        <!-- BENTO: MAPA + EMPRESAS/CATEGORÍAS/ALERTAS -->
+        <div class="v15-bento" style="margin-top:14px;">
+          <div class="v15-card">
+            <div class="v15-card-title">
+              <div>
+                <div>MAPA DE PDVS NACIONAL — COLOMBIA</div>
+                <div class="v15-muted" style="font-weight:400;">Cobertura y estado de tiendas en tiempo real</div>
+              </div>
+              <div class="v15-map-tabs">
+                <button class="v15-tab active" onclick="enfocarMapa('nacional', this)">Nacional</button>
+                <button class="v15-tab" onclick="enfocarMapa('bogota', this)">Bogotá / Sabana</button>
+                <button class="v15-tab" onclick="enfocarMapa('regionales', this)">Regionales</button>
+              </div>
+            </div>
+            <div id="mapaColombia"></div>
+            <div class="v15-legend">
+              <span><span class="v15-dot green"></span>Al día (<strong id="legOk">0</strong>)</span>
+              <span><span class="v15-dot blue"></span>En conteo (<strong id="legRun">0</strong>)</span>
+              <span><span class="v15-dot amber"></span>Pendiente / Sin iniciar (<strong id="legPend">0</strong>)</span>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="v15-card">
+              <div class="v15-card-title">Resumen por Empresas (HYC • TYC • CDL • LTE)</div>
+              <div id="panelEmpresasResumen"></div>
+            </div>
+
+            <div class="v15-card">
+              <div class="v15-card-title">
+                <span>Diferencias por Categorías (Top impacto)</span>
+                <button class="v15-tab" onclick="cambiarVista('categorias')">Ver todo →</button>
+              </div>
+              <div id="panelCatsResumen"></div>
+            </div>
+
+            <div class="v15-card">
+              <div class="v15-card-title">
+                <span>Auditoría & Alertas</span>
+                <button class="v15-tab" onclick="cambiarVista('alertas')">Historial</button>
+              </div>
+              <div id="panelAlertasResumen"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABLA VIVA DE PDVS CON ENCABEZADOS FIJOS -->
+        <div class="v15-card" style="margin-top:14px;">
+          <div class="v15-card-title">
+            <span>Ranking en Vivo de Puntos de Venta (se ordena según avance)</span>
+            <span class="v15-muted">▲ subió / ▼ bajó • Clic en ☰ para desglose PLU, fotos y cierre</span>
+          </div>
+          <div class="v15-table-scroll">
+            <table class="v15-table">
+              <thead>
+                <tr>
+                  <th>PDV / Tienda</th>
+                  <th>Empresa</th>
+                  <th>Avance</th>
+                  <th class="num">Día 4</th>
+                  <th class="num">Inv. Total</th>
+                  <th class="num">Faltan</th>
+                  <th class="num">Sobran</th>
+                  <th class="num">Dif. Costo / Venta</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="tbTiendas"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 2: MAPA NACIONAL AMPLIADO -->
+      <section id="view-mapa" class="vista hidden">
+        <div class="v15-card">
+          <div class="v15-card-title">
+            <span>🗺️ Mapa Nacional Interactivo de Puntos de Venta</span>
+            <div class="v15-map-tabs">
+              <button class="v15-tab active" onclick="enfocarMapa('nacional', this, true)">Nacional</button>
+              <button class="v15-tab" onclick="enfocarMapa('bogota', this, true)">Bogotá / Sabana</button>
+              <button class="v15-tab" onclick="enfocarMapa('regionales', this, true)">Regionales</button>
+            </div>
+          </div>
+          <div id="mapaColombiaFull"></div>
+        </div>
+      </section>
+
+      <!-- VISTA 3: EMPRESA INDIVIDUAL (HYC / TYC / CDL / LTE) -->
+      <section id="view-empresa" class="vista hidden">
+        <div class="v15-card">
+          <div class="v15-card-title">
+            <span id="tituloEmpresaVista">🏢 Detalle Empresa</span>
+            <button class="v15-btn-emerald" onclick="descargarCSVFiltrado(empresaActivaVista, '')">📄 Exportar CSV Empresa</button>
+          </div>
+          <div id="kpisEmpresaVista" class="v15-kpis" style="margin-bottom:14px;"></div>
+          <div class="v15-table-scroll">
+            <table class="v15-table">
+              <thead>
+                <tr>
+                  <th>PDV / Tienda</th>
+                  <th>Avance</th>
+                  <th class="num">Día 4</th>
+                  <th class="num">Inv. Total</th>
+                  <th class="num">Faltan</th>
+                  <th class="num">Sobran</th>
+                  <th class="num">Dif. Costo</th>
+                  <th class="num">Dif. Venta</th>
+                  <th>Acta</th>
+                </tr>
+              </thead>
+              <tbody id="tbEmpresaVista"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 4: CATEGORÍAS Y FAMILIAS -->
+      <section id="view-categorias" class="vista hidden">
+        <div class="v15-bento">
+          <div class="v15-card">
+            <div class="v15-card-title">🗂️ Desglose por Categorías (Teórico vs. Físico y Valores)</div>
+            <div class="v15-table-scroll">
+              <table class="v15-table">
+                <thead>
+                  <tr><th>Categoría</th><th class="num">Teórico</th><th class="num">Físico</th><th class="num">Faltan</th><th class="num">Dif. Costo</th><th class="num">Dif. Venta</th></tr>
+                </thead>
+                <tbody id="tbCategoriasFull"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="v15-card">
+            <div class="v15-card-title">🏷️ Desglose por Familias (Teórico vs. Físico y Valores)</div>
+            <div class="v15-table-scroll">
+              <table class="v15-table">
+                <thead>
+                  <tr><th>Familia</th><th class="num">Teórico</th><th class="num">Físico</th><th class="num">Faltan</th><th class="num">Dif. Costo</th><th class="num">Dif. Venta</th></tr>
+                </thead>
+                <tbody id="tbFamiliasFull"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 5: INFORMES Y ACTAS (EJECUTIVO PDF + CSV) -->
+      <section id="view-informes" class="vista hidden">
+        <div class="v15-card no-print">
+          <div class="v15-card-title">📄 Centro de Informes y Actas de Auditoría</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;">
+            <div style="min-width:170px;">
+              <label style="color:#e2e8f0;">Filtrar por Empresa</label>
+              <select id="repEmpresa" onchange="generarVistaPreviaInforme()">
+                <option value="">Todas las Empresas</option>
+                <option value="HYC">HYC</option>
+                <option value="TYC">TYC</option>
+                <option value="CDL">CDL</option>
+                <option value="LTE">LTE</option>
+              </select>
+            </div>
+            <div style="min-width:220px;">
+              <label style="color:#e2e8f0;">Filtrar por Tienda (opcional)</label>
+              <select id="repTienda" onchange="generarVistaPreviaInforme()">
+                <option value="">Todas las Tiendas</option>
+              </select>
+            </div>
+            <button class="v15-btn-emerald" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+            <button class="v15-btn-gold" onclick="descargarCSVFiltrado(document.getElementById('repEmpresa').value, document.getElementById('repTienda').value)">📊 Descargar Excel / CSV</button>
+          </div>
+        </div>
+
+        <div id="reportSheet" class="report-sheet">
+          <p>Selecciona un filtro arriba para generar el informe ejecutivo...</p>
+        </div>
+      </section>
+
+      <!-- VISTA 6: ALERTAS Y LOGS -->
+      <section id="view-alertas" class="vista hidden">
+        <div class="v15-bento">
+          <div class="v15-card">
+            <div class="v15-card-title">🚨 Alertas de Auditoría (Manuales y Sin Foto PC)</div>
+            <div id="panelAlertasFull"></div>
+          </div>
+          <div class="v15-card">
+            <div class="v15-card-title">⚡ Últimos Lotes y Escaneos Recibidos</div>
+            <div id="panelActividadFull"></div>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxX584VkJPH8Hrm5Rrn6ikWSx1fn1G3T2_rTE6U3-guQ3TW-AwO8Nal6wAKk30s3FwK_w/exec";
     const fmt = n => "$" + Math.round(Number(n) || 0).toLocaleString("es-CO");
     const fmtMin = m => m < 60 ? `${m}m` : `${Math.floor(m/60)}h ${m%60}m`;
 
+    let ultData = null, empresaActivaVista = "HYC";
     const abiertas = new Set();
-    let ultData = null;
     let rankAnterior = new Map();
+    let mapaMini = null, mapaFull = null, capaMini = null, capaFull = null;
+
+    // Coordenadas de referencia por ciudad/sede en Colombia
+    function obtenerCoords(nombreTienda) {
+      const n = String(nombreTienda || "").toUpperCase();
+      if (n.includes("BOSA")) return [4.618, -74.185];
+      if (n.includes("ALTAVISTA")) return [4.542, -74.132];
+      if (n.includes("UNISUR") || n.includes("SOACHA")) return [4.580, -74.215];
+      if (n.includes("VICTORIA")) return [4.558, -74.095];
+      if (n.includes("CHAPINERO")) return [4.648, -74.063];
+      if (n.includes("KENNEDY")) return [4.628, -74.150];
+      if (n.includes("MEDELLIN") || n.includes("MEDELLÍN")) return [6.244, -75.581];
+      if (n.includes("CALI")) return [3.451, -76.532];
+      if (n.includes("BARRANQUILLA") || n.includes("COSTA")) return [10.968, -74.781];
+      if (n.includes("CARTAGENA")) return [10.391, -75.479];
+      if (n.includes("MAICAO") || n.includes("GUAJIRA")) return [11.383, -72.243];
+      if (n.includes("BUCARAMANGA")) return [7.119, -73.122];
+      if (n.includes("PEREIRA")) return [4.813, -75.696];
+      // Default: Bogotá con leve desplazamiento determinista para no apilar pines
+      let hash = 0; for (let i = 0; i < n.length; i++) hash = n.charCodeAt(i) + ((hash << 5) - hash);
+      return [4.62 + ((hash % 100) / 1500), -74.10 + (((hash >> 4) % 100) / 1500)];
+    }
+
+    function iniciarMapas() {
+      const tileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+      if (!mapaMini) {
+        mapaMini = L.map("mapaColombia", { zoomControl: true }).setView([4.8, -74.1], 6);
+        L.tileLayer(tileUrl, { attribution: "© OpenStreetMap" }).addTo(mapaMini);
+        capaMini = L.layerGroup().addTo(mapaMini);
+      }
+      if (!mapaFull) {
+        mapaFull = L.map("mapaColombiaFull", { zoomControl: true }).setView([5.2, -74.1], 6);
+        L.tileLayer(tileUrl, { attribution: "© OpenStreetMap" }).addTo(mapaFull);
+        capaFull = L.layerGroup().addTo(mapaFull);
+      }
+    }
+
+    function enfocarMapa(zona, btn, esFull = false) {
+      if (btn && btn.parentElement) {
+        btn.parentElement.querySelectorAll(".v15-tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
+      const m = esFull ? mapaFull : mapaMini;
+      if (!m) return;
+      if (zona === "bogota") m.setView([4.60, -74.13], 11);
+      else if (zona === "regionales") m.setView([7.2, -74.6], 6);
+      else m.setView([5.5, -74.1], 6);
+    }
+
+    function pintarPinesMapa(tiendas) {
+      iniciarMapas();
+      capaMini.clearLayers();
+      capaFull.clearLayers();
+      let ok = 0, run = 0, pend = 0;
+
+      tiendas.forEach(r => {
+        const coords = obtenerCoords(r.tienda);
+        const completo = r.teorico > 0 && r.faltantes_unid === 0;
+        const enConteo = !completo && r.fisico_final > 0;
+        let color = "#fbbf24";
+        if (completo) { color = "#34d399"; ok++; }
+        else if (enConteo) { color = "#38bdf8"; run++; }
+        else { pend++; }
+
+        const popup = `
+          <div style="min-width:170px;font-family:system-ui;">
+            <strong>${r.tienda}</strong> <span style="font-size:11px;color:#4f46e5;">(${r.empresa})</span><br/>
+            Avance: <strong>${r.avance_pct}%</strong><br/>
+            Teórico: ${r.teorico} | Físico: ${r.fisico_final}<br/>
+            Faltantes: <strong style="color:#dc2626;">${r.faltantes_unid}</strong><br/>
+            Dif. Costo: ${fmt(r.valor_dif_costo)}
+          </div>
+        `;
+        [capaMini, capaFull].forEach(capa => {
+          L.circleMarker(coords, { radius: 8, fillColor: color, color: "#ffffff", weight: 2, fillOpacity: 0.92 })
+            .bindPopup(popup)
+            .addTo(capa);
+        });
+      });
+
+      document.getElementById("legOk").textContent = ok;
+      document.getElementById("legRun").textContent = run;
+      document.getElementById("legPend").textContent = pend;
+    }
+
+    function cambiarVista(vista) {
+      document.querySelectorAll(".v15-nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === vista));
+      document.querySelectorAll(".vista").forEach(s => s.classList.add("hidden"));
+
+      if (vista.startsWith("emp_")) {
+        empresaActivaVista = vista.replace("emp_", "");
+        document.getElementById("view-empresa").classList.remove("hidden");
+        renderVistaEmpresa();
+      } else {
+        document.getElementById(`view-${vista}`).classList.remove("hidden");
+      }
+
+      if (vista === "dashboard" && mapaMini) setTimeout(() => mapaMini.invalidateSize(), 150);
+      if (vista === "mapa" && mapaFull) setTimeout(() => mapaFull.invalidateSize(), 150);
+      if (vista === "informes") generarVistaPreviaInforme();
+    }
 
     async function importarJsonLike(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const limpiarPrimero = confirm(
-        `Archivo: "${file.name}"\n\n` +
-        `• Aceptar = BORRAR BASE_TEORICA y empezar de cero\n` +
-        `• Cancelar = AGREGAR estas filas a las que ya están cargadas`
-      );
+      const file = event.target.files[0]; if (!file) return;
+      const empresaSel = (prompt(`¿A qué empresa pertenece "${file.name}"?\nEscribe: HYC, TYC, CDL o LTE`, "HYC") || "HYC").trim().toUpperCase();
+      const limpiarPrimero = confirm(`Empresa: ${empresaSel}\nArchivo: "${file.name}"\n\n• Aceptar = BORRAR BASE_TEORICA y empezar de cero\n• Cancelar = AGREGAR estas filas a las ya cargadas`);
       const reader = new FileReader();
       reader.onload = async () => {
         try {
@@ -170,29 +411,17 @@
           const LOTE = 500; let subidas = 0;
           for (let i = 0; i < data.length; i += LOTE) {
             const bloque = data.slice(i, i + LOTE);
-            const res = await fetch(API_URL, {
-              method: "POST",
-              body: JSON.stringify({ accion: "importar_base_lote", limpiar: limpiarPrimero && i === 0, filas: bloque })
-            });
+            const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "importar_base_lote", limpiar: limpiarPrimero && i === 0, empresa: empresaSel, filas: bloque }) });
             const r = await res.json();
             if (!r.ok) throw new Error(r.error);
             subidas += bloque.length;
-            console.log(`Subidas ${subidas}/${data.length}`);
           }
-          alert(`¡Listo! Se importaron ${subidas} unidades desde "${file.name}".`);
+          alert(`¡Listo! Se importaron ${subidas} unidades para ${empresaSel}.`);
           cargar();
-        } catch (err) {
-          alert("Error importando JSON: " + err.message);
-        } finally { event.target.value = ""; }
+        } catch (err) { alert("Error importando JSON: " + err.message); }
+        finally { event.target.value = ""; }
       };
       reader.readAsText(file);
-    }
-
-    function toggleTienda(id, tienda) {
-      const row = document.getElementById(id);
-      const visible = row.style.display === "table-row";
-      row.style.display = visible ? "none" : "table-row";
-      if (visible) abiertas.delete(tienda); else abiertas.add(tienda);
     }
 
     async function cargar() {
@@ -200,40 +429,105 @@
       const data = await res.json();
       if (!data.ok) { alert(data.error); return; }
       ultData = data;
-
-      const t = data.totalGeneral;
-      const tiendas = data.resumenTiendas || [];
-      const alDia = tiendas.filter(x => x.teorico > 0 && x.faltantes_unid === 0).length;
-
-      let totalActivos = 0;
-      Object.values(data.sesionesPorTienda || {}).forEach(arr => {
-        totalActivos += arr.filter(u => u.activo).length;
-      });
-
-      document.getElementById("kTiendas").textContent = `${alDia} / ${tiendas.length}`;
-      document.getElementById("kSubTiendas").textContent = `${alDia} completadas al día`;
-      document.getElementById("kAuditores").textContent = `${totalActivos} Activos`;
-      document.getElementById("kFis").textContent = t.totalFisico.toLocaleString("es-CO");
-      document.getElementById("kTeoSub").textContent = `de ${t.totalTeorico.toLocaleString("es-CO")} teóricos`;
-      document.getElementById("kDifCosto").textContent = `Costo: ${fmt(t.totalValorDifCosto)}`;
-      document.getElementById("kDifVenta").textContent = `Venta: ${fmt(t.totalValorDifVenta)}`;
-      document.getElementById("kCob").textContent = fmt(t.totalCobro);
-
-      const act = data.actividadReciente || [];
-      document.getElementById("panelActividad").innerHTML = act.length
-        ? act.map(a => `<div class="act-item"><strong>${a.tienda}</strong> (${a.usuario})<div class="meta">${a.zona} • ${a.codigo} • ${a.metodo}</div></div>`).join("")
-        : `<div class="meta">Sin lotes recientes todavía.</div>`;
-
-      renderTabla();
+      renderTodo();
     }
 
-    function renderTabla() {
+    function renderTodo() {
       if (!ultData) return;
-      const q = (document.getElementById("buscarTienda").value || "").trim().toLowerCase();
-      const sesPorTienda = ultData.sesionesPorTienda || {};
-      const cupos = ultData.cuposPorTienda || {};
+      const t = ultData.totalGeneral;
+      const tiendas = ultData.resumenTiendas || [];
+      const alDia = tiendas.filter(x => x.teorico > 0 && x.faltantes_unid === 0).length;
+      const avanceGlobal = t.totalTeorico > 0 ? ((t.totalFisico / t.totalTeorico) * 100).toFixed(1) : "0.0";
 
-      const tiendas = (ultData.resumenTiendas || []).filter(r => !q || r.tienda.toLowerCase().includes(q));
+      let totalActivos = 0;
+      const alertas = [];
+      Object.entries(ultData.sesionesPorTienda || {}).forEach(([tienda, arr]) => {
+        arr.forEach(u => {
+          if (u.activo) totalActivos++;
+          const manuales = (u.noLeido || 0) + (u.enCinta || 0);
+          const sinFoto = (u.fotosZona || []).some(f => f.url === "SIN_FOTO_PC");
+          if (sinFoto) alertas.push(`⚠️ <strong>${tienda}</strong> (${u.usuario}): zona sin foto (PC)`);
+          if (manuales >= 3) alertas.push(`✍️ <strong>${tienda}</strong> (${u.usuario}): ${manuales} ingresos manuales`);
+        });
+      });
+
+      document.getElementById("badgeSedes").textContent = `HTC • ${tiendas.length} Sedes Nacional`;
+      document.getElementById("topAuditores").textContent = `👥 ${totalActivos} Activos`;
+      document.getElementById("navAlertBadge").textContent = alertas.length;
+
+      document.getElementById("kTeorico").textContent = `${t.totalTeorico.toLocaleString("es-CO")} Unidades`;
+      document.getElementById("kSedesSub").textContent = `${tiendas.length} PDVs cargados • ${alDia} al día`;
+      document.getElementById("kFisico").textContent = `${t.totalFisico.toLocaleString("es-CO")} (${avanceGlobal}%)`;
+      document.getElementById("kBarAvance").style.width = `${Math.min(100, Number(avanceGlobal))}%`;
+      document.getElementById("kFaltanSub").textContent = `${t.totalFaltantes.toLocaleString("es-CO")} Faltantes • ${t.totalSobrantes} Sobrantes`;
+      document.getElementById("kDifUnid").textContent = `${t.difUnid > 0 ? '+' : ''}${t.difUnid.toLocaleString("es-CO")} Unidades`;
+      document.getElementById("kDifCosto").textContent = `Dif. Costo: ${fmt(t.totalValorDifCosto)}`;
+      document.getElementById("kDifVenta").textContent = `Dif. Venta: ${fmt(t.totalValorDifVenta)}`;
+      document.getElementById("kCobro").textContent = fmt(t.totalCobro);
+
+      // Poblar selector de tiendas en Informes
+      const selRep = document.getElementById("repTienda");
+      const valPrev = selRep.value;
+      selRep.innerHTML = `<option value="">Todas las Tiendas</option>` + tiendas.map(x => `<option value="${x.tienda}">${x.tienda} (${x.empresa})</option>`).join("");
+      selRep.value = valPrev;
+
+      // Resumen Empresas
+      const emps = ultData.resumenEmpresas || [];
+      document.getElementById("panelEmpresasResumen").innerHTML = emps.map(e => `
+        <div class="v15-emp-row" onclick="cambiarVista('emp_${e.nombre}')">
+          <div class="v15-emp-badge">${e.nombre}</div>
+          <div>
+            <div style="font-weight:800;font-size:0.84rem;">${e.nombre} <span class="v15-muted">${e.teorico} Teo | ${e.fisico_final} Fis (${e.dif_unid})</span></div>
+            <div class="v15-muted">Dif Costo: ${fmt(e.valor_dif_costo)} • Dif Venta: ${fmt(e.valor_dif_venta)}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:800;font-size:0.78rem;">${e.avance_pct}%</div>
+            <div class="v15-bar-track"><div class="v15-bar-fill" style="width:${e.avance_pct}%;"></div></div>
+          </div>
+        </div>
+      `).join("") || `<div class="v15-muted">Sin empresas cargadas.</div>`;
+
+      // Top Categorías
+      const cats = ultData.resumenCategorias || [];
+      document.getElementById("panelCatsResumen").innerHTML = cats.slice(0, 5).map(c => `
+        <div class="v15-cat-row">
+          <div class="v15-cat-head">
+            <strong>${c.nombre}</strong>
+            <span class="v15-muted">${c.teorico} Teo | ${c.fisico_final} Fis (${c.dif_unid})</span>
+            <span>Costo: <strong>${fmt(c.valor_dif_costo)}</strong></span>
+          </div>
+          <div class="v15-bar-track"><div class="v15-bar-fill" style="width:${c.avance_pct}%;"></div></div>
+        </div>
+      `).join("") || `<div class="v15-muted">Sin categorías.</div>`;
+
+      // Alertas y Actividad
+      const act = ultData.actividadReciente || [];
+      const actHtml = act.slice(0, 4).map(a => `<div class="v15-cat-row">⚡ <strong>${a.tienda}</strong> (${a.usuario}) • ${a.zona} • <code>${a.codigo}</code></div>`).join("");
+      const alertHtml = alertas.slice(0, 4).map(a => `<div class="v15-cat-row">${a}</div>`).join("");
+      document.getElementById("panelAlertasResumen").innerHTML = (alertHtml + actHtml) || `<div class="v15-muted">Sin alertas ni actividad reciente.</div>`;
+      document.getElementById("panelAlertasFull").innerHTML = alertas.map(a => `<div class="v15-cat-row">${a}</div>`).join("") || `<div class="v15-muted">Sin alertas de riesgo.</div>`;
+      document.getElementById("panelActividadFull").innerHTML = act.map(a => `<div class="v15-cat-row">⚡ <strong>${a.tienda}</strong> (${a.usuario}) • ${a.zona} • <code>${a.codigo}</code> • ${a.metodo}</div>`).join("") || `<div class="v15-muted">Sin actividad reciente.</div>`;
+
+      // Tablas completas de Categorías y Familias
+      const renderGrupoRows = arr => arr.map(g => `<tr><td><strong>${g.nombre}</strong></td><td class="num">${g.teorico}</td><td class="num">${g.fisico_final}</td><td class="num neg-light">${g.faltantes_unid}</td><td class="num ${g.valor_dif_costo < 0 ? 'neg-light' : 'pos-light'}">${fmt(g.valor_dif_costo)}</td><td class="num">${fmt(g.valor_dif_venta)}</td></tr>`).join("");
+      document.getElementById("tbCategoriasFull").innerHTML = renderGrupoRows(cats);
+      document.getElementById("tbFamiliasFull").innerHTML = renderGrupoRows(ultData.resumenFamilias || []);
+
+      pintarPinesMapa(tiendas);
+      renderTablaTiendas();
+      renderVistaEmpresa();
+    }
+
+    function toggleTienda(id, tienda) {
+      const row = document.getElementById(id), visible = row.style.display === "table-row";
+      row.style.display = visible ? "none" : "table-row";
+      if (visible) abiertas.delete(tienda); else abiertas.add(tienda);
+    }
+
+    function renderTablaTiendas() {
+      const q = (document.getElementById("buscarTienda").value || "").trim().toLowerCase();
+      const sesPorTienda = ultData.sesionesPorTienda || {}, cupos = ultData.cuposPorTienda || {}, estados = ultData.estadosPorTienda || {};
+      const tiendas = (ultData.resumenTiendas || []).filter(r => !q || r.tienda.toLowerCase().includes(q) || r.empresa.toLowerCase().includes(q));
       const nuevoRank = new Map();
 
       document.getElementById("tbTiendas").innerHTML = tiendas.map((r, idx) => {
@@ -244,97 +538,158 @@
           if (idx < prev) flecha = `<span class="move-up">▲</span>`;
           else if (idx > prev) flecha = `<span class="move-dn">▼</span>`;
         }
+        const users = sesPorTienda[r.tienda] || [], cupoMax = cupos[r.tienda] || 3;
+        const estadoTienda = estados[r.tienda] || "ACTIVA", estaCerrada = estadoTienda === "CERRADA";
+        const rowId = `det_${idx}`, isOpen = abiertas.has(r.tienda), completo = r.teorico > 0 && r.faltantes_unid === 0;
 
-        const users = sesPorTienda[r.tienda] || [];
-        const cupoMax = cupos[r.tienda] || 3;
-        const rowId = `det_${idx}`;
-        const isOpen = abiertas.has(r.tienda);
-        const completo = r.teorico > 0 && r.faltantes_unid === 0;
-
-        const catsHtml = Object.entries(r.porCategoria || {})
-          .map(([cat, v]) => `<span class="cat-pill"><strong>${cat}:</strong> ${v.contado}/${v.teorico}</span>`)
-          .join("");
-
-        const cardsHtml = users.length
-          ? users.map(u => {
-              const fotosHtml = (u.fotosZona || []).length
-                ? u.fotosZona.map(f =>
-                    f.url === "SIN_FOTO_PC"
-                      ? `<span class="foto-link" style="color:var(--warn);border-color:var(--warn);">⚠️ ${f.zona}: Sin foto (PC)</span>`
-                      : `<a class="foto-link" href="${f.url}" target="_blank">📷 ${f.zona}</a>`
-                  ).join("")
-                : `<span class="meta">Sin fotos de zona aún</span>`;
-              return `
-                <div class="user-card">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <div><span class="dot ${u.activo ? 'on' : 'off'}"></span><strong>${u.usuario}</strong> <span class="meta">(${u.modo})</span></div>
-                    <button class="btn-danger" onclick="sacarUno('${u.token}','${u.usuario.replace(/'/g,"")}')">Sacar</button>
-                  </div>
-                  <div class="meta">Lleva: <strong>${fmtMin(u.minTotal)}</strong> • Últ.: hace <strong>${fmtMin(u.minDesdeUlt)}</strong></div>
-                  <div class="meta">Pistoleo: <strong>${u.pistoleo}</strong> | No leído: <strong>${u.noLeido}</strong> | En cinta: <strong>${u.enCinta}</strong></div>
-                  <div>${fotosHtml}</div>
-                </div>
-              `;
-            }).join("")
-          : `<div class="meta">No hay usuarios activos en esta tienda.</div>`;
+        const catsHtml = Object.entries(r.porCategoria || {}).map(([cat, v]) => `<span class="v15-cat-pill"><strong>${cat}:</strong> ${v.contado}/${v.teorico}</span>`).join("");
+        const cardsHtml = users.length ? users.map(u => {
+          const fotosHtml = (u.fotosZona || []).length
+            ? u.fotosZona.map(f => f.url === "SIN_FOTO_PC" ? `<span class="v15-foto-link" style="color:#fde68a;border-color:#fbbf24;">⚠️ ${f.zona}: Sin foto (PC)</span>` : `<a class="v15-foto-link" href="${f.url}" target="_blank">📷 ${f.zona}</a>`).join("")
+            : `<span class="v15-muted">Sin fotos aún</span>`;
+          return `<div class="v15-user-card"><div style="display:flex;justify-content:space-between;align-items:center;"><div><span class="v15-dot ${u.activo ? 'green' : 'red'}"></span><strong>${u.usuario}</strong> <span class="v15-muted">(${u.modo})</span></div><button class="btn-danger" onclick="sacarUno('${u.token}','${u.usuario.replace(/'/g,"")}')">Sacar</button></div><div class="v15-muted">Lleva: ${fmtMin(u.minTotal)} • Últ.: ${fmtMin(u.minDesdeUlt)}</div><div class="v15-muted">Pistoleo: ${u.pistoleo} | No leído: ${u.noLeido} | Cinta: ${u.enCinta}</div><div>${fotosHtml}</div></div>`;
+        }).join("") : `<div class="v15-muted">Sin auditores conectados en esta tienda.</div>`;
 
         return `
           <tr>
-            <td>
-              <button class="btn-toggle" onclick="toggleTienda('${rowId}','${r.tienda.replace(/'/g,"")}')">☰</button>
-              <strong>${r.tienda}</strong>${flecha}
-              <span class="meta">(${users.length}/${cupoMax})</span>
-            </td>
-            <td>
-              <span class="bar-bg"><span class="bar-fill" style="width:${r.avance_pct}%;"></span></span>
-              <strong>${r.avance_pct}%</strong>
-            </td>
+            <td><button class="btn-toggle" onclick="toggleTienda('${rowId}','${r.tienda.replace(/'/g,"")}')">☰</button><strong>${r.tienda}</strong>${flecha} <span class="v15-muted">(${users.length}/${cupoMax})</span></td>
+            <td><span class="v15-nav-pill ${r.empresa.toLowerCase()}">${r.empresa}</span></td>
+            <td><div style="display:flex;align-items:center;gap:6px;"><div class="v15-bar-track" style="width:70px;margin:0;"><div class="v15-bar-fill" style="width:${r.avance_pct}%;"></div></div><strong>${r.avance_pct}%</strong></div></td>
             <td class="num">${r.fisico_d4}</td>
             <td class="num">${r.teorico}</td>
-            <td class="num neg">${r.faltantes_unid}</td>
-            <td class="num pos">${r.sobrantes_unid}</td>
-            <td class="num">
-              <div class="${r.valor_dif_costo < 0 ? 'neg' : 'pos'}">C: ${fmt(r.valor_dif_costo)}</div>
-              <div class="meta">V: ${fmt(r.valor_dif_venta)}</div>
-            </td>
-            <td>${completo ? `<span class="badge-ok">🎉 ✅ Al día</span>` : `<span class="badge-run">En conteo</span>`}</td>
+            <td class="num neg-light">${r.faltantes_unid}</td>
+            <td class="num pos-light">${r.sobrantes_unid}</td>
+            <td class="num"><div class="${r.valor_dif_costo < 0 ? 'neg-light' : 'pos-light'}">C: ${fmt(r.valor_dif_costo)}</div><div class="v15-muted">V: ${fmt(r.valor_dif_venta)}</div></td>
+            <td>${estaCerrada ? `<span class="v15-nav-pill lte">🔒 Cerrada</span>` : (completo ? `<span class="v15-nav-pill hyc">🎉 ✅ Al día</span>` : `<span class="v15-nav-pill tyc">En conteo</span>`)}</td>
           </tr>
           <tr id="${rowId}" style="display:${isOpen ? 'table-row' : 'none'};">
-            <td colspan="8" style="padding:0;">
-              <div class="panel-detalle">
-                <div class="meta" style="margin-bottom:4px;"><strong>Desglose por PLU / Categoría:</strong></div>
-                <div class="cat-pills">${catsHtml || '<span class="meta">Sin categorías</span>'}</div>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                  <strong style="font-size:0.84rem;">Personal en campo — ${r.tienda}</strong>
-                  ${users.length ? `<button class="btn-danger" onclick="desbloquearToda('${r.tienda.replace(/'/g,"")}')">Liberar toda la tienda</button>` : ""}
+            <td colspan="9" style="padding:0;">
+              <div class="v15-panel-detalle">
+                <div class="v15-muted" style="margin-bottom:6px;"><strong>Desglose por Categoría:</strong></div>
+                <div style="margin-bottom:10px;">${catsHtml || '<span class="v15-muted">Sin categorías</span>'}</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+                  <strong>Personal en campo — ${r.tienda} (${estadoTienda})</strong>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button class="v15-btn-glass" onclick="descargarCSVFiltrado('','${r.tienda.replace(/'/g,"")}')">📄 Acta CSV</button>
+                    <button class="v15-btn-gold" onclick="toggleEstadoTienda('${r.tienda.replace(/'/g,"")}','${estaCerrada ? 'ACTIVA' : 'CERRADA'}')">${estaCerrada ? '🔓 Reabrir' : '🔒 Cerrar tienda'}</button>
+                    ${users.length ? `<button class="btn-danger" onclick="desbloquearToda('${r.tienda.replace(/'/g,"")}')">Liberar cupos</button>` : ""}
+                  </div>
                 </div>
-                <div class="user-grid">${cardsHtml}</div>
+                <div class="v15-user-grid">${cardsHtml}</div>
               </div>
             </td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="8" class="meta">Sin datos todavía.</td></tr>`;
-
+      }).join("") || `<tr><td colspan="9" class="v15-muted">Sin tiendas cargadas.</td></tr>`;
       rankAnterior = nuevoRank;
     }
 
-    async function sacarUno(token, nombre) {
-      if (!confirm(`¿Sacar únicamente a ${nombre} y liberar su cupo?`)) return;
-      await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "desbloquear_sesion", token }) });
-      cargar();
+    function renderVistaEmpresa() {
+      if (!ultData) return;
+      const emp = empresaActivaVista;
+      document.getElementById("tituloEmpresaVista").textContent = `🏢 Consolidado Empresa: ${emp}`;
+      const infoEmp = (ultData.resumenEmpresas || []).find(e => e.nombre === emp) || { teorico: 0, fisico_final: 0, faltantes_unid: 0, valor_dif_costo: 0, valor_dif_venta: 0, avance_pct: 0 };
+      document.getElementById("kpisEmpresaVista").innerHTML = `
+        <div class="v15-card"><div class="v15-muted">Teórico ${emp}</div><div class="v15-kpi-val">${infoEmp.teorico}</div></div>
+        <div class="v15-card"><div class="v15-muted">Físico / Avance</div><div class="v15-kpi-val">${infoEmp.fisico_final} (${infoEmp.avance_pct}%)</div></div>
+        <div class="v15-card"><div class="v15-muted">Diferencia Costo</div><div class="v15-kpi-val neg-light">${fmt(infoEmp.valor_dif_costo)}</div></div>
+        <div class="v15-card"><div class="v15-muted">Diferencia Venta</div><div class="v15-kpi-val">${fmt(infoEmp.valor_dif_venta)}</div></div>
+      `;
+      const tiendasEmp = (ultData.resumenTiendas || []).filter(t => t.empresa === emp);
+      document.getElementById("tbEmpresaVista").innerHTML = tiendasEmp.map(r => `
+        <tr>
+          <td><strong>${r.tienda}</strong></td>
+          <td><strong>${r.avance_pct}%</strong></td>
+          <td class="num">${r.fisico_d4}</td>
+          <td class="num">${r.teorico}</td>
+          <td class="num neg-light">${r.faltantes_unid}</td>
+          <td class="num pos-light">${r.sobrantes_unid}</td>
+          <td class="num neg-light">${fmt(r.valor_dif_costo)}</td>
+          <td class="num">${fmt(r.valor_dif_venta)}</td>
+          <td><button class="v15-btn-glass" onclick="descargarCSVFiltrado('','${r.tienda.replace(/'/g,"")}')">📄 CSV</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="9" class="v15-muted">No hay tiendas cargadas para ${emp}.</td></tr>`;
     }
 
+    async function generarVistaPreviaInforme() {
+      const emp = document.getElementById("repEmpresa").value;
+      const tienda = document.getElementById("repTienda").value;
+      const sheet = document.getElementById("reportSheet");
+      sheet.innerHTML = `<p>Generando acta ejecutiva...</p>`;
+
+      const res = await fetch(`${API_URL}?accion=detalle_tienda&empresa=${encodeURIComponent(emp)}&tienda=${encodeURIComponent(tienda)}`);
+      const data = await res.json();
+      if (!data.ok) { sheet.innerHTML = `<p style="color:red;">${data.error}</p>`; return; }
+
+      const tg = data.totalGeneral;
+      const difs = (data.items || []).filter(i => i.diferencia_unid !== 0);
+      const cats = data.resumenCategorias || [];
+
+      sheet.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4f46e5;padding-bottom:10px;">
+          <div>
+            <h2 style="margin:0;color:#1e1b4b;">ACTA EJECUTIVA DE INVENTARIO GENERAL — HTC</h2>
+            <div style="font-size:0.82rem;color:#475569;">Alcance: <strong>${tienda || (emp ? 'Empresa ' + emp : 'Consolidado Nacional')}</strong> • Corte: ${new Date().toLocaleString("es-CO")}</div>
+          </div>
+          <div style="font-weight:900;color:#4f46e5;font-size:1.1rem;">HTC AuditPro</div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0;">
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:10px;border-radius:8px;"><div style="font-size:0.72rem;color:#64748b;">TEÓRICO LIKE</div><strong style="font-size:1.15rem;">${tg.totalTeorico}</strong></div>
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:10px;border-radius:8px;"><div style="font-size:0.72rem;color:#64748b;">FÍSICO FINAL</div><strong style="font-size:1.15rem;color:#059669;">${tg.totalFisico}</strong></div>
+          <div style="background:#fef2f2;border:1px solid #fecaca;padding:10px;border-radius:8px;"><div style="font-size:0.72rem;color:#991b1b;">DIF. COSTO TOTAL</div><strong style="font-size:1.15rem;color:#dc2626;">${fmt(tg.totalValorDifCosto)}</strong></div>
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:10px;border-radius:8px;"><div style="font-size:0.72rem;color:#64748b;">DIF. VENTA TOTAL</div><strong style="font-size:1.15rem;">${fmt(tg.totalValorDifVenta)}</strong></div>
+        </div>
+
+        <h3 style="margin:14px 0 6px 0;font-size:0.92rem;">1. Resumen por Categorías</h3>
+        <table>
+          <thead><tr><th>Categoría</th><th class="num">Teórico</th><th class="num">Físico</th><th class="num">Faltantes</th><th class="num">Dif. Costo</th><th class="num">Dif. Venta</th></tr></thead>
+          <tbody>${cats.map(c => `<tr><td>${c.nombre}</td><td class="num">${c.teorico}</td><td class="num">${c.fisico_final}</td><td class="num">${c.faltantes_unid}</td><td class="num">${fmt(c.valor_dif_costo)}</td><td class="num">${fmt(c.valor_dif_venta)}</td></tr>`).join("")}</tbody>
+        </table>
+
+        <h3 style="margin:16px 0 6px 0;font-size:0.92rem;">2. Detalle de Ítems con Diferencia (${difs.length} registros)</h3>
+        <table>
+          <thead><tr><th>Empresa</th><th>Tienda</th><th>Código / IMEI</th><th>Producto</th><th class="num">Teó</th><th class="num">Fís</th><th class="num">Dif</th><th class="num">Dif. Costo</th><th>Evidencia D5</th></tr></thead>
+          <tbody>${difs.slice(0, 150).map(i => `<tr><td>${i.empresa}</td><td>${i.tienda}</td><td><code>${i.codigo}</code></td><td>${i.producto}</td><td class="num">${i.teorico_like}</td><td class="num">${i.fisico_final}</td><td class="num">${i.diferencia_unid}</td><td class="num">${fmt(i.valor_total_dif_costo)}</td><td>${i.evidencia_dia5 ? `<a href="${i.evidencia_dia5.split(' | ')[0]}" target="_blank">Ver foto</a>` : "-"}</td></tr>`).join("") || `<tr><td colspan="9">Sin diferencias: inventario 100% cuadrado.</td></tr>`}</tbody>
+        </table>
+
+        <div class="firmas-grid">
+          <div class="firma-linea"><strong>Auditor Responsable</strong><br/>HTC AuditPro</div>
+          <div class="firma-linea"><strong>Administrador Punto de Venta</strong><br/>Nombre y Cédula</div>
+          <div class="firma-linea"><strong>Aprobación Gerencia / Auditoría</strong><br/>HTC Nacional</div>
+        </div>
+      `;
+    }
+
+    async function descargarCSVFiltrado(empresa, tienda) {
+      const res = await fetch(`${API_URL}?accion=detalle_tienda&empresa=${encodeURIComponent(empresa || "")}&tienda=${encodeURIComponent(tienda || "")}`);
+      const data = await res.json();
+      if (!data.ok) { alert(data.error); return; }
+      const headers = ["Empresa","Tienda","Codigo_IMEI","Producto","Categoria","Familia","Teorico_LIKE","Fisico_Dia4","Hallazgo_Dia5","Fisico_Final","Diferencia_Unid","Estado_Item","Costo_Unit","Dif_Costo","Venta_Unit","Dif_Venta","Evidencia_Dia5"];
+      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const filas = (data.items || []).map(f => [f.empresa, f.tienda, f.codigo, f.producto, f.categoria, f.familia, f.teorico_like, f.fisico_dia4, f.hallazgo_dia5, f.fisico_final, f.diferencia_unid, f.estado_item, f.valor_costo_unit, f.valor_total_dif_costo, f.valor_venta_unit, f.valor_total_dif_venta, f.evidencia_dia5].map(esc).join(";"));
+      const blob = new Blob(["\uFEFF" + headers.join(";") + "\n" + filas.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = `Acta_${(tienda || empresa || "Nacional").replace(/\s+/g, "_")}_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click(); URL.revokeObjectURL(url);
+    }
+
+    async function toggleEstadoTienda(tienda, nuevoEstado) {
+      if (!confirm(`¿Cambiar estado de ${tienda} a ${nuevoEstado}?`)) return;
+      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "cambiar_estado_tienda", tienda, estado: nuevoEstado }) });
+      const data = await res.json(); if (!data.ok) alert(data.error); cargar();
+    }
+    async function sacarUno(token, nombre) {
+      if (!confirm(`¿Sacar a ${nombre}?`)) return;
+      await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "desbloquear_sesion", token }) }); cargar();
+    }
     async function desbloquearToda(tienda) {
       if (!confirm(`¿Liberar TODOS los cupos de ${tienda}?`)) return;
-      await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "desbloquear_tienda", tienda }) });
-      cargar();
+      await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "desbloquear_tienda", tienda }) }); cargar();
     }
-
     async function recalcular() {
       const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "recalcular_consolidado" }) });
-      const data = await res.json();
-      alert(data.ok ? `CONSOLIDADO actualizado (${data.totalFilas} filas).` : data.error);
-      cargar();
+      const data = await res.json(); alert(data.ok ? `CONSOLIDADO actualizado (${data.totalFilas} filas).` : data.error); cargar();
     }
 
     cargar();
