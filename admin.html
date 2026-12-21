@@ -3,716 +3,519 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HTC AuditPro • Consolidado Central Nacional</title>
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body class="v15-body">
-  <div class="v15-shell">
-    <!-- BARRA LATERAL FIJA -->
-    <aside class="v15-sidebar">
-      <div>
-        <div class="v15-logo">
-          <div class="v15-logo-mark">HTC</div>
-          <div>
-            <div style="font-weight:900;font-size:0.98rem;">HTC AuditPro</div>
-            <div class="v15-muted" style="font-size:0.68rem;">Control Nacional</div>
-          </div>
-        </div>
+  <title>HTC AuditPro • Control Central</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #070b14; --panel: #0e1626; --panel-2: #131f36;
+      --border: rgba(0, 240, 255, 0.18); --text: #eaf4ff; --muted: #8fa6c4;
+      --cyan: #00f0ff; --green: #00ffa3; --red: #ff3b6b; --amber: #ffbe3b;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, sans-serif; background: radial-gradient(circle at top left, #101d36, var(--bg) 55%); color: var(--text); }
+    .hidden { display: none !important; }
 
-        <nav class="v15-nav">
-          <button class="v15-nav-btn active" data-view="dashboard" onclick="cambiarVista('dashboard')"><span>📊 Dashboard</span></button>
-          <button class="v15-nav-btn" data-view="mapa" onclick="cambiarVista('mapa')"><span>🗺️ Cobertura Regional</span></button>
-          <button class="v15-nav-btn" data-view="emp_HYC" onclick="cambiarVista('emp_HYC')"><span>🏢 HYC</span><span class="v15-nav-pill hyc">HYC</span></button>
-          <button class="v15-nav-btn" data-view="emp_TYC" onclick="cambiarVista('emp_TYC')"><span>🏢 TYC</span><span class="v15-nav-pill tyc">TYC</span></button>
-          <button class="v15-nav-btn" data-view="emp_CDL" onclick="cambiarVista('emp_CDL')"><span>🏢 CDL</span><span class="v15-nav-pill cdl">CDL</span></button>
-          <button class="v15-nav-btn" data-view="emp_LTE" onclick="cambiarVista('emp_LTE')"><span>🏢 LTE</span><span class="v15-nav-pill lte">LTE</span></button>
-          <button class="v15-nav-btn" data-view="categorias" onclick="cambiarVista('categorias')"><span>🗂️ Categorías & Familias</span></button>
-          <button class="v15-nav-btn" data-view="informes" onclick="cambiarVista('informes')"><span>📄 Informes & Actas</span></button>
-          <button class="v15-nav-btn" data-view="alertas" onclick="cambiarVista('alertas')"><span>🚨 Alertas & Logs</span><span id="navAlertBadge" class="v15-nav-pill">0</span></button>
+    .auth-screen { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+    .auth-card { width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .field input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: var(--panel-2); color: var(--text); outline: none; }
+    .btn-primary { width: 100%; padding: 12px; border: 0; border-radius: 10px; background: linear-gradient(90deg, #00c6ff, #00ffa3); color: #051018; font-weight: 800; cursor: pointer; }
+
+    .app-shell { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
+    .sidebar { background: var(--panel); border-right: 1px solid var(--border); padding: 16px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .brand-badge { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-weight: 900; background: rgba(0,240,255,0.14); border: 1px solid var(--cyan); color: var(--cyan); }
+    .nav { display: flex; flex-direction: column; gap: 6px; }
+    .nav-sep { font-size: 10px; letter-spacing: .08em; color: var(--muted); margin: 10px 6px 4px; font-weight: 700; }
+    .nav-btn { width: 100%; text-align: left; background: transparent; color: var(--text); border: 1px solid transparent; border-radius: 10px; padding: 10px 12px; cursor: pointer; font-size: 13px; }
+    .nav-btn.active, .nav-btn:hover { background: rgba(0,240,255,0.1); border-color: var(--border); color: var(--cyan); }
+
+    .main { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .input-ui, .select-ui { padding: 8px 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.14); background: var(--panel-2); color: var(--text); }
+    .btn-ui, .btn-danger, .btn-green { padding: 8px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); cursor: pointer; font-size: 12px; font-weight: 700; }
+    .btn-ui.active { background: rgba(0,240,255,0.18); color: var(--cyan); border-color: var(--cyan); }
+    .btn-danger { background: rgba(255,59,107,0.16); border-color: rgba(255,59,107,0.45); color: #ff8aa6; }
+    .btn-green { background: linear-gradient(90deg, #00c6ff, #00ffa3); color: #051018; border: 0; }
+
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .card-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; font-weight: 800; letter-spacing: .05em; color: var(--cyan); margin-bottom: 12px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
+    .kpi-val { font-size: 21px; font-weight: 900; margin: 6px 0 4px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .zone-box { background: var(--panel-2); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 16px; }
+    .zone-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px; }
+
+    .table-wrap { overflow-x: auto; max-height: 62vh; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.07); text-align: left; white-space: nowrap; }
+    thead th { position: sticky; top: 0; background: var(--panel-2); color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .prog-wrap { display: flex; align-items: center; gap: 8px; min-width: 110px; }
+    .prog-bar { flex: 1; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--green)); }
+    .pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 700; background: rgba(0,240,255,0.15); color: var(--cyan); }
+
+    .acc-row td { background: #0a1222; padding: 14px 18px; white-space: normal; }
+    .acc-box { border: 1px solid rgba(0,240,255,0.28); border-radius: 10px; padding: 12px 14px; background: rgba(19,31,54,0.65); }
+    .aud-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .aud-line:last-child { border-bottom: 0; }
+
+    .acta-sheet { background: #fff; color: #0f172a; border-radius: 12px; padding: 28px; max-width: 920px; margin: 0 auto; }
+    .acta-sheet table th { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; position: static; }
+    .acta-sheet table td { border: 1px solid #cbd5e1; color: #0f172a; }
+    .firmas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 28px; }
+    .firma-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 36px 12px 12px; text-align: center; font-size: 12px; }
+    .firma-line { border-top: 1px solid #0f172a; padding-top: 6px; font-weight: 800; }
+
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      .sidebar, .topbar, .no-print { display: none !important; }
+      .app-shell { display: block !important; }
+      .main { padding: 0 !important; }
+      .acta-sheet { box-shadow: none !important; padding: 0 !important; max-width: 100% !important; }
+    }
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { border-right: 0; border-bottom: 1px solid var(--border); }
+      .firmas-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <section id="authGate" class="auth-screen">
+    <form id="adminLoginForm" class="auth-card">
+      <div class="brand">
+        <div class="brand-badge">HTC</div>
+        <div><div style="font-weight:800;">HTC AuditPro • Control Central</div><div class="muted">Acceso por código y rol</div></div>
+      </div>
+      <div class="field"><label>Código de acceso</label><input id="adminCodeInput" type="password" placeholder="Ej: ADM-HTC-2026" required /></div>
+      <div class="field"><label>Tu nombre completo</label><input id="adminNameInput" type="text" placeholder="Ej: Johan González" required /></div>
+      <button class="btn-primary" type="submit">Entrar al Dashboard</button>
+      <div id="authError" class="neg" style="margin-top:10px;font-size:12px;"></div>
+    </form>
+  </section>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-badge">HTC</div>
+          <div><div style="font-weight:800;">HTC AuditPro</div><div class="muted">Control Nacional</div></div>
+        </div>
+        <nav class="nav">
+          <button class="nav-btn active" onclick="cambiarVista('dashboard', this)">📊 Panel General</button>
+          <button class="nav-btn" onclick="cambiarVista('familias', this)">🍩 Familias (Bogotá vs Reg.)</button>
+          <button class="nav-btn" data-role-min="ADMIN" onclick="cambiarVista('archivos', this)">📂 Gestión de Archivos</button>
+          <button class="nav-btn" onclick="cambiarVista('actas', this)">📄 Generación de Actas</button>
+          <div class="nav-sep">EMPRESAS</div>
+          <button class="nav-btn" onclick="filtrarEmpresa('TODAS', this)">Todas las empresas</button>
+          <button class="nav-btn" onclick="filtrarEmpresa('HYC', this)">HYC</button>
+          <button class="nav-btn" onclick="filtrarEmpresa('TYC', this)">TYC</button>
+          <button class="nav-btn" onclick="filtrarEmpresa('CDL', this)">CDL</button>
+          <button class="nav-btn" onclick="filtrarEmpresa('LTE', this)">LTE</button>
         </nav>
       </div>
-
-      <div class="v15-user-box">
-        <div class="v15-avatar">JG</div>
-        <div>
-          <div style="font-weight:800;font-size:0.82rem;">Johan González</div>
-          <div class="v15-muted" style="font-size:0.68rem;">Auditor Líder • HTC</div>
-        </div>
+      <div class="card" style="padding:12px;">
+        <div id="sessionUser" style="font-weight:700;font-size:13px;">—</div>
+        <div id="sessionRole" class="muted" style="margin-bottom:8px;">Rol: —</div>
+        <button class="btn-ui" style="width:100%;" onclick="cerrarSesionAdmin()">Cerrar sesión</button>
       </div>
     </aside>
 
-    <!-- CONTENIDO PRINCIPAL -->
-    <main class="v15-main">
-      <!-- ENCABEZADO SUPERIOR FIJO -->
-      <div class="v15-topbar">
+    <main class="main">
+      <header class="topbar">
         <div>
-          <div class="v15-title">
-            HTC AuditPro
-            <span id="badgeSedes" class="v15-sub-badge">HTC • 0 Sedes Nacional</span>
-          </div>
-          <div class="v15-muted">Consolidado Central • Inventario General (HYC, TYC, CDL, LTE)</div>
+          <div style="font-weight:800;font-size:16px;">HTC AuditPro • Control Central (<span id="empBadge">TODAS</span>)</div>
+          <div class="muted" id="lastSync">Listo</div>
         </div>
-
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <input id="buscarTienda" class="v15-search" type="text" placeholder="🔍 Buscar tienda, empresa..." oninput="renderTodo()" />
-          <span class="v15-chip-status">● LIKE Sincronizada</span>
-          <span id="topAuditores" class="v15-sub-badge">👥 0 Activos</span>
-          <label class="v15-btn-gold" style="margin:0;">
-            📥 Importar JSON
-            <input id="inputJsonLike" type="file" accept=".json" style="display:none;" onchange="importarJsonLike(event)" />
-          </label>
-          <button class="v15-btn-glass" onclick="cargar()">🔄</button>
-          <button class="v15-btn-emerald" onclick="recalcular()">🧮 Consolidar</button>
+        <div class="actions">
+          <input id="searchInput" class="input-ui" type="search" placeholder="Buscar tienda..." oninput="renderDashboard()" />
+          <button class="btn-ui" onclick="cargarDatos(false)">↻ Actualizar rápido</button>
+          <button class="btn-green" data-role-min="LIDER" onclick="cargarDatos(true)">Recalcular día 4</button>
         </div>
-      </div>
+      </header>
 
-      <!-- VISTA 1: DASHBOARD GENERAL -->
       <section id="view-dashboard" class="vista">
-        <div class="v15-kpis">
-          <div class="v15-card">
-            <div class="v15-muted">📦 Inventario Teórico</div>
-            <div id="kTeorico" class="v15-kpi-val">0 Unidades</div>
-            <div id="kSedesSub" class="v15-muted">0 PDVs cargados • 0 al día</div>
+        <div id="kpisGlobales" class="kpis" style="margin-bottom:14px;"></div>
+        <div class="card">
+          <div class="card-title">
+            <span>[ AVANCE DE TIENDAS · DÍA 4 • CLIC EN ☰ PARA VER AUDITORES ]</span>
+            <span class="muted">Sin columna Estado • Liberar solo ADMIN</span>
           </div>
-          <div class="v15-card">
-            <div class="v15-muted">🔫 Día 4 Pistoleado</div>
-            <div id="kFisico" class="v15-kpi-val">0 (0%)</div>
-            <div class="v15-bar-track"><div id="kBarAvance" class="v15-bar-fill" style="width:0%;"></div></div>
-            <div id="kFaltanSub" class="v15-muted" style="margin-top:4px;">0 Faltantes</div>
-          </div>
-          <div class="v15-card">
-            <div class="v15-muted">⇅ Diferencias Netas</div>
-            <div id="kDifUnid" class="v15-kpi-val">0 Unidades</div>
-            <div id="kDifCosto" class="v15-muted">Dif. Costo: $0</div>
-            <div id="kDifVenta" class="v15-muted">Dif. Venta: $0</div>
-          </div>
-          <div class="v15-card" style="border-color:rgba(251,191,36,0.45);">
-            <details>
-              <summary style="color:#fde68a;font-size:0.78rem;cursor:pointer;">⚠️ Cobro 1.2x (Pend. Angélica)</summary>
-              <div id="kCobro" class="v15-kpi-val" style="color:#fde68a;font-size:1.35rem;">$0</div>
-              <div class="v15-bar-track"><div class="v15-bar-fill v15-bar-warn" style="width:100%;"></div></div>
-              <div class="v15-muted" style="margin-top:4px;">Referencial sobre faltantes a costo</div>
-            </details>
-          </div>
-        </div>
-
-        <!-- BENTO: RADAR REGIONAL + EMPRESAS/CATEGORÍAS/ALERTAS -->
-        <div class="v15-bento" style="margin-top:14px;">
-          <div class="v15-card">
-            <div class="v15-card-title">
-              <div>
-                <div>COBERTURA Y DIFERENCIAS — COLOMBIA</div>
-                <div class="v15-muted" style="font-weight:400;">Avance (verde) vs. Faltantes (rojo) por regional</div>
-              </div>
-              <div class="v15-map-tabs">
-                <button class="v15-tab active" onclick="enfocarMapa('nacional', this)">Nacional</button>
-                <button class="v15-tab" onclick="enfocarMapa('bogota', this)">Bogotá / Sabana</button>
-                <button class="v15-tab" onclick="enfocarMapa('regionales', this)">Regionales</button>
-              </div>
-            </div>
-            <div id="mapaVisualNacional"></div>
-            <div class="v15-legend">
-              <span><span class="v15-dot green"></span>Al día (<strong id="legOk">0</strong>)</span>
-              <span><span class="v15-dot blue"></span>En conteo (<strong id="legRun">0</strong>)</span>
-              <span><span class="v15-dot amber"></span>Pendiente / Sin iniciar (<strong id="legPend">0</strong>)</span>
-            </div>
-          </div>
-
-          <div style="display:flex;flex-direction:column;gap:14px;">
-            <div class="v15-card">
-              <div class="v15-card-title">Resumen por Empresas (HYC • TYC • CDL • LTE)</div>
-              <div id="panelEmpresasResumen"></div>
-            </div>
-
-            <div class="v15-card">
-              <div class="v15-card-title">
-                <span>Diferencias por Categorías (Top impacto)</span>
-                <button class="v15-tab" onclick="cambiarVista('categorias')">Ver todo →</button>
-              </div>
-              <div id="panelCatsResumen"></div>
-            </div>
-
-            <div class="v15-card">
-              <div class="v15-card-title">
-                <span>Auditoría & Alertas</span>
-                <button class="v15-tab" onclick="cambiarVista('alertas')">Historial</button>
-              </div>
-              <div id="panelAlertasResumen"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- TABLA VIVA DE PDVS CON ENCABEZADOS FIJOS -->
-        <div class="v15-card" style="margin-top:14px;">
-          <div class="v15-card-title">
-            <span>Ranking en Vivo de Puntos de Venta (se ordena según avance)</span>
-            <span class="v15-muted">▲ subió / ▼ bajó • Clic en ☰ para desglose PLU, fotos y cierre</span>
-          </div>
-          <div class="v15-table-scroll">
-            <table class="v15-table">
-              <thead>
-                <tr>
-                  <th>PDV / Tienda</th>
-                  <th>Empresa</th>
-                  <th>Avance</th>
-                  <th class="num">Día 4</th>
-                  <th class="num">Inv. Total</th>
-                  <th class="num">Faltan</th>
-                  <th class="num">Sobran</th>
-                  <th class="num">Dif. Costo / Venta</th>
-                  <th>Estado</th>
-                </tr>
-              </thead>
-              <tbody id="tbTiendas"></tbody>
-            </table>
-          </div>
+          <div id="tablaTiendas" class="table-wrap"></div>
         </div>
       </section>
 
-      <!-- VISTA 2: COBERTURA REGIONAL AMPLIADA -->
-      <section id="view-mapa" class="vista hidden">
-        <div class="v15-card">
-          <div class="v15-card-title">
-            <span>🗺️ Radar Nacional y Regionales de Puntos de Venta</span>
-            <div class="v15-map-tabs">
-              <button class="v15-tab active" onclick="enfocarMapa('nacional', this)">Nacional</button>
-              <button class="v15-tab" onclick="enfocarMapa('bogota', this)">Bogotá / Sabana</button>
-              <button class="v15-tab" onclick="enfocarMapa('regionales', this)">Regionales</button>
-            </div>
-          </div>
-          <div id="mapaVisualFull"></div>
-        </div>
-      </section>
-
-      <!-- VISTA 3: EMPRESA INDIVIDUAL (HYC / TYC / CDL / LTE) -->
-      <section id="view-empresa" class="vista hidden">
-        <div class="v15-card">
-          <div class="v15-card-title">
-            <span id="tituloEmpresaVista">🏢 Detalle Empresa</span>
-            <button class="v15-btn-emerald" onclick="descargarCSVFiltrado(empresaActivaVista, '')">📄 Exportar CSV Empresa</button>
-          </div>
-          <div id="kpisEmpresaVista" class="v15-kpis" style="margin-bottom:14px;"></div>
-          <div class="v15-table-scroll">
-            <table class="v15-table">
-              <thead>
-                <tr>
-                  <th>PDV / Tienda</th>
-                  <th>Avance</th>
-                  <th class="num">Día 4</th>
-                  <th class="num">Inv. Total</th>
-                  <th class="num">Faltan</th>
-                  <th class="num">Sobran</th>
-                  <th class="num">Dif. Costo</th>
-                  <th class="num">Dif. Venta</th>
-                  <th>Acta</th>
-                </tr>
-              </thead>
-              <tbody id="tbEmpresaVista"></tbody>
-            </table>
+      <section id="view-familias" class="vista hidden">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-title"><span>[ ANÁLISIS POR FAMILIA • BOGOTÁ VS REGIONALES ]</span></div>
+          <div class="actions">
+            <input id="familiaInput" class="input-ui" style="flex:1;min-width:250px;" list="listaFamilias" placeholder="Selecciona o escribe familia (ej: EQUIPOS) o PLU (10, 20)..." />
+            <datalist id="listaFamilias"></datalist>
+            <button class="btn-green" onclick="consultarFamilia()">🔍 Analizar Familia</button>
           </div>
         </div>
+        <div id="resultadoFamilia" class="card muted">Selecciona una familia y haz clic en Analizar Familia para ver el comparativo en rosca y el desglose por tienda.</div>
       </section>
 
-      <!-- VISTA 4: CATEGORÍAS Y FAMILIAS -->
-      <section id="view-categorias" class="vista hidden">
-        <div class="v15-bento">
-          <div class="v15-card">
-            <div class="v15-card-title">🗂️ Desglose por Categorías (Teórico vs. Físico y Valores)</div>
-            <div class="v15-table-scroll">
-              <table class="v15-table">
-                <thead>
-                  <tr><th>Categoría</th><th class="num">Teórico</th><th class="num">Físico</th><th class="num">Faltan</th><th class="num">Dif. Costo</th><th class="num">Dif. Venta</th></tr>
-                </thead>
-                <tbody id="tbCategoriasFull"></tbody>
-              </table>
-            </div>
+      <section id="view-archivos" class="vista hidden">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-title"><span>[ CARGAR BASE TEÓRICA (.XLSX O .CSV EN BLOQUES) ]</span></div>
+          <div class="actions">
+            <input id="fileBaseInput" type="file" accept=".csv,.xlsx,.xls" class="input-ui" />
+            <button class="btn-green" disabled>Carga deshabilitada</button>
           </div>
-          <div class="v15-card">
-            <div class="v15-card-title">🏷️ Desglose por Familias (Teórico vs. Físico y Valores)</div>
-            <div class="v15-table-scroll">
-              <table class="v15-table">
-                <thead>
-                  <tr><th>Familia</th><th class="num">Teórico</th><th class="num">Físico</th><th class="num">Faltan</th><th class="num">Dif. Costo</th><th class="num">Dif. Venta</th></tr>
-                </thead>
-                <tbody id="tbFamiliasFull"></tbody>
-              </table>
+          <div id="uploadStatus" class="muted" style="margin-top:10px;">Bloque 1: utiliza la base existente. Carga masiva deshabilitada por seguridad.</div>
+          <div class="prog-bar" style="margin-top:8px;height:10px;"><div id="uploadBar" class="prog-fill" style="width:0%;"></div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-title"><span>[ TIENDAS CARGADAS POR EMPRESA ]</span></div>
+          <div id="resumenEmpresasArchivos" class="grid-3"></div>
+        </div>
+
+        <div class="card" style="border-color:rgba(255,59,107,0.45);">
+          <div class="card-title" style="color:#ff8aa6;"><span>[ ZONA DE LIMPIEZA Y REINICIO (SOLO ADMIN) ]</span></div>
+          <div class="grid-3">
+            <div class="zone-box">
+              <div style="font-weight:800;margin-bottom:6px;">Lógica Día 4 (LOG_DIA4)</div>
+              <div class="muted" style="margin-bottom:10px;">Borra las lecturas del Día 4 antes de iniciar conteo oficial.</div>
+              <button class="btn-danger" style="width:100%;" disabled>Limpiar LOG_DIA4</button>
+            </div>
+            <div class="zone-box">
+              <div style="font-weight:800;margin-bottom:6px;">Lógica Día 5 (LOG_DIA5)</div>
+              <div class="muted" style="margin-bottom:10px;">Borra las lecturas del Día 5.</div>
+              <button class="btn-danger" style="width:100%;" disabled>Limpiar LOG_DIA5</button>
+            </div>
+            <div class="zone-box">
+              <div style="font-weight:800;margin-bottom:6px;">Sesiones Activas</div>
+              <div class="muted" style="margin-bottom:10px;">Desconecta a todos los auditores y libera cupos.</div>
+              <button class="btn-danger" style="width:100%;" onclick="limpiarHoja('SESIONES_ACTIVAS')">Reiniciar Sesiones</button>
+            </div>
+            <div class="zone-box">
+              <div style="font-weight:800;margin-bottom:6px;">Base Teórica</div>
+              <div class="muted" style="margin-bottom:10px;">Elimina todos los registros de BASE_TEORICA.</div>
+              <button class="btn-danger" style="width:100%;" disabled>Eliminar BASE_TEORICA</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- VISTA 5: INFORMES Y ACTAS (EJECUTIVO PDF + CSV) -->
-      <section id="view-informes" class="vista hidden">
-        <div class="v15-card no-print">
-          <div class="v15-card-title">📄 Centro de Informes y Actas de Auditoría</div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;">
-            <div style="min-width:170px;">
-              <label style="color:#e2e8f0;">Filtrar por Empresa</label>
-              <select id="repEmpresa" onchange="generarVistaPreviaInforme()">
-                <option value="">Todas las Empresas</option>
-                <option value="HYC">HYC</option>
-                <option value="TYC">TYC</option>
-                <option value="CDL">CDL</option>
-                <option value="LTE">LTE</option>
-              </select>
-            </div>
-            <div style="min-width:220px;">
-              <label style="color:#e2e8f0;">Filtrar por Tienda (opcional)</label>
-              <select id="repTienda" onchange="generarVistaPreviaInforme()">
-                <option value="">Todas las Tiendas</option>
-              </select>
-            </div>
-            <button class="v15-btn-emerald" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
-            <button class="v15-btn-gold" onclick="descargarCSVFiltrado(document.getElementById('repEmpresa').value, document.getElementById('repTienda').value)">📊 Descargar Excel / CSV</button>
+      <section id="view-actas" class="vista hidden">
+        <div class="card no-print" style="margin-bottom:14px;">
+          <div class="actions">
+            <select id="selectTiendaActa" class="select-ui" style="min-width:260px;"></select>
+            <button class="btn-ui active" onclick="generarActa()">Generar Vista Previa</button>
+            <button class="btn-green" onclick="window.print()">🖨 Imprimir / Guardar PDF</button>
           </div>
         </div>
-
-        <div id="reportSheet" class="report-sheet">
-          <p>Selecciona un filtro arriba para generar el informe ejecutivo...</p>
-        </div>
-      </section>
-
-      <!-- VISTA 6: ALERTAS Y LOGS -->
-      <section id="view-alertas" class="vista hidden">
-        <div class="v15-bento">
-          <div class="v15-card">
-            <div class="v15-card-title">🚨 Alertas de Auditoría (Manuales y Sin Foto PC)</div>
-            <div id="panelAlertasFull"></div>
-          </div>
-          <div class="v15-card">
-            <div class="v15-card-title">⚡ Últimos Lotes y Escaneos Recibidos</div>
-            <div id="panelActividadFull"></div>
-          </div>
-        </div>
+        <div id="contenedorActa" class="muted">Selecciona una tienda y presiona Generar Vista Previa.</div>
       </section>
     </main>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxX584VkJPH8Hrm5Rrn6ikWSx1fn1G3T2_rTE6U3-guQ3TW-AwO8Nal6wAKk30s3FwK_w/exec";
-    const fmt = n => "$" + Math.round(Number(n) || 0).toLocaleString("es-CO");
-    const fmtMin = m => m < 60 ? `${m}m` : `${Math.floor(m/60)}h ${m%60}m`;
+    const ROLE_RANK = { LECTURA: 1, LIDER: 2, ADMIN: 3 };
+    let sessionAdmin = null, empresaFiltro = "TODAS";
+    let tiendasData = [], auditoresData = [], serverTime = Date.now(), tiendaAbierta = null;
 
-    let ultData = null, empresaActivaVista = "HYC", filtroZonaMapa = "nacional";
-    const abiertas = new Set();
-    let rankAnterior = new Map();
+    const fmt = (n) => new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(Number(n || 0));
+    const num = (n) => Number(n || 0).toLocaleString("es-CO");
 
-    // Clasifica cada tienda en su regional de Colombia
-    function clasificarRegion(nombreTienda) {
-      const n = String(nombreTienda || "").toUpperCase();
-      if (/BOSA|ALTAVISTA|UNISUR|SOACHA|VICTORIA|CHAPINERO|KENNEDY|SUBA|ENGATIVA|FONTIBON|BOGOTA|BOGOTÁ|BODEGA|CENTRO|RESTREPO|VENECIA|USME|CHIA|MOSQUERA|FUNZA|MADRID|ZIPAQUIRA/.test(n)) {
-        return { id: "bogota", nombre: "Bogotá y Sabana", tipo: "bogota", cx: 96, cy: 145 };
-      }
-      if (/BARRANQUILLA|CARTAGENA|SANTA MARTA|MAICAO|RIOHACHA|GUAJIRA|VALLEDUPAR|MONTERIA|SINCELEJO|COSTA|SOLEDAD/.test(n)) {
-        return { id: "costa", nombre: "Costa y La Guajira", tipo: "regionales", cx: 96, cy: 48 };
-      }
-      if (/MEDELLIN|MEDELLÍN|BELLO|ENVIGADO|ITAGUI|RIONEGRO|PEREIRA|MANIZALES|ARMENIA|ANTIOQUIA/.test(n)) {
-        return { id: "antioquia", nombre: "Antioquia y Eje Cafetero", tipo: "regionales", cx: 74, cy: 112 };
-      }
-      if (/CALI|PALMIRA|TULUA|BUGA|PASTO|POPAYAN|NEIVA|VALLE|CAUCA/.test(n)) {
-        return { id: "occidente", nombre: "Valle y Suroccidente", tipo: "regionales", cx: 64, cy: 175 };
-      }
-      return { id: "otras", nombre: "Otras Regionales", tipo: "regionales", cx: 126, cy: 110 };
+    function aplicarPermisosUI() {
+      const rank = ROLE_RANK[sessionAdmin?.rol] || 0;
+      document.querySelectorAll("[data-role-min]").forEach(el => el.classList.toggle("hidden", rank < (ROLE_RANK[el.dataset.roleMin] || 99)));
     }
 
-    function enfocarMapa(zona, btn) {
-      filtroZonaMapa = zona;
-      if (btn && btn.parentElement) {
-        btn.parentElement.querySelectorAll(".v15-tab").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-      }
-      if (ultData) pintarPinesMapa(ultData.resumenTiendas || []);
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const codigo = document.getElementById("adminCodeInput").value.trim();
+      const nombre = document.getElementById("adminNameInput").value.trim();
+      const errEl = document.getElementById("authError");
+      errEl.textContent = "Verificando...";
+      try {
+        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "login_admin", codigo, nombre }) });
+        const data = await res.json();
+        if (!data.ok) { errEl.textContent = data.error || "Código inválido."; return; }
+        errEl.textContent = "";
+        sessionAdmin = { token: data.token, rol: data.rol, nombre: data.nombre || nombre };
+        sessionStorage.setItem("htc_admin_session", JSON.stringify(sessionAdmin));
+        mostrarApp();
+        await cargarDatos(false);
+      } catch (_) { errEl.textContent = "Error de conexión con el servidor."; }
+    });
+
+    function mostrarApp() {
+      document.getElementById("authGate").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      document.getElementById("sessionUser").textContent = sessionAdmin.nombre;
+      document.getElementById("sessionRole").textContent = `Rol: ${sessionAdmin.rol}`;
+      aplicarPermisosUI();
     }
 
-    function pintarPinesMapa(tiendas) {
-      let ok = 0, run = 0, pend = 0;
-      const regiones = new Map();
+    function cerrarSesionAdmin() {
+      sessionStorage.removeItem("htc_admin_session");
+      sessionAdmin = null;
+      location.reload();
+    }
 
-      tiendas.forEach(r => {
-        const completo = r.teorico > 0 && r.faltantes_unid === 0;
-        const enConteo = !completo && r.fisico_final > 0;
-        if (completo) ok++; else if (enConteo) run++; else pend++;
+    function cambiarVista(vista, btn) {
+      document.querySelectorAll(".vista").forEach(v => v.classList.add("hidden"));
+      document.getElementById(`view-${vista}`).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (vista === "archivos") renderResumenEmpresas();
+    }
 
-        const reg = clasificarRegion(r.tienda);
-        if (!regiones.has(reg.id)) {
-          regiones.set(reg.id, { ...reg, teorico: 0, fisico: 0, faltantes: 0, difCosto: 0, tiendas: [] });
-        }
-        const g = regiones.get(reg.id);
-        g.teorico += r.teorico;
-        g.fisico += r.fisico_final;
-        g.faltantes += r.faltantes_unid;
-        g.difCosto += r.valor_dif_costo;
-        g.tiendas.push(r);
-      });
+    function filtrarEmpresa(emp, btn) {
+      empresaFiltro = emp;
+      document.getElementById("empBadge").textContent = emp;
+      cambiarVista("dashboard", btn);
+      renderDashboard();
+    }
 
-      document.getElementById("legOk").textContent = ok;
-      document.getElementById("legRun").textContent = run;
-      document.getElementById("legPend").textContent = pend;
+    async function cargarDatos(force = false) {
+      if (!sessionAdmin?.token) return;
+      document.getElementById("lastSync").textContent = force ? "Recalculando base completa..." : "Actualizando...";
+      try {
+        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "dashboard_data", token: sessionAdmin.token, force }) });
+        const data = await res.json();
+        if (!data.ok) { if (String(data.error || "").includes("expirada")) cerrarSesionAdmin(); return; }
+        tiendasData = data.tiendas || [];
+        auditoresData = data.auditores || [];
+        serverTime = data.serverTime || Date.now();
+        document.getElementById("listaFamilias").innerHTML = (data.familias || []).map(f => `<option value="${f}">`).join("");
+        document.getElementById("selectTiendaActa").innerHTML = tiendasData.map(t => `<option value="${t.tienda}">${t.tienda} (${t.empresa})</option>`).join("");
+        document.getElementById("lastSync").textContent = `Actualizado ${new Date().toLocaleTimeString("es-CO")} • ${tiendasData.length} tiendas`;
+        renderDashboard();
+        renderResumenEmpresas();
+      } catch (_) { document.getElementById("lastSync").textContent = "Error al cargar"; }
+    }
 
-      const listaRegiones = Array.from(regiones.values()).filter(g => {
-        if (filtroZonaMapa === "bogota") return g.tipo === "bogota";
-        if (filtroZonaMapa === "regionales") return g.tipo === "regionales";
-        return true;
-      }).sort((a, b) => b.faltantes - a.faltantes);
+    function toggleAcordeon(tienda) {
+      tiendaAbierta = tiendaAbierta === tienda ? null : tienda;
+      renderDashboard();
+    }
 
-      const nodosSvg = listaRegiones.map(g => {
-        const pct = g.teorico > 0 ? Math.round((g.fisico / g.teorico) * 100) : 0;
-        const color = g.faltantes === 0 && g.teorico > 0 ? "#34d399" : (g.fisico > 0 ? "#38bdf8" : "#f87171");
+    function renderBloqueAuditoresTienda(tienda) {
+      const lista = auditoresData.filter(a => a.tienda === tienda);
+      if (!lista.length) return `<div class="acc-box muted">⚠️ Nadie conectado ni con lecturas en ${tienda}.</div>`;
+      const filas = lista.map(a => {
+        const diffMin = a.ultima_ts ? Math.max(0, Math.round((serverTime - a.ultima_ts) / 60000)) : 999;
+        const activo = a.ultima_ts && diffMin <= 3;
+        const hora = a.ultima_ts ? new Date(a.ultima_ts).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" }) : "—";
+        const badge = activo ? `<span class="pos">● Activo (pistoleando)</span>` : `<span class="neg">● Inactivo (hace ${a.ultima_ts ? diffMin + " min" : "sin lecturas"})</span>`;
         return `
-          <g>
-            <circle cx="${g.cx}" cy="${g.cy}" r="14" fill="${color}" fill-opacity="0.24"></circle>
-            <circle cx="${g.cx}" cy="${g.cy}" r="7" fill="${color}" stroke="#ffffff" stroke-width="2"></circle>
-            <text x="${g.cx}" y="${g.cy - 11}" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700">${g.tiendas.length} PDV (${pct}%)</text>
-          </g>
-        `;
+          <div class="aud-line">
+            <div><strong>${a.auditor}</strong> &nbsp; ${badge}<div class="muted">Última lectura: ${hora} • ${a.conectado ? "Sesión abierta" : "Salió de sesión"}</div></div>
+            <div><strong>${num(a.unidades)} unid.</strong></div>
+          </div>`;
       }).join("");
-
-      const svgColombia = `
-        <div class="geo-svg-box">
-          <svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
-            <path d="M98,16 L116,24 L112,42 L126,56 L124,78 L142,96 L166,112 L176,144 L162,174 L144,198 L138,234 L122,244 L106,216 L84,202 L60,194 L46,166 L54,132 L44,104 L58,76 L72,56 L84,32 Z"
-                  fill="rgba(99,102,241,0.35)" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linejoin="round"/>
-            ${nodosSvg}
-          </svg>
-          <div class="v15-muted" style="margin-top:6px;text-align:center;">Cobertura HTC Colombia</div>
-        </div>
-      `;
-
-      const cardsHtml = listaRegiones.map(g => {
-        const pctVerde = g.teorico > 0 ? Math.min(100, Math.round((g.fisico / g.teorico) * 100)) : 0;
-        const pctRojo = Math.max(0, 100 - pctVerde);
-        const topTiendas = g.tiendas.slice(0, 4).map(t => `${t.tienda} (${t.avance_pct}%)`).join(" • ");
-        return `
-          <div class="geo-card">
-            <div class="geo-card-head">
-              <span>📍 ${g.nombre}</span>
-              <span class="v15-nav-pill">${g.tiendas.length} sedes</span>
-            </div>
-            <div class="bar-dual" title="Verde: ${pctVerde}% pistoleado | Rojo: ${pctRojo}% faltante">
-              <div class="bar-green" style="width:${pctVerde}%;"></div>
-              <div class="bar-red" style="width:${pctRojo}%;"></div>
-            </div>
-            <div class="geo-metrics">
-              <span class="pos-light">✔ ${g.fisico} (${pctVerde}%)</span>
-              <span class="neg-light">✖ ${g.faltantes} faltan</span>
-            </div>
-            <div class="v15-muted">Dif. Costo: <strong class="${g.difCosto < 0 ? 'neg-light' : 'pos-light'}">${fmt(g.difCosto)}</strong></div>
-            <div class="geo-stores-list">${topTiendas}${g.tiendas.length > 4 ? ` +${g.tiendas.length - 4} más` : ""}</div>
-          </div>
-        `;
-      }).join("") || `<div class="v15-muted">No hay tiendas en esta vista.</div>`;
-
-      const htmlFinal = `<div class="geo-grid">${svgColombia}<div class="geo-cards">${cardsHtml}</div></div>`;
-      const contMini = document.getElementById("mapaVisualNacional");
-      const contFull = document.getElementById("mapaVisualFull");
-      if (contMini) contMini.innerHTML = htmlFinal;
-      if (contFull) contFull.innerHTML = htmlFinal;
+      return `<div class="acc-box"><div class="muted" style="margin-bottom:6px;font-weight:700;color:var(--cyan);">AUDITORES EN ${tienda} (${lista.length})</div>${filas}</div>`;
     }
 
-    function cambiarVista(vista) {
-      document.querySelectorAll(".v15-nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === vista));
-      document.querySelectorAll(".vista").forEach(s => s.classList.add("hidden"));
+    function renderDashboard() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const lista = tiendasData.filter(t => (empresaFiltro === "TODAS" || t.empresa === empresaFiltro) && (!q || t.tienda.toLowerCase().includes(q)));
 
-      if (vista.startsWith("emp_")) {
-        empresaActivaVista = vista.replace("emp_", "");
-        document.getElementById("view-empresa").classList.remove("hidden");
-        renderVistaEmpresa();
-      } else {
-        document.getElementById(`view-${vista}`).classList.remove("hidden");
-      }
+      const teo = lista.reduce((a, b) => a + b.teorico, 0), fis = lista.reduce((a, b) => a + b.fisico_final, 0);
+      const cTot = lista.reduce((a, b) => a + b.costo_teorico, 0), cCru = lista.reduce((a, b) => a + b.costo_cruzado, 0), cFal = lista.reduce((a, b) => a + b.costo_faltante, 0);
+      const pct = teo > 0 ? Math.round((teo-lista.reduce((a,b)=>a+b.faltantes_unid,0))/teo*100) : 0;
 
-      if (vista === "informes") generarVistaPreviaInforme();
-    }
+      document.getElementById("kpisGlobales").innerHTML = `
+        <div class="card"><div class="muted">UNIDADES INVENTARIO</div><div class="kpi-val">${num(teo)}</div><div class="muted">Base teórica</div></div>
+        <div class="card"><div class="muted">UNIDADES PISTOLEADAS</div><div class="kpi-val pos">${num(fis)} (${pct}%)</div><div class="muted">Faltan: ${num(lista.reduce((a,b)=>a+b.faltantes_unid,0))}</div></div>
+        <div class="card"><div class="muted">COSTO TOTAL INVENTARIO</div><div class="kpi-val">${fmt(cTot)}</div><div class="muted">100% valorizado</div></div>
+        <div class="card"><div class="muted">COSTO CRUZADO</div><div class="kpi-val pos">${fmt(cCru)}</div><div class="muted">Verificado</div></div>
+        <div class="card"><div class="muted">COSTO FALTANTE</div><div class="kpi-val neg">${fmt(cFal)}</div><div class="muted">Pendiente</div></div>`;
 
-    async function importarJsonLike(event) {
-      const file = event.target.files[0]; if (!file) return;
-      const empresaSel = (prompt(`¿A qué empresa pertenece "${file.name}"?\nEscribe: HYC, TYC, CDL o LTE`, "HYC") || "HYC").trim().toUpperCase();
-      const limpiarPrimero = confirm(`Empresa: ${empresaSel}\nArchivo: "${file.name}"\n\n• Aceptar = BORRAR BASE_TEORICA y empezar de cero\n• Cancelar = AGREGAR estas filas a las ya cargadas`);
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const data = JSON.parse(reader.result);
-          const LOTE = 500; let subidas = 0;
-          for (let i = 0; i < data.length; i += LOTE) {
-            const bloque = data.slice(i, i + LOTE);
-            const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "importar_base_lote", limpiar: limpiarPrimero && i === 0, empresa: empresaSel, filas: bloque }) });
-            const r = await res.json();
-            if (!r.ok) throw new Error(r.error);
-            subidas += bloque.length;
-          }
-          alert(`¡Listo! Se importaron ${subidas} unidades para ${empresaSel}.`);
-          cargar();
-        } catch (err) { alert("Error importando JSON: " + err.message); }
-        finally { event.target.value = ""; }
-      };
-      reader.readAsText(file);
-    }
-
-    async function cargar() {
-      const res = await fetch(`${API_URL}?accion=resumen`);
-      const data = await res.json();
-      if (!data.ok) { alert(data.error); return; }
-      ultData = data;
-      renderTodo();
-    }
-
-    function renderTodo() {
-      if (!ultData) return;
-      const t = ultData.totalGeneral;
-      const tiendas = ultData.resumenTiendas || [];
-      const alDia = tiendas.filter(x => x.teorico > 0 && x.faltantes_unid === 0).length;
-      const avanceGlobal = t.totalTeorico > 0 ? ((t.totalFisico / t.totalTeorico) * 100).toFixed(1) : "0.0";
-
-      let totalActivos = 0;
-      const alertas = [];
-      Object.entries(ultData.sesionesPorTienda || {}).forEach(([tienda, arr]) => {
-        arr.forEach(u => {
-          if (u.activo) totalActivos++;
-          const manuales = (u.noLeido || 0) + (u.enCinta || 0);
-          const sinFoto = (u.fotosZona || []).some(f => f.url === "SIN_FOTO_PC");
-          if (sinFoto) alertas.push(`⚠️ <strong>${tienda}</strong> (${u.usuario}): zona sin foto (PC)`);
-          if (manuales >= 3) alertas.push(`✍️ <strong>${tienda}</strong> (${u.usuario}): ${manuales} ingresos manuales`);
-        });
-      });
-
-      document.getElementById("badgeSedes").textContent = `HTC • ${tiendas.length} Sedes Nacional`;
-      document.getElementById("topAuditores").textContent = `👥 ${totalActivos} Activos`;
-      document.getElementById("navAlertBadge").textContent = alertas.length;
-
-      document.getElementById("kTeorico").textContent = `${t.totalTeorico.toLocaleString("es-CO")} Unidades`;
-      document.getElementById("kSedesSub").textContent = `${tiendas.length} PDVs cargados • ${alDia} al día`;
-      document.getElementById("kFisico").textContent = `${t.totalFisico.toLocaleString("es-CO")} (${avanceGlobal}%)`;
-      document.getElementById("kBarAvance").style.width = `${Math.min(100, Number(avanceGlobal))}%`;
-      document.getElementById("kFaltanSub").textContent = `${t.totalFaltantes.toLocaleString("es-CO")} Faltantes • ${t.totalSobrantes} Sobrantes`;
-      document.getElementById("kDifUnid").textContent = `${t.difUnid > 0 ? '+' : ''}${t.difUnid.toLocaleString("es-CO")} Unidades`;
-      document.getElementById("kDifCosto").textContent = `Dif. Costo: ${fmt(t.totalValorDifCosto)}`;
-      document.getElementById("kDifVenta").textContent = `Dif. Venta: ${fmt(t.totalValorDifVenta)}`;
-      document.getElementById("kCobro").textContent = fmt(t.totalCobro);
-
-      const selRep = document.getElementById("repTienda");
-      const valPrev = selRep.value;
-      selRep.innerHTML = `<option value="">Todas las Tiendas</option>` + tiendas.map(x => `<option value="${x.tienda}">${x.tienda} (${x.empresa})</option>`).join("");
-      selRep.value = valPrev;
-
-      const emps = ultData.resumenEmpresas || [];
-      document.getElementById("panelEmpresasResumen").innerHTML = emps.map(e => `
-        <div class="v15-emp-row" onclick="cambiarVista('emp_${e.nombre}')">
-          <div class="v15-emp-badge">${e.nombre}</div>
-          <div>
-            <div style="font-weight:800;font-size:0.84rem;">${e.nombre} <span class="v15-muted">${e.teorico} Teo | ${e.fisico_final} Fis (${e.dif_unid})</span></div>
-            <div class="v15-muted">Dif Costo: ${fmt(e.valor_dif_costo)} • Dif Venta: ${fmt(e.valor_dif_venta)}</div>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-weight:800;font-size:0.78rem;">${e.avance_pct}%</div>
-            <div class="v15-bar-track"><div class="v15-bar-fill" style="width:${e.avance_pct}%;"></div></div>
-          </div>
-        </div>
-      `).join("") || `<div class="v15-muted">Sin empresas cargadas.</div>`;
-
-      const cats = ultData.resumenCategorias || [];
-      document.getElementById("panelCatsResumen").innerHTML = cats.slice(0, 5).map(c => `
-        <div class="v15-cat-row">
-          <div class="v15-cat-head">
-            <strong>${c.nombre}</strong>
-            <span class="v15-muted">${c.teorico} Teo | ${c.fisico_final} Fis (${c.dif_unid})</span>
-            <span>Costo: <strong>${fmt(c.valor_dif_costo)}</strong></span>
-          </div>
-          <div class="v15-bar-track"><div class="v15-bar-fill" style="width:${c.avance_pct}%;"></div></div>
-        </div>
-      `).join("") || `<div class="v15-muted">Sin categorías.</div>`;
-
-      const act = ultData.actividadReciente || [];
-      const actHtml = act.slice(0, 4).map(a => `<div class="v15-cat-row">⚡ <strong>${a.tienda}</strong> (${a.usuario}) • ${a.zona} • <code>${a.codigo}</code></div>`).join("");
-      const alertHtml = alertas.slice(0, 4).map(a => `<div class="v15-cat-row">${a}</div>`).join("");
-      document.getElementById("panelAlertasResumen").innerHTML = (alertHtml + actHtml) || `<div class="v15-muted">Sin alertas ni actividad reciente.</div>`;
-      document.getElementById("panelAlertasFull").innerHTML = alertas.map(a => `<div class="v15-cat-row">${a}</div>`).join("") || `<div class="v15-muted">Sin alertas de riesgo.</div>`;
-      document.getElementById("panelActividadFull").innerHTML = act.map(a => `<div class="v15-cat-row">⚡ <strong>${a.tienda}</strong> (${a.usuario}) • ${a.zona} • <code>${a.codigo}</code> • ${a.metodo}</div>`).join("") || `<div class="v15-muted">Sin actividad reciente.</div>`;
-
-      const renderGrupoRows = arr => arr.map(g => `<tr><td><strong>${g.nombre}</strong></td><td class="num">${g.teorico}</td><td class="num">${g.fisico_final}</td><td class="num neg-light">${g.faltantes_unid}</td><td class="num ${g.valor_dif_costo < 0 ? 'neg-light' : 'pos-light'}">${fmt(g.valor_dif_costo)}</td><td class="num">${fmt(g.valor_dif_venta)}</td></tr>`).join("");
-      document.getElementById("tbCategoriasFull").innerHTML = renderGrupoRows(cats);
-      document.getElementById("tbFamiliasFull").innerHTML = renderGrupoRows(ultData.resumenFamilias || []);
-
-      pintarPinesMapa(tiendas);
-      renderTablaTiendas();
-      renderVistaEmpresa();
-    }
-
-    function toggleTienda(id, tienda) {
-      const row = document.getElementById(id), visible = row.style.display === "table-row";
-      row.style.display = visible ? "none" : "table-row";
-      if (visible) abiertas.delete(tienda); else abiertas.add(tienda);
-    }
-
-    function renderTablaTiendas() {
-      const q = (document.getElementById("buscarTienda").value || "").trim().toLowerCase();
-      const sesPorTienda = ultData.sesionesPorTienda || {}, cupos = ultData.cuposPorTienda || {}, estados = ultData.estadosPorTienda || {};
-      const tiendas = (ultData.resumenTiendas || []).filter(r => !q || r.tienda.toLowerCase().includes(q) || r.empresa.toLowerCase().includes(q));
-      const nuevoRank = new Map();
-
-      document.getElementById("tbTiendas").innerHTML = tiendas.map((r, idx) => {
-        nuevoRank.set(r.tienda, idx);
-        let flecha = "";
-        if (rankAnterior.has(r.tienda)) {
-          const prev = rankAnterior.get(r.tienda);
-          if (idx < prev) flecha = `<span class="move-up">▲</span>`;
-          else if (idx > prev) flecha = `<span class="move-dn">▼</span>`;
-        }
-        const users = sesPorTienda[r.tienda] || [], cupoMax = cupos[r.tienda] || 3;
-        const estadoTienda = estados[r.tienda] || "ACTIVA", estaCerrada = estadoTienda === "CERRADA";
-        const rowId = `det_${idx}`, isOpen = abiertas.has(r.tienda), completo = r.teorico > 0 && r.faltantes_unid === 0;
-
-        const catsHtml = Object.entries(r.porCategoria || {}).map(([cat, v]) => `<span class="v15-cat-pill"><strong>${cat}:</strong> ${v.contado}/${v.teorico}</span>`).join("");
-        const cardsHtml = users.length ? users.map(u => {
-          const fotosHtml = (u.fotosZona || []).length
-            ? u.fotosZona.map(f => f.url === "SIN_FOTO_PC" ? `<span class="v15-foto-link" style="color:#fde68a;border-color:#fbbf24;">⚠️ ${f.zona}: Sin foto (PC)</span>` : `<a class="v15-foto-link" href="${f.url}" target="_blank">📷 ${f.zona}</a>`).join("")
-            : `<span class="v15-muted">Sin fotos aún</span>`;
-          return `<div class="v15-user-card"><div style="display:flex;justify-content:space-between;align-items:center;"><div><span class="v15-dot ${u.activo ? 'green' : 'red'}"></span><strong>${u.usuario}</strong> <span class="v15-muted">(${u.modo})</span></div><button class="btn-danger" onclick="sacarUno('${u.token}','${u.usuario.replace(/'/g,"")}')">Sacar</button></div><div class="v15-muted">Lleva: ${fmtMin(u.minTotal)} • Últ.: ${fmtMin(u.minDesdeUlt)}</div><div class="v15-muted">Pistoleo: ${u.pistoleo} | No leído: ${u.noLeido} | Cinta: ${u.enCinta}</div><div>${fotosHtml}</div></div>`;
-        }).join("") : `<div class="v15-muted">Sin auditores conectados en esta tienda.</div>`;
-
+      const esAdmin = sessionAdmin?.rol === "ADMIN";
+      const rows = lista.map(t => {
+        const p = t.teorico > 0 ? Math.min(100, Math.round((t.teorico-t.faltantes_unid) / t.teorico * 100)) : 0;
+        const safeT = t.tienda.replace(/'/g, "\\'");
+        const btnLib = esAdmin ? `<button class="btn-danger" onclick="liberarTienda('${safeT}')">Liberar</button>` : "";
+        const accRow = tiendaAbierta === t.tienda ? `<tr class="acc-row"><td colspan="10">${renderBloqueAuditoresTienda(t.tienda)}</td></tr>` : "";
         return `
           <tr>
-            <td><button class="btn-toggle" onclick="toggleTienda('${rowId}','${r.tienda.replace(/'/g,"")}')">☰</button><strong>${r.tienda}</strong>${flecha} <span class="v15-muted">(${users.length}/${cupoMax})</span></td>
-            <td><span class="v15-nav-pill ${r.empresa.toLowerCase()}">${r.empresa}</span></td>
-            <td><div style="display:flex;align-items:center;gap:6px;"><div class="v15-bar-track" style="width:70px;margin:0;"><div class="v15-bar-fill" style="width:${r.avance_pct}%;"></div></div><strong>${r.avance_pct}%</strong></div></td>
-            <td class="num">${r.fisico_d4}</td>
-            <td class="num">${r.teorico}</td>
-            <td class="num neg-light">${r.faltantes_unid}</td>
-            <td class="num pos-light">${r.sobrantes_unid}</td>
-            <td class="num"><div class="${r.valor_dif_costo < 0 ? 'neg-light' : 'pos-light'}">C: ${fmt(r.valor_dif_costo)}</div><div class="v15-muted">V: ${fmt(r.valor_dif_venta)}</div></td>
-            <td>${estaCerrada ? `<span class="v15-nav-pill lte">🔒 Cerrada</span>` : (completo ? `<span class="v15-nav-pill hyc">🎉 ✅ Al día</span>` : `<span class="v15-nav-pill tyc">En conteo</span>`)}</td>
-          </tr>
-          <tr id="${rowId}" style="display:${isOpen ? 'table-row' : 'none'};">
-            <td colspan="9" style="padding:0;">
-              <div class="v15-panel-detalle">
-                <div class="v15-muted" style="margin-bottom:6px;"><strong>Desglose por Categoría:</strong></div>
-                <div style="margin-bottom:10px;">${catsHtml || '<span class="v15-muted">Sin categorías</span>'}</div>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-                  <strong>Personal en campo — ${r.tienda} (${estadoTienda})</strong>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <button class="v15-btn-glass" onclick="descargarCSVFiltrado('','${r.tienda.replace(/'/g,"")}')">📄 Acta CSV</button>
-                    <button class="v15-btn-gold" onclick="toggleEstadoTienda('${r.tienda.replace(/'/g,"")}','${estaCerrada ? 'ACTIVA' : 'CERRADA'}')">${estaCerrada ? '🔓 Reabrir' : '🔒 Cerrar tienda'}</button>
-                    ${users.length ? `<button class="btn-danger" onclick="desbloquearToda('${r.tienda.replace(/'/g,"")}')">Liberar cupos</button>` : ""}
-                  </div>
-                </div>
-                <div class="v15-user-grid">${cardsHtml}</div>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join("") || `<tr><td colspan="9" class="v15-muted">Sin tiendas cargadas.</td></tr>`;
-      rankAnterior = nuevoRank;
+            <td><strong>${t.tienda}</strong> <span class="muted">(${t.ocupados}/${t.cupo})</span></td>
+            <td><span class="pill">${t.empresa}</span></td>
+            <td><div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:${p}%"></div></div><span>${p}%</span></div></td>
+            <td>${num(t.teorico)}</td><td class="pos">${num(t.fisico_final)}</td><td class="neg">${num(t.faltantes_unid)}</td>
+            <td>${fmt(t.costo_teorico)}</td><td class="pos">${fmt(t.costo_cruzado)}</td><td class="neg">${fmt(t.costo_faltante)}</td>
+            <td><button class="btn-ui ${tiendaAbierta === t.tienda ? "active" : ""}" onclick="toggleAcordeon('${safeT}')">☰</button> ${btnLib}</td>
+          </tr>${accRow}`;
+      }).join("");
+
+      document.getElementById("tablaTiendas").innerHTML = `
+        <table>
+          <thead><tr><th>TIENDA</th><th>EMP</th><th>AVANCE</th><th>TEÓRICO</th><th>PISTOLEADO</th><th>FALTAN</th><th>COSTO TOTAL</th><th>COSTO CRUZADO</th><th>COSTO FALTANTE</th><th>ACCIONES</th></tr></thead>
+          <tbody>${rows || `<tr><td colspan="10" class="muted">Sin datos.</td></tr>`}</tbody>
+        </table>`;
     }
 
-    function renderVistaEmpresa() {
-      if (!ultData) return;
-      const emp = empresaActivaVista;
-      document.getElementById("tituloEmpresaVista").textContent = `🏢 Consolidado Empresa: ${emp}`;
-      const infoEmp = (ultData.resumenEmpresas || []).find(e => e.nombre === emp) || { teorico: 0, fisico_final: 0, faltantes_unid: 0, valor_dif_costo: 0, valor_dif_venta: 0, avance_pct: 0 };
-      document.getElementById("kpisEmpresaVista").innerHTML = `
-        <div class="v15-card"><div class="v15-muted">Teórico ${emp}</div><div class="v15-kpi-val">${infoEmp.teorico}</div></div>
-        <div class="v15-card"><div class="v15-muted">Físico / Avance</div><div class="v15-kpi-val">${infoEmp.fisico_final} (${infoEmp.avance_pct}%)</div></div>
-        <div class="v15-card"><div class="v15-muted">Diferencia Costo</div><div class="v15-kpi-val neg-light">${fmt(infoEmp.valor_dif_costo)}</div></div>
-        <div class="v15-card"><div class="v15-muted">Diferencia Venta</div><div class="v15-kpi-val">${fmt(infoEmp.valor_dif_venta)}</div></div>
-      `;
-      const tiendasEmp = (ultData.resumenTiendas || []).filter(t => t.empresa === emp);
-      document.getElementById("tbEmpresaVista").innerHTML = tiendasEmp.map(r => `
-        <tr>
-          <td><strong>${r.tienda}</strong></td>
-          <td><strong>${r.avance_pct}%</strong></td>
-          <td class="num">${r.fisico_d4}</td>
-          <td class="num">${r.teorico}</td>
-          <td class="num neg-light">${r.faltantes_unid}</td>
-          <td class="num pos-light">${r.sobrantes_unid}</td>
-          <td class="num neg-light">${fmt(r.valor_dif_costo)}</td>
-          <td class="num">${fmt(r.valor_dif_venta)}</td>
-          <td><button class="v15-btn-glass" onclick="descargarCSVFiltrado('','${r.tienda.replace(/'/g,"")}')">📄 CSV</button></td>
-        </tr>
-      `).join("") || `<tr><td colspan="9" class="v15-muted">No hay tiendas cargadas para ${emp}.</td></tr>`;
-    }
+    async function consultarFamilia() {
+      const familia = document.getElementById("familiaInput").value.trim();
+      const box = document.getElementById("resultadoFamilia");
+      if (!familia) return;
+      box.innerHTML = "Consultando familia...";
+      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "buscar_familia", token: sessionAdmin.token, familia, empresa: empresaFiltro }) });
+      const d = await res.json();
+      if (!d.ok) { box.innerHTML = `<span class="neg">${d.error}</span>`; return; }
 
-    async function generarVistaPreviaInforme() {
-      const emp = document.getElementById("repEmpresa").value;
-      const tienda = document.getElementById("repTienda").value;
-      const sheet = document.getElementById("reportSheet");
-      sheet.innerHTML = `<p>Generando acta ejecutiva...</p>`;
+      const b = d.bogota, r = d.regionales;
+      const tot = b.teorico + r.teorico;
+      const pctBog = tot > 0 ? Math.round((b.teorico / tot) * 100) : 0;
+      const pctReg = tot > 0 ? 100 - pctBog : 0;
+      const circ = 2 * Math.PI * 52;
+      const dashBog = (pctBog / 100) * circ;
 
-      const res = await fetch(`${API_URL}?accion=detalle_tienda&empresa=${encodeURIComponent(emp)}&tienda=${encodeURIComponent(tienda)}`);
-      const data = await res.json();
-      if (!data.ok) { sheet.innerHTML = `<p style="color:red;">${data.error}</p>`; return; }
+      const filasT = (d.tiendas || []).map(t => {
+        const av = t.teorico > 0 ? Math.round((t.fisico / t.teorico) * 100) : 0;
+        return `<tr><td><strong>${t.tienda}</strong></td><td>${t.empresa}</td><td>${t.zona}</td><td>${av}%</td><td>${num(t.teorico)}</td><td class="pos">${num(t.fisico)}</td><td class="neg">${num(t.faltantes)}</td><td>${fmt(t.costo_total)}</td><td class="pos">${fmt(t.costo_cruzado)}</td><td class="neg">${fmt(t.costo_faltante)}</td></tr>`;
+      }).join("");
 
-      const tg = data.totalGeneral;
-      const difs = (data.items || []).filter(i => i.diferencia_unid !== 0);
-      const cats = data.resumenCategorias || [];
-
-      sheet.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4f46e5;padding-bottom:10px;">
-          <div>
-            <h2 style="margin:0;color:#1e1b4b;">ACTA EJECUTIVA DE INVENTARIO GENERAL — HTC</h2>
-            <div style="font-size:0.82rem;color:#475569;">Alcance: <strong>${tienda || (emp ? 'Empresa ' + emp : 'Consolidado Nacional')}</strong> • Corte: ${new Date().toLocaleString("es-CO")}</div>
+      box.innerHTML = `
+        <div class="grid-3" style="align-items:center;margin-bottom:16px;">
+          <div style="text-align:center;">
+            <svg width="150" height="150" viewBox="0 0 140 140">
+              <circle cx="70" cy="70" r="52" fill="none" stroke="#00f0ff" stroke-width="18" />
+              <circle cx="70" cy="70" r="52" fill="none" stroke="#00ffa3" stroke-width="18" stroke-dasharray="${dashBog} ${circ}" transform="rotate(-90 70 70)" />
+              <text x="70" y="68" text-anchor="middle" fill="#eaf4ff" font-size="15" font-weight="800">${num(tot)}</text>
+              <text x="70" y="84" text-anchor="middle" fill="#8fa6c4" font-size="10">UNIDADES</text>
+            </svg>
+            <div class="muted"><span class="pos">● Bogotá ${pctBog}%</span> &nbsp; <span style="color:var(--cyan);">● Regionales ${pctReg}%</span></div>
           </div>
-          <div style="font-weight:900;color:#4f46e5;font-size:1.1rem;">HTC AuditPro</div>
+          <div class="zone-box">
+            <div style="font-weight:800;color:var(--green);margin-bottom:8px;">BOGOTÁ • ${d.filtro}</div>
+            <div class="zone-row"><span>Teórico / Pistoleado</span><span><strong>${num(b.teorico)}</strong> / <strong class="pos">${num(b.fisico)}</strong></span></div>
+            <div class="zone-row"><span>Faltantes</span><strong class="neg">${num(b.faltantes)}</strong></div>
+            <div class="zone-row"><span>Costo Total</span><strong>${fmt(b.costo_total)}</strong></div>
+            <div class="zone-row"><span>Costo Cruzado</span><strong class="pos">${fmt(b.costo_cruzado)}</strong></div>
+            <div class="zone-row"><span>Costo Faltante</span><strong class="neg">${fmt(b.costo_faltante)}</strong></div>
+          </div>
+          <div class="zone-box">
+            <div style="font-weight:800;color:var(--cyan);margin-bottom:8px;">REGIONALES • ${d.filtro}</div>
+            <div class="zone-row"><span>Teórico / Pistoleado</span><span><strong>${num(r.teorico)}</strong> / <strong class="pos">${num(r.fisico)}</strong></span></div>
+            <div class="zone-row"><span>Faltantes</span><strong class="neg">${num(r.faltantes)}</strong></div>
+            <div class="zone-row"><span>Costo Total</span><strong>${fmt(r.costo_total)}</strong></div>
+            <div class="zone-row"><span>Costo Cruzado</span><strong class="pos">${fmt(r.costo_cruzado)}</strong></div>
+            <div class="zone-row"><span>Costo Faltante</span><strong class="neg">${fmt(r.costo_faltante)}</strong></div>
+          </div>
         </div>
-
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0;">
-          <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:10px;border-radius:8px;"><div style="font-size:0.72rem;color:#64748b;">TEÓRICO LIKE</div><strong style="font-size:1.15rem;">${tg.totalTeorico}</strong></div>
-          <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:10px;border-radius:8px;"><div style="font-size:0.72rem;color:#64748b;">FÍSICO FINAL</div><strong style="font-size:1.15rem;color:#059669;">${tg.totalFisico}</strong></div>
-          <div style="background:#fef2f2;border:1px solid #fecaca;padding:10px;border-radius:8px;"><div style="font-size:0.72rem;color:#991b1b;">DIF. COSTO TOTAL</div><strong style="font-size:1.15rem;color:#dc2626;">${fmt(tg.totalValorDifCosto)}</strong></div>
-          <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:10px;border-radius:8px;"><div style="font-size:0.72rem;color:#64748b;">DIF. VENTA TOTAL</div><strong style="font-size:1.15rem;">${fmt(tg.totalValorDifVenta)}</strong></div>
-        </div>
-
-        <h3 style="margin:14px 0 6px 0;font-size:0.92rem;">1. Resumen por Categorías</h3>
-        <table>
-          <thead><tr><th>Categoría</th><th class="num">Teórico</th><th class="num">Físico</th><th class="num">Faltantes</th><th class="num">Dif. Costo</th><th class="num">Dif. Venta</th></tr></thead>
-          <tbody>${cats.map(c => `<tr><td>${c.nombre}</td><td class="num">${c.teorico}</td><td class="num">${c.fisico_final}</td><td class="num">${c.faltantes_unid}</td><td class="num">${fmt(c.valor_dif_costo)}</td><td class="num">${fmt(c.valor_dif_venta)}</td></tr>`).join("")}</tbody>
-        </table>
-
-        <h3 style="margin:16px 0 6px 0;font-size:0.92rem;">2. Detalle de Ítems con Diferencia (${difs.length} registros)</h3>
-        <table>
-          <thead><tr><th>Empresa</th><th>Tienda</th><th>Código / IMEI</th><th>Producto</th><th class="num">Teó</th><th class="num">Fís</th><th class="num">Dif</th><th class="num">Dif. Costo</th><th>Evidencia D5</th></tr></thead>
-          <tbody>${difs.slice(0, 150).map(i => `<tr><td>${i.empresa}</td><td>${i.tienda}</td><td><code>${i.codigo}</code></td><td>${i.producto}</td><td class="num">${i.teorico_like}</td><td class="num">${i.fisico_final}</td><td class="num">${i.diferencia_unid}</td><td class="num">${fmt(i.valor_total_dif_costo)}</td><td>${i.evidencia_dia5 ? `<a href="${i.evidencia_dia5.split(' | ')[0]}" target="_blank">Ver foto</a>` : "-"}</td></tr>`).join("") || `<tr><td colspan="9">Sin diferencias: inventario 100% cuadrado.</td></tr>`}</tbody>
-        </table>
-
-        <div class="firmas-grid">
-          <div class="firma-linea"><strong>Auditor Responsable</strong><br/>HTC AuditPro</div>
-          <div class="firma-linea"><strong>Administrador Punto de Venta</strong><br/>Nombre y Cédula</div>
-          <div class="firma-linea"><strong>Aprobación Gerencia / Auditoría</strong><br/>HTC Nacional</div>
-        </div>
-      `;
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>TIENDA</th><th>EMP</th><th>ZONA</th><th>AVANCE</th><th>TEÓRICO</th><th>PISTOLEADO</th><th>FALTAN</th><th>COSTO TOTAL</th><th>COSTO CRUZADO</th><th>COSTO FALTANTE</th></tr></thead>
+            <tbody>${filasT || `<tr><td colspan="10" class="muted">Sin coincidencias.</td></tr>`}</tbody>
+          </table>
+        </div>`;
     }
 
-    async function descargarCSVFiltrado(empresa, tienda) {
-      const res = await fetch(`${API_URL}?accion=detalle_tienda&empresa=${encodeURIComponent(empresa || "")}&tienda=${encodeURIComponent(tienda || "")}`);
-      const data = await res.json();
-      if (!data.ok) { alert(data.error); return; }
-      const headers = ["Empresa","Tienda","Codigo_IMEI","Producto","Categoria","Familia","Teorico_LIKE","Fisico_Dia4","Hallazgo_Dia5","Fisico_Final","Diferencia_Unid","Estado_Item","Costo_Unit","Dif_Costo","Venta_Unit","Dif_Venta","Evidencia_Dia5"];
-      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const filas = (data.items || []).map(f => [f.empresa, f.tienda, f.codigo, f.producto, f.categoria, f.familia, f.teorico_like, f.fisico_dia4, f.hallazgo_dia5, f.fisico_final, f.diferencia_unid, f.estado_item, f.valor_costo_unit, f.valor_total_dif_costo, f.valor_venta_unit, f.valor_total_dif_venta, f.evidencia_dia5].map(esc).join(";"));
-      const blob = new Blob(["\uFEFF" + headers.join(";") + "\n" + filas.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob), a = document.createElement("a");
-      a.href = url; a.download = `Acta_${(tienda || empresa || "Nacional").replace(/\s+/g, "_")}_${new Date().toISOString().slice(0,10)}.csv`;
-      a.click(); URL.revokeObjectURL(url);
+    function renderResumenEmpresas() {
+      const counts = {};
+      tiendasData.forEach(t => {
+        if (!counts[t.empresa]) counts[t.empresa] = { sedes: 0, teo: 0 };
+        counts[t.empresa].sedes++;
+        counts[t.empresa].teo += t.teorico;
+      });
+      document.getElementById("resumenEmpresasArchivos").innerHTML = Object.keys(counts).map(e => `
+        <div class="zone-box"><div style="font-weight:800;color:var(--cyan);">${e}</div><div class="muted">${counts[e].sedes} tiendas • ${num(counts[e].teo)} unidades</div></div>
+      `).join("") || `<div class="muted">Sin datos cargados.</div>`;
     }
 
-    async function toggleEstadoTienda(tienda, nuevoEstado) {
-      if (!confirm(`¿Cambiar estado de ${tienda} a ${nuevoEstado}?`)) return;
-      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "cambiar_estado_tienda", tienda, estado: nuevoEstado }) });
-      const data = await res.json(); if (!data.ok) alert(data.error); cargar();
-    }
-    async function sacarUno(token, nombre) {
-      if (!confirm(`¿Sacar a ${nombre}?`)) return;
-      await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "desbloquear_sesion", token }) }); cargar();
-    }
-    async function desbloquearToda(tienda) {
-      if (!confirm(`¿Liberar TODOS los cupos de ${tienda}?`)) return;
-      await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "desbloquear_tienda", tienda }) }); cargar();
-    }
-    async function recalcular() {
-      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "recalcular_consolidado" }) });
-      const data = await res.json(); alert(data.ok ? `CONSOLIDADO actualizado (${data.totalFilas} filas).` : data.error); cargar();
+    async function subirBasePorBloques() {
+      const file = document.getElementById("fileBaseInput").files[0];
+      const st = document.getElementById("uploadStatus");
+      const bar = document.getElementById("uploadBar");
+      if (!file) { st.textContent = "Selecciona un archivo .xlsx o .csv primero."; return; }
+      if (!confirm(`¿Reemplazar BASE_TEORICA con ${file.name}?`)) return;
+
+      st.textContent = "Leyendo archivo...";
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array" });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
+      const CHUNK = 2000;
+      const totalBloques = Math.ceil(rows.length / CHUNK);
+
+      for (let b = 0; b < totalBloques; b++) {
+        const slice = rows.slice(b * CHUNK, (b + 1) * CHUNK);
+        st.textContent = `Subiendo bloque ${b + 1} de ${totalBloques} (${Math.min((b + 1) * CHUNK, rows.length)} / ${rows.length} filas)...`;
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "cargar_bloque_base", token: sessionAdmin.token, filas: slice, reiniciar: b === 0 })
+        });
+        const d = await res.json();
+        if (!d.ok) { st.textContent = "Error: " + d.error; return; }
+        bar.style.width = `${Math.round(((b + 1) / totalBloques) * 100)}%`;
+      }
+      st.textContent = "Archivo cargado. Recalculando resumen...";
+      await cargarDatos(true);
+      st.textContent = `✅ Carga finalizada (${rows.length} filas).`;
     }
 
-    cargar();
-    setInterval(cargar, 30000);
+    async function limpiarHoja(hoja) {
+      if (!confirm(`⚠️ ¿Seguro que deseas limpiar completamente ${hoja}?`)) return;
+      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "limpiar_hoja", token: sessionAdmin.token, hoja }) });
+      const d = await res.json();
+      alert(d.ok ? d.mensaje : d.error);
+      if (d.ok) cargarDatos(true);
+    }
+
+    async function generarActa() {
+      const tienda = document.getElementById("selectTiendaActa").value;
+      const box = document.getElementById("contenedorActa");
+      box.innerHTML = "Generando acta...";
+      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "acta_tienda", token: sessionAdmin.token, tienda }) });
+      const d = await res.json();
+      if (!d.ok) { box.innerHTML = `<span class="neg">${d.error}</span>`; return; }
+
+      let tTeo = 0, tFis = 0, tFal = 0, tSob = 0, tImp = 0;
+      const filas = d.familias.map(f => {
+        tTeo += f.teorico; tFis += f.fisico; tFal += f.faltantes; tSob += f.sobrantes; tImp += f.impacto_costo;
+        return `<tr><td>${f.familia}</td><td>${num(f.teorico)}</td><td>${num(f.fisico)}</td><td>${num(f.faltantes)}</td><td>${num(f.sobrantes)}</td><td>${fmt(f.impacto_costo)}</td></tr>`;
+      }).join("");
+
+      box.innerHTML = `
+        <div class="acta-sheet">
+          <h2 style="text-align:center;margin:0 0 4px;">ACTA DE INVENTARIO FÍSICO • HTC AuditPro</h2>
+          <p style="text-align:center;margin:0 0 18px;font-size:13px;color:#475569;">Vista preliminar · Día 4 · No constituye cierre definitivo</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;font-size:13px;">
+            <div><strong>Fecha:</strong> ${new Date().toLocaleDateString("es-CO")}</div>
+            <div><strong>Empresa:</strong> ${d.empresa}</div>
+            <div><strong>Tienda:</strong> ${d.tienda} (${d.zona})</div>
+            <div><strong>Auditores:</strong> ${d.auditores}</div>
+          </div>
+          <table>
+            <thead><tr><th>Familia / Categoría</th><th>Teórico</th><th>Físico</th><th>Faltantes</th><th>Sobrantes</th><th>Impacto Costo</th></tr></thead>
+            <tbody>
+              ${filas}
+              <tr style="font-weight:800;background:#f8fafc;"><td>TOTAL GENERAL</td><td>${num(tTeo)}</td><td>${num(tFis)}</td><td>${num(tFal)}</td><td>${num(tSob)}</td><td>${fmt(tImp)}</td></tr>
+            </tbody>
+          </table>
+          <div class="firmas-grid">
+            <div class="firma-box"><div class="firma-line">Firma Auditor</div><div>C.C. / Nombre</div></div>
+            <div class="firma-box"><div class="firma-line">Firma Líder de Tienda</div><div>C.C. / Nombre</div></div>
+            <div class="firma-box"><div class="firma-line">Firma Supervisor</div><div>C.C. / Nombre</div></div>
+            <div class="firma-box"><div class="firma-line">Firma Director Comercial</div><div>C.C. / Nombre</div></div>
+            <div class="firma-box"><div class="firma-line">Firma Gerente General</div><div>C.C. / Nombre</div></div>
+          </div>
+        </div>`;
+    }
+
+    async function liberarTienda(tienda) {
+      if (!confirm(`¿Liberar cupos de ${tienda}?`)) return;
+      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "desbloquear_sesion", token: sessionAdmin.token, tienda }) });
+      if ((await res.json()).ok) cargarDatos(false);
+    }
+
+    const saved = sessionStorage.getItem("htc_admin_session");
+    if (saved) { try { sessionAdmin = JSON.parse(saved); mostrarApp(); cargarDatos(false); } catch (_) {} }
   </script>
 </body>
 </html>
