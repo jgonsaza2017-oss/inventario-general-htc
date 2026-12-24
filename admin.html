@@ -1,138 +1,2649 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>INV-GN · Control nacional</title>
-<style>
-:root{font-family:Inter,system-ui,Arial,sans-serif;color:#102544;background:#eef3fa;--navy:#122a52;--blue:#365be8;--green:#087b50;--red:#c2263c;--amber:#9b600d;--line:#dbe4f0}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit;border:1px solid #c7d3e4;border-radius:8px;padding:8px 10px;color:inherit;background:#fff}button{cursor:pointer;font-weight:650}button:disabled{opacity:.5;cursor:not-allowed}.primary{background:var(--blue);color:white;border-color:var(--blue)}.hidden,[hidden]{display:none!important}.auth{max-width:420px;margin:12vh auto;padding:25px}.auth input,.auth button{display:block;width:100%;margin:8px 0}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 3px 10px #122a5210}.app{display:grid;grid-template-columns:205px minmax(0,1fr);min-height:100vh}aside{background:var(--navy);color:white;padding:17px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:8px}.brand{font-size:18px;font-weight:850;padding:6px 8px 20px}.brand small{display:block;color:#bacce5;font-weight:500;font-size:11px}nav{display:grid;gap:7px}nav button{text-align:left;color:#dfeaff;border:0;background:transparent;padding:12px}nav button.active{background:#345ee3;color:white}aside .bottom{margin-top:auto;font-size:12px}main{min-width:0;padding:14px;display:grid;align-content:start;gap:12px}.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h1,h2,h3,p{margin:0}h1{font-size:22px}h2{font-size:16px}h3{font-size:14px}.muted,small{font-size:12px;color:#64748b}.green{color:var(--green)}.red{color:var(--red)}.amber{color:var(--amber)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.filters{display:flex;gap:8px;flex-wrap:wrap}.filter{position:relative}.filter summary{list-style:none;cursor:pointer;border:1px solid #ccd8eb;border-radius:8px;padding:8px 10px;background:white;font-size:13px}.filter[open]>div{position:absolute;z-index:8;background:white;border:1px solid var(--line);box-shadow:0 7px 22px #122a5225;padding:9px;max-height:280px;overflow:auto;min-width:200px;max-width:340px}.filter label{display:flex;align-items:center;gap:7px;padding:4px;font-size:13px;white-space:nowrap}.filter input{padding:0}.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.kpi{border-left:4px solid var(--blue);padding:11px}.kpi strong{display:block;font-size:24px;line-height:1.2;margin-top:4px;font-variant-numeric:tabular-nums}.costs{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:8px}.bar{height:8px;border-radius:8px;overflow:hidden;background:#f0cbd1;min-width:55px}.bar i{display:block;height:100%;background:#15976c}.bigbar{height:17px;margin:7px 0}.panel-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(200px,1fr);gap:9px}.table{overflow:auto;max-height:60vh}table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;padding:8px;white-space:nowrap;border-bottom:1px solid #e1e9f2}th{position:sticky;top:0;background:#eaf0fa;z-index:1;font-size:11px}td.num,th.num{text-align:right}.pill{padding:3px 6px;border-radius:7px;font-size:10px;background:#e8efff;font-weight:650}.pill.done{background:#ddf7e9;color:#087b50}.pill.pending{background:#fff2d7;color:#9b600d}.pill.idle{background:#ffe7e9;color:#b91c35}.aud{padding:7px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f2f6fe;margin:3px 0;flex-wrap:wrap}.feed{display:grid;gap:7px;margin-top:8px}.feed>div{border-bottom:1px solid #e5ebf4;padding:6px}.view{display:grid;gap:10px}.charts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chartrow{display:grid;grid-template-columns:110px minmax(0,1fr) 80px;align-items:center;gap:7px;margin:9px 0;font-size:12px}.chartrow .bar{height:12px}.progress{height:8px;border-radius:8px;background:#e2e8f0;overflow:hidden}.progress i{display:block;background:var(--blue);height:100%;width:0}.signs{display:grid;grid-template-columns:repeat(2,1fr);gap:36px;margin:40px 0}.signs div{border-top:1px solid #111;padding-top:5px}.statusline{min-height:16px;font-size:12px}.closeBtn{font-size:11px;padding:5px 8px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}.detailsrow td{white-space:normal}.filebox{display:grid;gap:8px;max-width:730px}.filebox input{max-width:100%}.tag{color:#25426e;background:#edf3ff;padding:4px 8px;border-radius:8px;font-size:11px}
-@media(max-width:1000px){.app{grid-template-columns:160px minmax(0,1fr)}aside{padding:10px 6px}.kpi strong{font-size:19px}.panel-grid{grid-template-columns:1fr}.costs{grid-template-columns:repeat(3,1fr)}.costs>div:first-child{grid-column:1/-1}.kpis{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:650px){.app{display:block}aside{position:static;height:auto;display:block;padding:7px}.brand{padding:3px 5px}.brand small{display:none}nav{display:flex;overflow:auto}nav button{white-space:nowrap;font-size:11px;padding:8px}.bottom{display:none}main{padding:7px}.kpis{grid-template-columns:repeat(2,1fr)}.kpis>div:last-child{grid-column:1/-1}.charts{grid-template-columns:1fr}.costs{font-size:11px}.card{padding:9px}.filter summary{font-size:11px;padding:6px}.table{max-height:60vh}h1{font-size:18px}}
-@media print{aside,.top,.filters,.no-print,nav{display:none!important}.app,main{display:block}.view:not(#acta){display:none!important}#acta{display:block!important}.card{box-shadow:none;border:none}.table{max-height:none;overflow:visible}}
-</style></head><body>
-<section id="auth" class="card auth"><h1>Control central HTC</h1><p class="muted">Inventario general · 4 y 5 de enero de 2027</p><form id="login"><label>Código autorizado<input id="code" type="password" required autocomplete="off"></label><button class="primary">Ingresar</button></form><p id="loginMsg" class="red"></p><a href="./index.html">Volver a toma física</a></section>
-<div id="app" class="app hidden"><aside><div class="brand">HTC AuditPro<small>INVENTARIO GENERAL 2027</small></div><nav><button data-view="general" class="active">Panel general</button><button data-view="familias">Familias y subfamilias</button><button data-view="tiendas">Tiendas HTC</button><button data-view="archivos">Gestión e histórico</button><button data-view="acta">Actas</button><button data-view="bodega" hidden>Mi bodega</button></nav><div class="bottom"><div id="who"></div><button id="logout">Salir</button></div></aside>
-<main><div class="top"><div><h1 id="heading">Panel general · Seguimiento nacional</h1><small id="updated">Conectando…</small></div><div class="row"><a href="./index.html">Toma física</a><button id="refresh">Actualizar</button><button id="logoutMobile" class="closeBtn">Salir</button></div></div>
-<div class="filters" id="filters"><div id="empFilter"></div><div id="regFilter"></div><div id="storeFilter"></div><div id="famFilter"></div><div id="subFilter"></div><select id="jornada"><option value="0">Consolidado</option><option value="4">Día 4</option></select><input id="search" placeholder="Buscar tienda…"></div><p id="notice" class="statusline" role="status"></p>
-<section id="general" class="view"><div id="kpis" class="kpis"></div><div id="costs" class="costs"></div><div class="panel-grid"><div class="card"><div class="section-title"><h2>Avance de todas las ubicaciones</h2><select id="order"><option value="name">Nombre</option><option value="low">Menor avance</option><option value="high">Mayor avance</option></select></div><div class="table"><table><thead><tr><th>Ubicación</th><th>Empresa</th><th>Región</th><th class="num">Teórico</th><th class="num">Cruzado</th><th class="num">Pendiente</th><th class="num">Sobrante</th><th>Avance</th><th>Usuarios</th><th>Última lectura</th><th>Estado</th></tr></thead><tbody id="storeRows"></tbody></table></div></div><div class="card"><h2>Últimas lecturas confirmadas</h2><div id="feed" class="feed"></div></div></div><div class="card row" id="statusCounts"></div></section>
-<section id="familias" class="view hidden"><div class="charts"><div class="card"><h2>Avance por familia / subfamilia</h2><div id="familyChart"></div></div><div class="card"><h2>Costo cruzado por región</h2><div id="regionChart"></div></div></div><div class="card"><h2>Detalle de familias y subfamilias</h2><div class="table"><table><thead><tr><th>Ubicación</th><th>Empresa</th><th>Familia</th><th>Subfamilia</th><th>Teórico</th><th>Cruzado</th><th>Pendiente</th><th>Costo</th><th>Costo cruzado</th><th>Valor venta</th></tr></thead><tbody id="familyRows"></tbody></table></div></div></section>
-<section id="tiendas" class="view hidden"><div class="card"><h2>Composición de inventario</h2><p class="muted">Utiliza los filtros superiores para comparar tiendas y empresas. Los costos corresponden a la base teórica.</p><div id="storeComposition"></div></div></section>
-<section id="archivos" class="view hidden"><div class="card filebox" id="importBox"><h2>Cargar base teórica</h2><p class="muted">Selecciona uno o varios ZIP exportados del sistema. Puedes verificar una o cuatro empresas (o cualquier cantidad intermedia). La activación crea una nueva base; no incorpora inventarios anteriores.</p><input id="files" type="file" accept=".zip,.xls,.html" multiple><div class="row"><button id="parse" class="primary">Verificar archivos</button><button id="import" disabled>Cargar y activar</button><button id="cancelStage">Cancelar preparación</button></div><div class="progress"><i id="uploadBar"></i></div><p id="uploadStatus" class="statusline"></p><div id="fileSummary"></div><details id="bodegaMap" hidden><summary>Ubicaciones que corresponden a Bodega General</summary><p class="muted">Selecciona únicamente las sucursales del sistema que son físicamente la bodega. Se conservan la empresa y sucursal original.</p><div id="bodegaOptions" style="max-height:200px;overflow:auto"></div></details></div><div class="card"><h2>Histórico de jornadas</h2><p class="muted">Día 4 y día 5 conservados por separado. Descarga de registros confirmados (CSV compatible con Excel).</p><div class="row"><select id="histStore"></select><select id="histDay"><option value="4">Jornada 4 · toma inicial</option><option value="5">Jornada 5 · conciliación</option><option value="0">Consolidado de eventos</option><option value="6">Resultado por producto</option></select><button id="export">Descargar CSV histórico</button><button id="diffExcel" class="primary">Descargar Excel de diferencias</button><button id="cutExcel" hidden>Excel corte físico de bodega</button></div><p id="histMsg"></p></div><div class="card" id="accessBox"><h2>Accesos y equipos por ubicación</h2><p class="muted">Un código por ubicación física y jornada. Configura 1, 2 o 3 personas por ubicación, de forma individual o masiva.</p><div class="row"><button id="getAccess">Consultar códigos</button><button id="allAccess">Seleccionar todas</button><select id="newCupo"><option value="1">1 persona</option><option value="2">2 personas</option><option value="3" selected>3 personas</option></select><button id="setCupo">Aplicar cupo</button><button id="exportAccess">Descargar códigos CSV</button></div><div class="table"><table><thead><tr><th>Selección</th><th>Ubicación</th><th>Código día 4</th><th>Código día 5</th><th>Cupo</th></tr></thead><tbody id="accessRows"></tbody></table></div></div><div class="card" id="chiefBox" hidden><h2>Accesos del dashboard</h2><p class="muted">Crea un código privado individual. Operador: carga y Excel. Invitado: solo visualización.</p><div class="row"><input id="chiefName" placeholder="Nombre completo" value="Andrés Medina"><select id="dashboardRole"><option value="OPERADOR">Operador</option><option value="LECTURA">Solo visualización</option></select><button id="createChief">Crear acceso</button></div><p id="chiefMsg" role="status"></p></div><div class="card" id="resetBox" hidden><h2>Reinicio de pruebas</h2><p class="muted">Solo antes del 4 de enero de 2027. Cierra todas las sesiones y verifica que no queden lecturas por enviar. Se creará primero una copia de respaldo del libro en Drive; comprueba sus permisos. Las hojas antiguas no se modifican.</p><div class="row"><button id="resetTests">Reiniciar pruebas (conservar base)</button><button id="resetAll" style="color:#b91c1c">Reinicio completo (quitar base activa)</button><button id="resetResume">Consultar / continuar reinicio</button></div><p id="resetStatus" class="statusline" aria-live="polite"></p><a id="resetBackup" target="_blank" rel="noopener noreferrer" hidden>Abrir respaldo en Drive</a></div><div class="card" id="regionBox"><h2>Clasificación regional</h2><p class="muted">Asigna Bogotá o Regionales según el maestro real de ubicaciones. No se infiere por nombre.</p><div id="regionRows"></div></div></section>
-<section id="bodega" class="view hidden"><div class="card"><h2>Bodega General</h2><p id="warehouseState"></p></div><div class="card"><h2>Cargar base teórica de Bodega General</h2><p class="muted">Usa los mismos ZIP o archivos XLS/HTML del sistema. Solo se incluyen las sucursales asignadas a la bodega; las demás tiendas se excluyen. Debe hacerse antes de iniciar la toma física.</p><input id="warehouseBaseFiles" type="file" accept=".zip,.xls,.html" multiple><div class="row"><button id="warehouseBasePreview">Verificar archivos</button><button id="warehouseBaseUpload" class="primary" disabled>Cargar y activar base de bodega</button><button id="warehouseBaseCancel" hidden>Cancelar carga pendiente</button></div><p id="warehouseBaseInfo"></p><p id="warehouseBaseMsg" role="status"></p></div><div class="card"><h2>Corte de conteo físico</h2><p class="muted">Carga un corte físico independiente. No modifica los registros de pistoleo ni el inventario teórico nacional. El archivo debe tener encabezados Empresa y Serial (CSV separado por punto y coma o coma; seriales como texto).</p><input id="warehouseFile" type="file" accept=".csv"><div class="row"><button id="warehouseTemplate">Descargar plantilla CSV</button><button id="warehouseUpload" class="primary">Cargar conteo físico</button></div><p id="warehouseMsg" role="status"></p></div><div class="card"><h2>Diferencias de inventario</h2><p id="warehouseSummary">Sin corte cargado.</p><div class="row"><button id="warehouseExcel" class="primary">Descargar Excel del archivo</button><button id="warehouseScanExcel">Descargar Excel del pistoleo</button></div><p id="warehouseExportMsg"></p></div></section><section id="acta" class="view hidden"><div class="card"><div class="row no-print"><select id="actStore"></select><button id="makeAct">Generar acta</button><button id="print">Imprimir / PDF</button></div><div id="actContent"></div></div></section>
-</main></div>
-<script src="./config.js"></script><script src="./excel.js"></script>
-<script>
-'use strict';
-const API_URL=window.INVGN_API_URL||'';
-const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=x=>Number(x||0).toLocaleString('es-CO'),money=x=>'$'+Math.round(x||0).toLocaleString('es-CO');
-const num=x=>Number(x||0),pct=m=>m.teorico?100*num(m.cruzados)/m.teorico:0,labels={ABIERTO_D4:'Día 4 · En conteo',PENDIENTE_D5:'Conciliación día 5',CERRADO_D4:'Cerrado día 4',CERRADO_D5:'Cerrado día 5'};
-let auth=null,data={tiendas:[],auditores:[]},view='general',busy=false,open=new Set(),parsed=null;
-try{auth=JSON.parse(sessionStorage.getItem('invgn_admin_v3')||'null')}catch(e){}
-async function api(action,b={}){if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(API_URL))throw Error('Configura la URL de Apps Script de prueba en config.js.');let c=new AbortController(),t=setTimeout(()=>c.abort(),65000);try{let r=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,token:auth?.token,...b}),signal:c.signal,cache:'no-store'});let j=await r.json();if(!j.ok)throw Error(j.error);return j}finally{clearTimeout(t)}}
-function say(t,cls='muted'){$('notice').textContent=t;$('notice').className='statusline '+cls}
-function show(){if(auth.rol==='JEFE_BODEGA'){document.querySelector('.top a').hidden=true;$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent=auth.usuario+' · Jefe de bodega';document.querySelectorAll('nav button').forEach(b=>b.hidden=b.dataset.view!=='bodega');document.querySelectorAll('.view').forEach(b=>b.classList.toggle('hidden',b.id!=='bodega'));$('filters').hidden=true;$('heading').textContent='Operación de bodega';view='bodega';refresh();return;} $('auth').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent=auth.usuario+' · '+auth.rol;$('importBox').hidden=!['ADMIN','OPERADOR'].includes(auth.rol);if(auth.rol==='LECTURA'){document.querySelectorAll('nav button[data-view=archivos],nav button[data-view=acta]').forEach(b=>b.hidden=true);}$('regionBox').hidden=auth.rol!=='ADMIN';$('accessBox').hidden=auth.rol!=='ADMIN';$('resetBox').hidden=auth.rol!=='ADMIN'||auth.empresas!=='TODAS';$('chiefBox').hidden=auth.rol!=='ADMIN'||auth.empresas!=='TODAS';refresh()}
-$('login').onsubmit=async e=>{e.preventDefault();try{auth=await api('login_admin',{codigo:$('code').value});sessionStorage.setItem('invgn_admin_v3',JSON.stringify(auth));show()}catch(e){$('loginMsg').textContent=e.message}};
-const logout=()=>{sessionStorage.removeItem('invgn_admin_v3');location.reload()};$('logout').onclick=$('logoutMobile').onclick=logout;
-const sets={empFilter:null,regFilter:null,storeFilter:null,famFilter:null,subFilter:null};
-function multi(id,title,options){let old=sets[id],prev=$ (id).querySelector('details')?.open;let selected=old===null?new Set(options):new Set(options.filter(o=>old.has(o)));sets[id]=old===null?null:selected;let d=document.createElement('details');d.className='filter';d.open=!!prev;let s=document.createElement('summary');s.textContent=title+': '+(selected.size===options.length?'Todas':selected.size);d.append(s);let body=document.createElement('div');function label(v,all=false){let l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.checked=all?selected.size===options.length:selected.has(v);i.onchange=()=>{if(all){sets[id]=i.checked?null:new Set()}else{let a=new Set(selected);i.checked?a.add(v):a.delete(v);sets[id]=a.size===options.length?null:a}buildFilters();render()};l.append(i,document.createTextNode(all?'Seleccionar todas':v));return l}body.append(label('',true),...options.map(x=>label(x)));d.append(body);$(id).replaceChildren(d)}
-function BuildOpts(){let ts=data.tiendas;return{empFilter:[...new Set(ts.flatMap(t=>t.empresas))].sort(),regFilter:[...new Set(ts.map(t=>t.zona))].sort(),storeFilter:ts.map(t=>t.tienda).sort(),famFilter:[...new Set(ts.flatMap(t=>(t.familias||[]).map(f=>f.familia)))].sort(),subFilter:[...new Set(ts.flatMap(t=>(t.familias||[]).map(f=>f.subfamilia)))].sort()}}
-function buildFilters(){let o=BuildOpts();for(let [id,title] of Object.entries({empFilter:'Empresas',regFilter:'Regiones',storeFilter:'Ubicaciones',famFilter:'Familias',subFilter:'Subfamilias'}))multi(id,title,o[id])}
-const selected=(id,v)=>sets[id]===null||sets[id].has(v);
-function stores(){let q=$('search').value.trim().toUpperCase();return data.tiendas.filter(t=>selected('storeFilter',t.tienda)&&selected('regFilter',t.zona)&&t.empresas.some(e=>selected('empFilter',e))&&(!q||(t.tienda+' '+t.empresa).toUpperCase().includes(q)))}
-function frows(ts=stores()){return ts.flatMap(t=>(t.familias||[]).filter(f=>selected('empFilter',f.empresa)&&selected('famFilter',f.familia)&&selected('subFilter',f.subfamilia)).map(f=>({...f,tienda:t.tienda,zona:t.zona})))}
-function sum(rows){return rows.reduce((m,r)=>{for(let k of ['teorico','cruzados','faltantes','sobrantes','costo_total','costo_cruzado','costo_faltante','venta_total'])m[k]+=num(r[k]);return m},{teorico:0,cruzados:0,faltantes:0,sobrantes:0,costo_total:0,costo_cruzado:0,costo_faltante:0,venta_total:0})}
-function tm(t){let day=$('jornada').value==='4';let some=t.empresas.filter(e=>selected('empFilter',e));if(day)return some.length===t.empresas.length?(t.dia4||t):sum(some.map(e=>t.empresasDetalleDia4?.[e]||{}));if(some.length===t.empresas.length)return t;return sum(some.map(e=>t.empresasDetalle?.[e]||{}))}
-function bar(p){return '<div class="bar"><i style="width:'+Math.min(100,Math.max(0,p))+'%"></i></div>'}
-function tag(t){if(!t.ingresoDisponible&&!t.estado.startsWith('CERRADO'))return '<span class="pill idle">Programada · sin habilitar</span>';let c=t.estado.startsWith('CERRADO')?'done':t.estado==='PENDIENTE_D5'?'pending':!t.cruzados?'idle':'';return '<span class="pill '+c+'">'+esc(!t.cruzados&&t.estado==='ABIERTO_D4'?'Sin iniciar':labels[t.estado]||t.estado)+'</span>'}
-function render(){let ts=stores(),a=sum(ts.map(tm)),p=pct(a);$('kpis').innerHTML=[['Teórico',fmt(a.teorico),''],['Cruzados',fmt(a.cruzados),'green'],['Pendientes',fmt(a.faltantes),'red'],['Sobrantes',fmt(a.sobrantes),'amber'],['Avance general',p.toFixed(1)+'%','green']].map(([n,v,c])=>'<div class="card kpi"><small>'+n+'</small><strong class="'+c+'">'+v+'</strong></div>').join('');$('costs').innerHTML='<div class="card"><small>Avance nacional</small><div class="bar bigbar"><i style="width:'+p+'%"></i></div><small>'+fmt(a.cruzados)+' cruzadas / '+fmt(a.faltantes)+' pendientes</small></div>'+[['Costo inventario',a.costo_total],['Costo cruzado',a.costo_cruzado],['Costo pendiente',a.costo_faltante]].map(([n,v])=>'<div class="card"><small>'+n+'</small><h3>'+money(v)+'</h3></div>').join('');
-let ord=$('order').value;ts.sort((x,y)=>ord==='name'?x.tienda.localeCompare(y.tienda):ord==='low'?pct(tm(x))-pct(tm(y)):pct(tm(y))-pct(tm(x)));let tb=$('storeRows');tb.replaceChildren();
-for(let t of ts){let m=tm(t),r=document.createElement('tr');r.innerHTML='<td><button class="closeBtn expand">'+(open.has(t.tienda)?'▾':'▸')+' '+esc(t.tienda)+'</button></td><td>'+esc(t.empresa)+'</td><td>'+esc(t.zona)+'</td><td class="num">'+fmt(m.teorico)+'</td><td class="green num">'+fmt(m.cruzados)+'</td><td class="red num">'+fmt(m.faltantes)+'</td><td class="amber num">'+fmt(m.sobrantes)+'</td><td>'+bar(pct(m))+pct(m).toFixed(1)+'%</td><td>'+t.ocupados+'/'+t.cupo+'</td><td>'+(t.ultimo_ts?new Date(t.ultimo_ts).toLocaleTimeString('es-CO'):'—')+'</td><td>'+tag(t)+'</td>';r.querySelector('button').onclick=()=>{open.has(t.tienda)?open.delete(t.tienda):open.add(t.tienda);render()};tb.append(r);
-if(open.has(t.tienda)){let d=document.createElement('tr');d.className='detailsrow';let cell=document.createElement('td');cell.colSpan=11;let us=data.auditores.filter(u=>u.tienda===t.tienda);for(let u of us){let b=document.createElement('div');b.className='aud';let s=document.createElement('span');s.innerHTML='<b>'+esc(u.auditor)+'</b> · '+(u.conectado?'Sesión abierta':'Salió: '+esc(u.motivo||'—'))+' · '+fmt(u.unidades)+' unid. · último lote: '+fmt(u.ultimo_lote)+' · Última lectura: '+(u.ultima_ts?new Date(u.ultima_ts).toLocaleTimeString('es-CO'):'—');b.append(s);if(auth.rol==='ADMIN'&&u.conectado&&u.sesionId){let x=document.createElement('button');x.textContent='Liberar';x.onclick=()=>act('desbloquear_sesion',{tienda:t.tienda,sesionId:u.sesionId,confirmado:true},'¿Confirmaste que '+u.auditor+' no tiene lecturas pendientes en su dispositivo?');b.append(x)}cell.append(b)}if(!us.length)cell.textContent='Sin usuarios registrados';if(t.otraUbicacion){let note=document.createElement('p');note.className='amber';note.textContent='⚠ '+fmt(t.otraUbicacion)+' producto(s) registrado(s) en otra ubicación. Consulta el Excel de diferencias.';cell.append(note)}if(t.baseBodega){let note=document.createElement('p');note.textContent='Base de bodega actualizada por '+t.baseBodega.usuario+' · '+fmt(t.baseBodega.filas)+' unidades';cell.append(note)}if(t.corteBodega){let info=document.createElement('p');let c=t.corteBodega;info.textContent='Corte físico cargado: '+fmt(c.filas)+' unidades · '+fmt(c.metricas.faltantes)+' pendientes · '+fmt(c.metricas.sobrantes)+' sobrantes (independiente del pistoleo)';cell.append(info)}if(auth.rol==='ADMIN'&&!t.permisoAnticipado&&!t.ingresoDisponible&&!t.estado.startsWith('CERRADO')){let early=document.createElement('button');early.textContent='Habilitar inicio anticipado';early.onclick=()=>act('habilitar_anticipado',{tienda:t.tienda,confirmado:true},'¿Habilitar la toma oficial anticipada únicamente para '+t.tienda+'? Se protegerá del reinicio de pruebas.');cell.append(early)}if(auth.rol!=='LECTURA'&&auth.rol==='ADMIN'&&t.ingresoDisponible&&!t.ocupados&&!t.estado.startsWith('CERRADO')){let b=document.createElement('button');b.textContent='Finalizar jornada de esta ubicación';b.onclick=()=>act('finalizar_grupo',{tienda:t.tienda},'¿Confirmar que terminó la jornada, sin lecturas pendientes?');cell.append(b)}d.append(cell);tb.append(d)}}
-$('feed').innerHTML=data.auditores.filter(x=>ts.some(t=>t.tienda===x.tienda)&&x.ultima_ts).sort((a,b)=>b.ultima_ts-a.ultima_ts).slice(0,8).map(u=>'<div><small>'+new Date(u.ultima_ts).toLocaleTimeString('es-CO')+'</small><p><b>'+esc(u.auditor)+'</b> · '+'+'+fmt(u.ultimo_lote)+' último lote · '+fmt(u.unidades)+' acum.</p><small>'+esc(u.tienda)+'</small></div>').join('')||'<small>Sin registros.</small>';
-$('statusCounts').innerHTML='<b>Estado de ubicaciones:</b> <span class="green">Cerradas '+ts.filter(t=>t.estado.startsWith('CERRADO')).length+'</span> · <span class="amber">Conciliación '+ts.filter(t=>t.estado==='PENDIENTE_D5').length+'</span> · <span>En conteo '+ts.filter(t=>t.estado==='ABIERTO_D4'&&t.cruzados).length+'</span> · <span class="red">Sin iniciar '+ts.filter(t=>t.estado==='ABIERTO_D4'&&!t.cruzados).length+'</span>';
-let rows=frows(ts);let groups=new Map();for(let f of rows){let k=sets.famFilter===null?f.familia:f.subfamilia;let a=groups.get(k)||[];a.push(f);groups.set(k,a)}$('familyChart').innerHTML=[...groups].map(([n,x])=>{let m=sum(x);return '<div class="chartrow"><span>'+esc(n)+'</span>'+bar(pct(m))+'<span>'+fmt(m.cruzados)+' / '+fmt(m.teorico)+'</span></div>'}).join('')||'<small>Sin coincidencias.</small>';
-let regions=[...new Set(rows.map(r=>r.zona))];$('regionChart').innerHTML=regions.map(n=>{let m=sum(rows.filter(x=>x.zona===n));return '<div class="chartrow"><span>'+esc(n)+'</span>'+bar(m.costo_total?100*m.costo_cruzado/m.costo_total:0)+'<span>'+money(m.costo_cruzado)+'</span></div><small>Teórico '+money(m.costo_total)+'</small>'}).join('');
-$('familyRows').innerHTML=rows.slice(0,3000).map(r=>'<tr>'+[r.tienda,r.empresa,r.familia,r.subfamilia,fmt(r.teorico),fmt(r.cruzados),fmt(r.faltantes),money(r.costo_total),money(r.costo_cruzado),money(r.venta_total)].map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('');
-$('storeComposition').innerHTML=ts.map(t=>{let f=rows.filter(x=>x.tienda===t.tienda);let m=sum(f);return '<details class="card" style="margin:7px 0"><summary><b>'+esc(t.tienda)+'</b> · '+fmt(m.teorico)+' unid. · Costo '+money(m.costo_total)+' · Venta '+money(m.venta_total)+'</summary><div class="table"><table><thead><tr><th>Empresa</th><th>Familia / Subfamilia</th><th>Teórico</th><th>Pendiente</th><th>Costo</th><th>Venta</th></tr></thead><tbody>'+f.map(x=>'<tr>'+[x.empresa,x.familia+' / '+x.subfamilia,fmt(x.teorico),fmt(x.faltantes),money(x.costo_total),money(x.venta_total)].map(y=>'<td>'+esc(y)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></details>'}).join('');
-}
-async function act(action,body,msg){if(!confirm(msg))return;try{await api(action,body);await refresh()}catch(e){say(e.message,'red')}}
-function selects(){ $('cutExcel').hidden=$('histStore').value!=='BODEGA GENERAL';for(let id of ['histStore','actStore']){let v=$(id).value;$(id).replaceChildren(...data.tiendas.map(t=>new Option(t.tienda,t.tienda)));if(data.tiendas.some(t=>t.tienda===v))$(id).value=v}let rr=$('regionRows');rr.replaceChildren();if(auth.rol==='ADMIN')for(let t of data.tiendas){let line=document.createElement('div');line.className='row';let name=document.createElement('span');name.textContent=t.tienda;let sel=document.createElement('select');for(let x of ['SIN CLASIFICAR','BOGOTA','REGIONALES'])sel.append(new Option(x,x));sel.value=t.zona;sel.onchange=async()=>{try{await api('region_grupo',{tienda:t.tienda,region:sel.value});await refresh()}catch(e){say(e.message,'red')}};line.append(name,sel);rr.append(line)}}
-async function refresh(){if(busy||!auth)return;if(auth.rol==='JEFE_BODEGA'){busy=true;try{await refreshWarehouse()}catch(e){say(e.message,'red')}finally{busy=false}return;}busy=true;try{data=await api('dashboard_data');$('updated').textContent='Actualizado '+new Date(data.serverTime).toLocaleTimeString('es-CO')+' · '+data.tiendas.length+' ubicaciones · consulta automática 30 s';buildFilters();selects();render();say('')}catch(e){say(e.message,'red');$('updated').textContent='Sin actualización confirmada'}finally{busy=false}}
-$('refresh').onclick=refresh;for(let id of ['search','jornada','order'])$(id).addEventListener(id==='search'?'input':'change',render);document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('nav button').forEach(q=>q.classList.toggle('active',q===b));document.querySelectorAll('.view').forEach(q=>q.classList.toggle('hidden',q.id!==view));$('heading').textContent=b.textContent;$('filters').hidden=['archivos','acta','bodega'].includes(view);$('jornada').disabled=view!=='general';$('famFilter').hidden=view==='general';$('subFilter').hidden=view==='general';if(view!=='general')$('jornada').value='0';if(view!=='bodega')render()});
-const COMPANY=[['HOGAR_Y_CREDITO','HYC'],['TECNOLOGIA_Y_CREDITO','TYC'],['CREDI_LIGHT','CDL'],['LTE_COLOMBIA','LTE']];
-const groupName=s=>{s=s.trim().toUpperCase();if(/^BODEGA(?:S)?(?:\s|$)/.test(s))return 'BODEGA GENERAL';if(/^GARANT[IÍ]AS(?:\s|$)/.test(s))return 'GARANTIAS GENERAL';if(/^BAJAS(?:\s|$)/.test(s))return 'BAJAS GENERAL';if(/^OFICINA PRINCIPAL(?:\s|$)/.test(s))return 'OFICINA PRINCIPAL GENERAL';return s};
-async function unzip(file){let buf=await file.arrayBuffer(),a=new Uint8Array(buf),d=new DataView(buf);if(!file.name.toLowerCase().endsWith('.zip'))return new TextDecoder().decode(a);
-let e=-1;for(let i=a.length-22;i>=Math.max(0,a.length-65557);i--)if(d.getUint32(i,true)===0x06054b50){e=i;break}if(e<0||d.getUint16(e+10,true)!==1)throw Error('ZIP debe contener un único archivo de inventario');let c=d.getUint32(e+16,true);if(d.getUint32(c,true)!==0x02014b50)throw Error('ZIP inválido');let flags=d.getUint16(c+8,true),method=d.getUint16(c+10,true),size=d.getUint32(c+20,true),raw=d.getUint32(c+24,true),local=d.getUint32(c+42,true);if(flags&1||raw>60*1024*1024)throw Error('ZIP cifrado o demasiado grande');if(d.getUint32(local,true)!==0x04034b50)throw Error('Cabecera inválida');let start=local+30+d.getUint16(local+26,true)+d.getUint16(local+28,true),z=a.slice(start,start+size);let plain;if(method===0)plain=z;else if(method===8)plain=new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());else throw Error('Compresión no compatible');if(plain.length!==raw)throw Error('Tamaño descomprimido inválido');return new TextDecoder().decode(plain)}
-const decimal=x=>{let t=String(x).trim();if(!/^\d+(?:[.,]\d+)?$/.test(t))throw Error('Valor numérico inválido: '+t);return Number(t.replace(',','.'))};
-async function exportRows(file){
- let txt=(await unzip(file)).replace(/^\uFEFF/,'').trim();
- if(txt.startsWith('[')){
-  let data=JSON.parse(txt);if(!Array.isArray(data)||!data.length)throw Error('JSON vacío');
-  return data.map((r,i)=>{if(!r||typeof r.imei!=='string'||typeof r.sucursal!=='string'||r.valorcosto==null||r.valorVenta==null)throw Error('Registro JSON inválido: '+(i+1));return [r.compra,r.sucursal,r.codigo,r.producto,r.categoria,r.marca,r.referencia,r.familia,r.subfamilia,r.generales,r.imei,r.valorcosto,r.proveedor,r.valorVenta,r.valorMinimo,r.diasSerialInv,r.saldo].map(v=>String(v??''));});
- }
- let trs=new DOMParser().parseFromString(txt,'text/html').querySelectorAll('tr');if(!trs.length)throw Error('Formato no reconocido: '+file.name);
- let h=[...trs[0].cells].map(td=>td.textContent.trim());if(h.length!==17||h[1]!=='Sucursal'||h[10]!=='Serial 1'||h[16]!=='Existencias')throw Error('Formato de exportación no reconocido');
- let rows=[];for(let tr of [...trs].slice(1)){let c=[...tr.cells].map(td=>td.textContent.trim());if(c.length!==17){if(c.length===4&&c[0].includes('registros')){if(parseInt(c[0])!==rows.length)throw Error('Totales del archivo no coinciden');continue}throw Error('Fila inesperada')}rows.push(c)}return rows;
-}
-$('parse').onclick=async()=>{parsed=null;$('import').disabled=true;$('fileSummary').replaceChildren();let fs=[...$('files').files];if(!fs.length)return;try{let groups=new Map(),companies=new Map(),seen=new Set(),originalRows=[];for(let file of fs){let e=COMPANY.find(([x])=>file.name.toUpperCase().includes(x))?.[1];if(!e||companies.has(e))throw Error('Selecciona un archivo reconocido por empresa, sin repetir: '+file.name);$('uploadStatus').textContent='Leyendo '+file.name;await new Promise(r=>setTimeout(r,20));let rows=0,cost=0;for(let c of await exportRows(file)){let [entrada,s,plu,prod,cat,marca,ref,fam,sub,gen,serial,co,prov,ve,prest,dias,q]=c;s=s.toUpperCase();serial=serial.toUpperCase().replace(/\s/g,'');if(!s||!serial||q!=='1')throw Error('Serial o cantidad inválida');let k=e+'|'+serial;if(seen.has(k))throw Error('Serial duplicado dentro de '+e+': '+serial);seen.add(k);let g=groupName(s);if(!groups.has(g))groups.set(g,[]);let val=decimal(co);let row=[e,s,serial,prod,cat,fam,sub,1,val,decimal(ve),plu];groups.get(g).push(row);originalRows.push(row);rows++;cost+=val}companies.set(e,{rows,cost})}
-let total=[...companies.values()].reduce((s,c)=>s+c.rows,0);parsed={groups,companies,total,originalRows,bodegaSources:[]};$('bodegaMap').hidden=false;let list=$('bodegaOptions');list.replaceChildren();for(let name of [...new Set(originalRows.map(r=>r[1]))].sort()){let l=document.createElement('label');l.style.display='block';let c=document.createElement('input');c.type='checkbox';c.value=name;c.checked=groupName(name)==='BODEGA GENERAL';c.onchange=rebuildBodega;l.append(c,document.createTextNode(' '+name));list.append(l)}$('fileSummary').innerHTML=[...companies].map(([e,v])=>'<p><b>'+e+'</b>: '+fmt(v.rows)+' unidades · '+money(v.cost)+'</p>').join('')+'<p><b>Total: '+fmt(total)+' · '+groups.size+' ubicaciones físicas</b></p>';$('uploadStatus').textContent=companies.size===4?'Verificación nacional completa.':'Verificación parcial completa: '+companies.size+' de 4 empresas.';$('import').disabled=total===0;
-}catch(e){$('uploadStatus').textContent=e.message}};
-function rebuildBodega(){if(!parsed)return;let aliases=[...$('bodegaOptions').querySelectorAll('input:checked')].map(x=>x.value),set=new Set(aliases),groups=new Map();for(let r of parsed.originalRows){let g=set.has(r[1])?'BODEGA GENERAL':groupName(r[1]);if(!groups.has(g))groups.set(g,[]);groups.get(g).push(r)}parsed.groups=groups;parsed.bodegaSources=aliases;$('fileSummary').innerHTML=[...parsed.companies].map(([e,v])=>'<p><b>'+e+'</b>: '+fmt(v.rows)+' unidades · '+money(v.cost)+'</p>').join('')+'<p><b>Total: '+fmt(parsed.total)+' · '+groups.size+' ubicaciones físicas</b></p><p>Bodega general: '+fmt(groups.get('BODEGA GENERAL')?.length||0)+' unidades</p>'}
-$('import').onclick=async()=>{if(!parsed||!confirm('¿Cargar una nueva base de prueba y activarla al verificar los totales? No reemplaza una base con lecturas.'))return;$('import').disabled=true;$('parse').disabled=true;for(let c of $('bodegaOptions').querySelectorAll('input'))c.disabled=true;let count=0;try{let v=(await api('carga_inicio',{bodegaSources:parsed.bodegaSources})).version;for(let [g,rows] of parsed.groups){for(let i=0;i<rows.length;i+=1000){let b=rows.slice(i,i+1000);await api('carga_bloque',{version:v,grupo:g,rows:b});count+=b.length;$('uploadBar').style.width=(100*count/parsed.total)+'%';$('uploadStatus').textContent=g+' · '+fmt(count)+' / '+fmt(parsed.total)}await api('carga_verificar',{version:v,grupo:g,total:rows.length})}let a=await api('carga_activar',{version:v,total:parsed.total,grupos:parsed.groups.size});$('uploadStatus').textContent='Base activada: '+fmt(a.total)+' unidades, '+a.grupos+' ubicaciones.';await refresh()}catch(e){$('uploadStatus').textContent='Carga no activada: '+e.message+'. No repitas un bloque; cancela la preparación e inicia nuevamente.'}finally{$('parse').disabled=false;for(let c of $('bodegaOptions').querySelectorAll('input'))c.disabled=false}};
-$('cancelStage').onclick=async()=>{if(confirm('¿Cancelar preparación? Las hojas de respaldo no se borran.'))try{await api('carga_cancelar');$('uploadStatus').textContent='Preparación cancelada.';$('import').disabled=!parsed}catch(e){$('uploadStatus').textContent=e.message}};
-let accessList=[];
-let resetting=false;
-async function runReset(mode){
-  if(resetting)return;resetting=true;
-  const buttons=['resetTests','resetAll','resetResume'];
-  buttons.forEach(id=>$(id).disabled=true);
-  try{
-    let info=await api('reset_info'),r=info.pendiente;
-    if(!r&&mode){
-      if(!info.version)throw Error('No hay base activa para reiniciar.');
-      if(!confirm('¿Todas las sesiones están cerradas y comprobaste que no hay lecturas pendientes, incluso en equipos sin internet?'))return;
-      let confirmacion=prompt(mode==='PRUEBAS'?'Se quitarán los conteos y se reabrirá el día 4. Escribe REINICIAR PRUEBAS':'Se quitará también la base activa. Conservaremos configuración y respaldo. Escribe REINICIAR COMPLETO');
-      if(confirmacion!=='REINICIAR '+mode)return;
-      $('resetStatus').textContent='Creando respaldo en Drive. No cierres la pestaña.';
-      info=await api('reset_start',{modo:mode,version:info.version,confirmacion,colasVacias:true});r=info.pendiente;
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>INV-GN · Control nacional</title>
+  <style>
+    :root {
+      font-family: Inter, system-ui, Arial, sans-serif;
+      color: #102544;
+      background: #eef3fa;
+      --navy: #122a52;
+      --blue: #365be8;
+      --green: #087b50;
+      --red: #c2263c;
+      --amber: #9b600d;
+      --line: #dbe4f0;
     }
-    while(r){
-      $('resetStatus').textContent='Reinicio '+r.modo+' · '+r.hechos+' / '+r.total+' ubicaciones. No cierres la pestaña.';
-      $('resetBackup').href=r.backupUrl;$('resetBackup').hidden=false;
-      info=await api('reset_step',{version:r.version});r=info.pendiente;
-    }
-    if(info.ultimo){
-      $('resetBackup').href=info.ultimo.backupUrl;$('resetBackup').hidden=false;
-      $('resetStatus').textContent='Último reinicio completado: '+info.ultimo.modo+' · '+new Date(info.ultimo.terminado).toLocaleString('es-CO');
-      accessList=[];$('accessRows').replaceChildren();$('actContent').replaceChildren();
-      if(info.ultimo.modo==='COMPLETO'){data={tiendas:[],auditores:[]};open.clear();buildFilters();selects();render();$('import').disabled=!parsed;}
-      await refresh();
-    }else $('resetStatus').textContent='No hay reinicio pendiente.';
-  }catch(e){$('resetStatus').textContent=e.message+'. Si quedó en curso, usa Consultar / continuar reinicio.';}
-  finally{resetting=false;buttons.forEach(id=>$(id).disabled=false)}
-}
-$('resetTests').onclick=()=>runReset('PRUEBAS');
-$('resetAll').onclick=()=>runReset('COMPLETO');
-$('resetResume').onclick=()=>runReset(null);
 
-$('getAccess').onclick=async()=>{try{accessList=(await api('accesos_operativos')).rows;let tb=$('accessRows');tb.replaceChildren();for(let r of accessList){let tr=document.createElement('tr'),td=document.createElement('td'),c=document.createElement('input');c.type='checkbox';c.value=r[0];td.append(c);tr.append(td);for(let x of r.slice(0,4)){let t=document.createElement('td');t.textContent=x;tr.append(t)}tb.append(tr)}}catch(e){say(e.message,'red')}};
-$('allAccess').onclick=()=>{let all=[...$('accessRows').querySelectorAll('input')],v=!all.every(x=>x.checked);for(let x of all)x.checked=v};
-$('setCupo').onclick=async()=>{let tiendas=[...$('accessRows').querySelectorAll('input:checked')].map(x=>x.value);try{await api('cupos_masivos',{tiendas,cupo:Number($('newCupo').value)});$('getAccess').click();refresh()}catch(e){say(e.message,'red')}};
-$('exportAccess').onclick=()=>{if(!accessList.length)return;let rows=[['Ubicación','Código día 4','Código día 5','Cupo'],...accessList.map(r=>r.slice(0,4))];let url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='INVGN_accesos_privados.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-const csvCell=v=>'"'+String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';$('export').onclick=async()=>{let g=$('histStore').value;if(!g)return;try{let rows=[],p=0,r;do{r=await api('historico',{tienda:g,dia:Number($('histDay').value),offset:p});if(!p)rows.push(r.headers);rows.push(...r.rows);p+=r.rows.length;$('histMsg').textContent='Descargando '+fmt(p)+' / '+fmt(r.total)}while(p<r.total&&r.rows.length);let url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='INVGN_'+g.replace(/[^\p{L}\p{N}]+/gu,'_')+'_'+$('histDay').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){$('histMsg').textContent=e.message}};
-function downloadBytes(bytes,name,type){let url=URL.createObjectURL(new Blob([bytes],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-async function exportDifferences(tienda,fuente,msg){let el=$(msg);try{let rows=[],off=0,revision='',first;do{let r=await api('diferencias_excel',{tienda,fuente,offset:off,revision});if(!first){first=r;revision=r.revision}rows.push(...r.rows);off+=r.rows.length;el.textContent='Preparando '+fmt(off)+' de '+fmt(r.total)+' diferencias';if(off>=r.total)break;if(!r.rows.length)throw Error('Descarga incompleta');}while(true);let m=first.metricas,idx=first.headers.indexOf('Diferencia'),negative=rows.filter(r=>r[idx]<0),positive=rows.filter(r=>r[idx]>0),originIdx=first.headers.indexOf('Clasificación de ubicación'),other=positive.filter(r=>/OTRA UBICACIÓN|VARIAS UBICACIONES/.test(String(r[originIdx])));let summary=[['Indicador','Valor'],['Ubicación',first.tienda],['Estado',first.estado],['Fecha del reporte',first.fecha],['Fuente',fuente==='ARCHIVO'?'Archivo físico: '+(first.archivo||''):'Pistoleo confirmado'],['Inventario teórico',m.teorico],['Inventario físico',m.fisico],['Cruzados',m.cruzados],['Pendientes o faltantes',m.faltantes],['Sobrantes',m.sobrantes],['De otra ubicación (incluidos en sobrantes)',other.length],['Costo pendiente COP',m.costo_faltante],['Nota','Los sobrantes fuera de base no tienen valor de costo asignado.']];let bytes=INVGN_XLSX([{name:'Resumen',rows:summary},{name:'Pendientes y faltantes',rows:[first.headers,...negative]},{name:'Sobrantes',rows:[first.headers,...positive]},{name:'Otra ubicación',rows:[first.headers,...other]}]);downloadBytes(bytes,'Diferencias_'+tienda.replace(/[^\p{L}\p{N}]+/gu,'_')+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');el.textContent='Excel preparado: '+fmt(rows.length)+' diferencias.'}catch(e){el.textContent=e.message}}
-$('createChief').onclick=async()=>{let name=$('chiefName').value.trim();if(!name)return;try{let r=await api('crear_usuario_dashboard',{usuario:name,rol:$('dashboardRole').value});$('chiefMsg').textContent='Acceso creado para '+r.usuario+': '+r.codigo+' · Comparte el código en privado.';$('chiefName').value=''}catch(e){$('chiefMsg').textContent=e.message}};
-$('histStore').onchange=()=>$('cutExcel').hidden=$('histStore').value!=='BODEGA GENERAL';
-$('diffExcel').onclick=()=>exportDifferences($('histStore').value,'PISTOLEO','histMsg');
-$('cutExcel').onclick=()=>exportDifferences('BODEGA GENERAL','ARCHIVO','histMsg');
-let warehouseData=null,warehouseBaseParsed=null,warehouseBaseBusy=false;
-async function refreshWarehouse(){warehouseData=await api('bodega_estado');let c=warehouseData.cut;$('warehouseBaseInfo').textContent=warehouseData.base?'Base actualizada: '+fmt(warehouseData.base.filas)+' unidades · '+warehouseData.base.usuario:'Base teórica nacional vigente, asignada a bodega.';$('warehouseBasePreview').disabled=!warehouseData.baseEditable||warehouseBaseBusy||!!warehouseData.stage;$('warehouseBaseUpload').disabled=!warehouseData.baseEditable||warehouseBaseBusy||!!warehouseData.stage||!warehouseBaseParsed;$('warehouseBaseCancel').hidden=!warehouseData.stage;$('warehouseBaseCancel').disabled=warehouseBaseBusy;if(warehouseData.stage&&!warehouseBaseBusy)$('warehouseBaseMsg').textContent='Existe una carga pendiente. Cancélala antes de iniciar otra.';$('warehouseState').textContent=warehouseData.tienda+' · '+(warehouseData.ingresoDisponible?'Habilitada':'Pendiente de autorización anticipada')+' · '+warehouseData.empresas.join(', ');$('warehouseUpload').disabled=!warehouseData.ingresoDisponible;$('warehouseExcel').disabled=!c;$('warehouseSummary').textContent=c?'Última carga: '+c.archivo+' · '+fmt(c.filas)+' físicos · '+fmt(c.metricas.faltantes)+' pendientes · '+fmt(c.metricas.sobrantes)+' sobrantes':'Sin corte físico cargado.';$('updated').textContent='Actualizado '+new Date().toLocaleTimeString('es-CO')}
-async function parseWarehouseExport(file,allowed,aliases){let e=COMPANY.find(([x])=>file.name.toUpperCase().includes(x))?.[1];if(!e||!allowed.includes(e))throw Error('Empresa no autorizada o nombre de archivo no reconocido: '+file.name);let rows=[],seen=new Set(),read=0;for(let c of await exportRows(file)){read++;let [entrada,site,plu,prod,cat,marca,ref,fam,sub,gen,serial,co,prov,ve,prest,dias,q]=c;site=site.toUpperCase();if(groupName(site)!=='BODEGA GENERAL'&&!aliases.has(site))continue;serial=serial.toUpperCase().replace(/\s/g,'');if(!serial||q!=='1'||seen.has(serial))throw Error('Serial, cantidad o duplicado inválido en '+site);seen.add(serial);rows.push([e,site,serial,prod,cat,fam,sub,1,decimal(co),decimal(ve),plu])}if(!rows.length)throw Error('No hay registros de Bodega General para '+e);return{empresa:e,rows,leidos:read}}
-$('warehouseBaseFiles').onchange=()=>{warehouseBaseParsed=null;$('warehouseBaseUpload').disabled=true};
-$('warehouseBasePreview').onclick=async()=>{let msg=$('warehouseBaseMsg');warehouseBaseParsed=null;$('warehouseBaseUpload').disabled=true;try{let fs=[...$('warehouseBaseFiles').files];if(!fs.length)throw Error('Selecciona los archivos exportados');let emp=new Set(),rows=[],total=0,alias=new Set(warehouseData.aliases||[]);for(let f of fs){msg.textContent='Verificando '+f.name;let x=await parseWarehouseExport(f,warehouseData.empresas,alias);if(emp.has(x.empresa))throw Error('Empresa repetida');emp.add(x.empresa);rows.push(...x.rows);total+=x.leidos}if(rows.length>25000)throw Error('Máximo 25.000 seriales de bodega por carga');warehouseBaseParsed={empresas:[...emp],rows};msg.textContent='Verificado: '+fmt(rows.length)+' registros de bodega; '+fmt(total-rows.length)+' de otras ubicaciones excluidos. Empresas: '+[...emp].join(', ')+'. Las empresas no seleccionadas se conservan.';$('warehouseBaseUpload').disabled=!warehouseData.baseEditable}catch(e){msg.textContent=e.message}};
-$('warehouseBaseUpload').onclick=async()=>{let x=warehouseBaseParsed,msg=$('warehouseBaseMsg');if(!x||warehouseBaseBusy||!confirm('¿Activar '+fmt(x.rows.length)+' registros de base teórica únicamente en Bodega General? No modifica las otras ubicaciones.'))return;warehouseBaseBusy=true;$('warehouseBaseUpload').disabled=true;$('warehouseBasePreview').disabled=true;try{let r=await api('bodega_base_inicio',{empresas:x.empresas,total:x.rows.length});for(let off=0;off<x.rows.length;off+=1000){let b=x.rows.slice(off,off+1000);await api('bodega_base_bloque',{id:r.id,offset:off,rows:b});msg.textContent='Guardados '+fmt(off+b.length)+' / '+fmt(x.rows.length)}let result=await api('bodega_base_activar',{id:r.id,confirmado:true});warehouseBaseParsed=null;msg.textContent='Base de bodega activada: '+fmt(result.base.filas)+' unidades totales. Catálogo anterior conservado.'}catch(e){msg.textContent=e.message+' · Si quedó preparación pendiente, cancélala y comienza nuevamente.'}finally{warehouseBaseBusy=false;try{await refreshWarehouse()}catch(e){msg.textContent=e.message}}};
-$('warehouseBaseCancel').onclick=async()=>{if(!confirm('¿Cancelar la preparación? La base activa no cambia.'))return;try{await api('bodega_base_cancelar');warehouseBaseParsed=null;$('warehouseBaseMsg').textContent='Preparación cancelada';await refreshWarehouse()}catch(e){$('warehouseBaseMsg').textContent=e.message}};
-function parsePhysical(text){text=text.replace(/^\uFEFF/,'').trim();let lines=text.split(/\r?\n/),sep=lines[0].includes(';')?';':',';let split=line=>{let out=[],v='',quoted=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'){if(quoted&&line[i+1]==='"'){v+='"';i++}else quoted=!quoted}else if(c===sep&&!quoted){out.push(v.trim());v=''}else v+=c}if(quoted)throw Error('Comillas sin cerrar');out.push(v.trim());return out};let h=split(lines.shift()).map(v=>v.toUpperCase()),e=h.indexOf('EMPRESA'),s=h.indexOf('SERIAL');if(e<0||s<0)throw Error('El CSV requiere encabezados Empresa y Serial.');return lines.filter(x=>x.trim()).map(x=>{let row=split(x);return[row[e]||'',row[s]||'']})}
-$('warehouseTemplate').onclick=()=>downloadBytes('\ufeffEmpresa;Serial\r\n','Plantilla_Conteo_Bodega.csv','text/csv;charset=utf-8');
-$('warehouseUpload').onclick=async()=>{let f=$('warehouseFile').files[0],msg=$('warehouseMsg');if(!f){msg.textContent='Selecciona un CSV.';return}try{let rows=parsePhysical(await f.text());if(!rows.length)throw Error('El CSV está vacío.');if(!confirm('¿Confirmar '+fmt(rows.length)+' seriales físicos de Bodega General? Se conservarán los cortes anteriores; no sustituye el pistoleo.'))return;$('warehouseUpload').disabled=true;msg.textContent='Cargando…';let r=await api('bodega_cargar',{rows,archivo:f.name,confirmado:true});msg.textContent='Carga confirmada: '+fmt(r.cut.filas)+' seriales.';await refreshWarehouse()}catch(e){msg.textContent=e.message}finally{$('warehouseUpload').disabled=!warehouseData?.ingresoDisponible}};
-$('warehouseExcel').onclick=()=>exportDifferences('BODEGA GENERAL','ARCHIVO','warehouseExportMsg');
-$('warehouseScanExcel').onclick=()=>exportDifferences('BODEGA GENERAL','PISTOLEO','warehouseExportMsg');
-$('makeAct').onclick=async()=>{try{let d=await api('detalle_grupo',{tienda:$('actStore').value});$('actContent').innerHTML='<h1>Acta de inventario general 2027</h1><h2>'+esc(d.tienda)+'</h2><p>'+esc(labels[d.estado]||d.estado)+' · '+(d.estado.startsWith('CERRADO')?'Resultado cerrado':'Resultado preliminar')+'</p><table><thead><tr><th>Familia / subfamilia</th><th>Teórico</th><th>Cruzado</th><th>Pendiente</th><th>Costo</th></tr></thead><tbody>'+d.familias.map(f=>'<tr>'+[f.empresa+' · '+f.familia+' / '+f.subfamilia,fmt(f.teorico),fmt(f.cruzados),fmt(f.faltantes),money(f.costo_total)].map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table><p><b>Totales:</b> '+fmt(d.teorico)+' teórico · '+fmt(d.cruzados)+' cruzado · '+fmt(d.faltantes)+' pendiente/faltante · '+fmt(d.sobrantes)+' sobrante.</p><div class="signs">'+['Responsable del conteo','Líder de tienda','Supervisor','Director comercial','Gerente general'].map(x=>'<div>'+x+'</div>').join('')+'</div>'}catch(e){say(e.message,'red')}};$('print').onclick=()=>{if($('actContent').textContent)window.print()};
-$('famFilter').hidden=true;$('subFilter').hidden=true;if(auth)show();setInterval(refresh,30000);
-</script></body></html>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      border: 1px solid #c7d3e4;
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: inherit;
+      background: #fff;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 650;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .primary {
+      background: var(--blue);
+      color: white;
+      border-color: var(--blue);
+    }
+
+    .hidden,
+    [hidden] {
+      display: none !important;
+    }
+
+    .auth {
+      max-width: 420px;
+      margin: 12vh auto;
+      padding: 25px;
+    }
+
+    .auth input,
+    .auth button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 3px 10px #122a5210;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 205px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside {
+      background: var(--navy);
+      color: white;
+      padding: 17px 12px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 850;
+      padding: 6px 8px 20px;
+    }
+
+    .brand small {
+      display: block;
+      color: #bacce5;
+      font-weight: 500;
+      font-size: 11px;
+    }
+
+    nav {
+      display: grid;
+      gap: 7px;
+    }
+
+    nav button {
+      text-align: left;
+      color: #dfeaff;
+      border: 0;
+      background: transparent;
+      padding: 12px;
+    }
+
+    nav button.active {
+      background: #345ee3;
+      color: white;
+    }
+
+    aside .bottom {
+      margin-top: auto;
+      font-size: 12px;
+    }
+
+    main {
+      min-width: 0;
+      padding: 14px;
+      display: grid;
+      align-content: start;
+      gap: 12px;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 22px;
+    }
+
+    h2 {
+      font-size: 16px;
+    }
+
+    h3 {
+      font-size: 14px;
+    }
+
+    .muted,
+    small {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .green {
+      color: var(--green);
+    }
+
+    .red {
+      color: var(--red);
+    }
+
+    .amber {
+      color: var(--amber);
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter {
+      position: relative;
+    }
+
+    .filter summary {
+      list-style: none;
+      cursor: pointer;
+      border: 1px solid #ccd8eb;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: white;
+      font-size: 13px;
+    }
+
+    .filter[open] > div {
+      position: absolute;
+      z-index: 8;
+      background: white;
+      border: 1px solid var(--line);
+      box-shadow: 0 7px 22px #122a5225;
+      padding: 9px;
+      max-height: 280px;
+      overflow: auto;
+      min-width: 200px;
+      max-width: 340px;
+    }
+
+    .filter label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .filter input {
+      padding: 0;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .kpi {
+      border-left: 4px solid var(--blue);
+      padding: 11px;
+    }
+
+    .kpi strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1.2;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .costs {
+      display: grid;
+      grid-template-columns: 2fr repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .bar {
+      height: 8px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #f0cbd1;
+      min-width: 55px;
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      background: #15976c;
+    }
+
+    .bigbar {
+      height: 17px;
+      margin: 7px 0;
+    }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(200px, 1fr);
+      gap: 9px;
+    }
+
+    .table {
+      overflow: auto;
+      max-height: 60vh;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 12px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 8px;
+      white-space: nowrap;
+      border-bottom: 1px solid #e1e9f2;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #eaf0fa;
+      z-index: 1;
+      font-size: 11px;
+    }
+
+    td.num,
+    th.num {
+      text-align: right;
+    }
+
+    .pill {
+      padding: 3px 6px;
+      border-radius: 7px;
+      font-size: 10px;
+      background: #e8efff;
+      font-weight: 650;
+    }
+
+    .pill.done {
+      background: #ddf7e9;
+      color: #087b50;
+    }
+
+    .pill.pending {
+      background: #fff2d7;
+      color: #9b600d;
+    }
+
+    .pill.idle {
+      background: #ffe7e9;
+      color: #b91c35;
+    }
+
+    .aud {
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #f2f6fe;
+      margin: 3px 0;
+      flex-wrap: wrap;
+    }
+
+    .feed {
+      display: grid;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .feed > div {
+      border-bottom: 1px solid #e5ebf4;
+      padding: 6px;
+    }
+
+    .view {
+      display: grid;
+      gap: 10px;
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .chartrow {
+      display: grid;
+      grid-template-columns: 110px minmax(0, 1fr) 80px;
+      align-items: center;
+      gap: 7px;
+      margin: 9px 0;
+      font-size: 12px;
+    }
+
+    .chartrow .bar {
+      height: 12px;
+    }
+
+    .progress {
+      height: 8px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .progress i {
+      display: block;
+      background: var(--blue);
+      height: 100%;
+      width: 0;
+    }
+
+    .signs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 36px;
+      margin: 40px 0;
+    }
+
+    .signs div {
+      border-top: 1px solid #111;
+      padding-top: 5px;
+    }
+
+    .statusline {
+      min-height: 16px;
+      font-size: 12px;
+    }
+
+    .closeBtn {
+      font-size: 11px;
+      padding: 5px 8px;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .detailsrow td {
+      white-space: normal;
+    }
+
+    .filebox {
+      display: grid;
+      gap: 8px;
+      max-width: 730px;
+    }
+
+    .filebox input {
+      max-width: 100%;
+    }
+
+    .tag {
+      color: #25426e;
+      background: #edf3ff;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+    }
+
+    @media (max-width: 1000px) {
+      .app {
+        grid-template-columns: 160px minmax(0, 1fr);
+      }
+
+      aside {
+        padding: 10px 6px;
+      }
+
+      .kpi strong {
+        font-size: 19px;
+      }
+
+      .panel-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .costs {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .costs > div:first-child {
+        grid-column: 1 / -1;
+      }
+
+      .kpis {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 650px) {
+      .app {
+        display: block;
+      }
+
+      aside {
+        position: static;
+        height: auto;
+        display: block;
+        padding: 7px;
+      }
+
+      .brand {
+        padding: 3px 5px;
+      }
+
+      .brand small {
+        display: none;
+      }
+
+      nav {
+        display: flex;
+        overflow: auto;
+      }
+
+      nav button {
+        white-space: nowrap;
+        font-size: 11px;
+        padding: 8px;
+      }
+
+      .bottom {
+        display: none;
+      }
+
+      main {
+        padding: 7px;
+      }
+
+      .kpis {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .kpis > div:last-child {
+        grid-column: 1 / -1;
+      }
+
+      .charts {
+        grid-template-columns: 1fr;
+      }
+
+      .costs {
+        font-size: 11px;
+      }
+
+      .card {
+        padding: 9px;
+      }
+
+      .filter summary {
+        font-size: 11px;
+        padding: 6px;
+      }
+
+      .table {
+        max-height: 60vh;
+      }
+
+      h1 {
+        font-size: 18px;
+      }
+    }
+
+    @media print {
+      aside,
+      .top,
+      .filters,
+      .no-print,
+      nav {
+        display: none !important;
+      }
+
+      .app,
+      main {
+        display: block;
+      }
+
+      .view:not(#acta) {
+        display: none !important;
+      }
+
+      #acta {
+        display: block !important;
+      }
+
+      .card {
+        box-shadow: none;
+        border: none;
+      }
+
+      .table {
+        max-height: none;
+        overflow: visible;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section id="auth" class="card auth">
+    <h1>Control central HTC</h1>
+    <p class="muted">Inventario general · 4 y 5 de enero de 2027</p>
+    <form id="login">
+      <label>
+        Código autorizado
+        <input id="code" type="password" required autocomplete="off">
+      </label>
+      <button class="primary">Ingresar</button>
+    </form>
+    <p id="loginMsg" class="red"></p>
+    <a href="./index.html">Volver a toma física</a>
+  </section>
+
+  <div id="app" class="app hidden">
+    <aside>
+      <div class="brand">
+        HTC AuditPro
+        <small>INVENTARIO GENERAL 2027</small>
+      </div>
+      <nav>
+        <button data-view="general" class="active">Panel general</button>
+        <button data-view="familias">Familias y subfamilias</button>
+        <button data-view="tiendas">Tiendas HTC</button>
+        <button data-view="archivos">Gestión e histórico</button>
+        <button data-view="acta">Actas</button>
+        <button data-view="bodega" hidden>Mi bodega</button>
+      </nav>
+      <div class="bottom">
+        <div id="who"></div>
+        <button id="logout">Salir</button>
+      </div>
+    </aside>
+
+    <main>
+      <div class="top">
+        <div>
+          <h1 id="heading">Panel general · Seguimiento nacional</h1>
+          <small id="updated">Conectando…</small>
+        </div>
+        <div class="row">
+          <a href="./index.html">Toma física</a>
+          <button id="refresh">Actualizar</button>
+          <button id="logoutMobile" class="closeBtn">Salir</button>
+        </div>
+      </div>
+
+      <div class="filters" id="filters">
+        <div id="empFilter"></div>
+        <div id="regFilter"></div>
+        <div id="storeFilter"></div>
+        <div id="famFilter"></div>
+        <div id="subFilter"></div>
+        <select id="jornada">
+          <option value="0">Consolidado</option>
+          <option value="4">Día 4</option>
+        </select>
+        <input id="search" placeholder="Buscar tienda…">
+      </div>
+
+      <p id="notice" class="statusline" role="status"></p>
+
+      <section id="general" class="view">
+        <div id="kpis" class="kpis"></div>
+        <div id="costs" class="costs"></div>
+        <div class="panel-grid">
+          <div class="card">
+            <div class="section-title">
+              <h2>Avance de todas las ubicaciones</h2>
+              <select id="order">
+                <option value="name">Nombre</option>
+                <option value="low">Menor avance</option>
+                <option value="high">Mayor avance</option>
+              </select>
+            </div>
+            <div class="table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ubicación</th>
+                    <th>Empresa</th>
+                    <th>Región</th>
+                    <th class="num">Teórico</th>
+                    <th class="num">Cruzado</th>
+                    <th class="num">Pendiente</th>
+                    <th class="num">Sobrante</th>
+                    <th>Avance</th>
+                    <th>Usuarios</th>
+                    <th>Última lectura</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="storeRows"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Últimas lecturas confirmadas</h2>
+            <div id="feed" class="feed"></div>
+          </div>
+        </div>
+        <div class="card row" id="statusCounts"></div>
+      </section>
+
+      <section id="familias" class="view hidden">
+        <div class="charts">
+          <div class="card">
+            <h2>Avance por familia / subfamilia</h2>
+            <div id="familyChart"></div>
+          </div>
+          <div class="card">
+            <h2>Costo cruzado por región</h2>
+            <div id="regionChart"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Detalle de familias y subfamilias</h2>
+          <div class="table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ubicación</th>
+                  <th>Empresa</th>
+                  <th>Familia</th>
+                  <th>Subfamilia</th>
+                  <th>Teórico</th>
+                  <th>Cruzado</th>
+                  <th>Pendiente</th>
+                  <th>Costo</th>
+                  <th>Costo cruzado</th>
+                  <th>Valor venta</th>
+                </tr>
+              </thead>
+              <tbody id="familyRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tiendas" class="view hidden">
+        <div class="card">
+          <h2>Composición de inventario</h2>
+          <p class="muted">Utiliza los filtros superiores para comparar tiendas y empresas. Los costos corresponden a la base teórica.</p>
+          <div id="storeComposition"></div>
+        </div>
+      </section>
+
+      <section id="archivos" class="view hidden">
+        <div class="card filebox" id="officePreviewBox">
+          <h2>Oficina Principal · Verificar inventario diario</h2>
+          <p class="muted">Verificación local de ZIP o XLS exportados. No activa ni modifica la base nacional ni las lecturas oficiales.</p>
+          <input id="officeFiles" type="file" accept=".zip,.xls,.html" multiple>
+          <button id="officePreview" class="primary">Verificar Oficina Principal</button>
+          <div class="row">
+            <button id="officeUpload" disabled>Cargar y activar base diaria</button>
+            <button id="officeStatus">Consultar base diaria</button>
+            <button id="officeMigrate">Migrar base 03-B</button>
+            <button id="officeFinalize">Finalizar jornada diaria</button>
+            <button id="officeExcel10" class="primary">Excel 10 hojas (diario)</button>
+            <button id="officeDetach">Respaldar y retirar diaria</button>
+            <button id="officeCancel">Cancelar preparación diaria</button>
+          </div>
+          <p id="officeResult" role="status" style="white-space:pre-wrap"></p>
+          <div id="officeUsersBox" style="margin-top:6px"></div>
+        </div>
+
+        <div class="card filebox" id="importBox">
+          <h2>Cargar base teórica</h2>
+          <p class="muted">Selecciona uno o varios ZIP exportados del sistema. Puedes verificar una o cuatro empresas (o cualquier cantidad intermedia). La activación es acumulativa: incorpora empresas o ubicaciones nuevas conservando los inventarios, lecturas y accesos anteriores.</p>
+          <input id="files" type="file" accept=".zip,.xls,.html" multiple>
+          <div class="row">
+            <button id="parse" class="primary">Verificar archivos</button>
+            <button id="import" disabled>Cargar y activar</button>
+            <button id="cancelStage">Cancelar preparación</button>
+            <button id="detachNational">Retirar base nacional de pruebas</button>
+          </div>
+          <div class="progress"><i id="uploadBar"></i></div>
+          <p id="uploadStatus" class="statusline"></p>
+          <div id="fileSummary"></div>
+          <details id="bodegaMap" hidden>
+            <summary>Ubicaciones que corresponden a Bodega General</summary>
+            <p class="muted">Selecciona únicamente las sucursales del sistema que son físicamente la bodega. Se conservan la empresa y sucursal original.</p>
+            <div id="bodegaOptions" style="max-height:200px;overflow:auto"></div>
+          </details>
+        </div>
+
+        <div class="card">
+          <h2>Histórico de jornadas</h2>
+          <p class="muted">Día 4 y día 5 conservados por separado. Descarga de registros confirmados (CSV compatible con Excel).</p>
+          <div class="row">
+            <select id="histStore"></select>
+            <select id="histDay">
+              <option value="4">Jornada 4 · toma inicial</option>
+              <option value="5">Jornada 5 · conciliación</option>
+              <option value="0">Consolidado de eventos</option>
+              <option value="6">Resultado por producto</option>
+            </select>
+            <button id="export">Descargar CSV histórico</button>
+            <button id="diffExcel" class="primary">Descargar Excel de diferencias</button>
+            <button id="cutExcel" hidden>Excel corte físico de bodega</button>
+          </div>
+          <p id="histMsg"></p>
+        </div>
+
+        <div class="card" id="accessBox">
+          <h2>Accesos y equipos por ubicación</h2>
+          <p class="muted">Un código por ubicación física y jornada. Configura 1, 2 o 3 personas por ubicación, de forma individual o masiva.</p>
+          <div class="row">
+            <button id="getAccess">Consultar códigos</button>
+            <button id="allAccess">Seleccionar todas</button>
+            <select id="newCupo">
+              <option value="1">1 persona</option>
+              <option value="2">2 personas</option>
+              <option value="3" selected>3 personas</option>
+            </select>
+            <button id="setCupo">Aplicar cupo</button>
+            <button id="exportAccess">Descargar códigos CSV</button>
+          </div>
+          <div class="table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Selección</th>
+                  <th>Ubicación</th>
+                  <th>Código día 4</th>
+                  <th>Código día 5</th>
+                  <th>Cupo</th>
+                </tr>
+              </thead>
+              <tbody id="accessRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" id="chiefBox" hidden>
+          <h2>Accesos del dashboard</h2>
+          <p class="muted">Crea un código privado individual. Operador: carga y Excel. Invitado: solo visualización.</p>
+          <div class="row">
+            <input id="chiefName" placeholder="Nombre completo" value="Andrés Medina">
+            <select id="dashboardRole">
+              <option value="OPERADOR">Operador</option>
+              <option value="LECTURA">Solo visualización</option>
+            </select>
+            <button id="createChief">Crear acceso</button>
+          </div>
+          <p id="chiefMsg" role="status"></p>
+        </div>
+
+        <div class="card" id="resetBox" hidden>
+          <h2>Reinicio de pruebas</h2>
+          <p class="muted">Solo antes del 4 de enero de 2027. Cierra todas las sesiones y verifica que no queden lecturas por enviar. Se creará primero una copia de respaldo del libro en Drive; comprueba sus permisos. Las hojas antiguas no se modifican.</p>
+          <div class="row">
+            <button id="resetTests">Reiniciar pruebas (conservar base)</button>
+            <button id="resetAll" style="color:#b91c1c">Reinicio completo (quitar base activa)</button>
+            <button id="resetResume">Consultar / continuar reinicio</button>
+          </div>
+          <p id="resetStatus" class="statusline" aria-live="polite"></p>
+          <a id="resetBackup" target="_blank" rel="noopener noreferrer" hidden>Abrir respaldo en Drive</a>
+        </div>
+
+        <div class="card" id="regionBox">
+          <h2>Clasificación regional</h2>
+          <p class="muted">Asigna Bogotá o Regionales según el maestro real de ubicaciones. No se infiere por nombre.</p>
+          <div id="regionRows"></div>
+        </div>
+      </section>
+
+      <section id="bodega" class="view hidden">
+        <div class="card">
+          <h2>Bodega General</h2>
+          <p id="warehouseState"></p>
+        </div>
+
+        <div class="card">
+          <h2>Cargar base teórica de Bodega General</h2>
+          <p class="muted">Usa los mismos ZIP o archivos XLS/HTML del sistema. Solo se incluyen las sucursales asignadas a la bodega; las demás tiendas se excluyen. Debe hacerse antes de iniciar la toma física.</p>
+          <input id="warehouseBaseFiles" type="file" accept=".zip,.xls,.html" multiple>
+          <div class="row">
+            <button id="warehouseBasePreview">Verificar archivos</button>
+            <button id="warehouseBaseUpload" class="primary" disabled>Cargar y activar base de bodega</button>
+            <button id="warehouseBaseCancel" hidden>Cancelar carga pendiente</button>
+          </div>
+          <p id="warehouseBaseInfo"></p>
+          <p id="warehouseBaseMsg" role="status"></p>
+        </div>
+
+        <div class="card">
+          <h2>Corte de conteo físico</h2>
+          <p class="muted">Carga un corte físico independiente. No modifica los registros de pistoleo ni el inventario teórico nacional. El archivo debe tener encabezados Empresa y Serial (CSV separado por punto y coma o coma; seriales como texto).</p>
+          <input id="warehouseFile" type="file" accept=".csv">
+          <div class="row">
+            <button id="warehouseTemplate">Descargar plantilla CSV</button>
+            <button id="warehouseUpload" class="primary">Cargar conteo físico</button>
+          </div>
+          <p id="warehouseMsg" role="status"></p>
+        </div>
+
+        <div class="card">
+          <h2>Diferencias de inventario</h2>
+          <p id="warehouseSummary">Sin corte cargado.</p>
+          <div class="row">
+            <button id="warehouseExcel" class="primary">Descargar Excel del archivo</button>
+            <button id="warehouseScanExcel">Descargar Excel del pistoleo</button>
+          </div>
+          <p id="warehouseExportMsg"></p>
+        </div>
+      </section>
+
+      <section id="acta" class="view hidden">
+        <div class="card">
+          <div class="row no-print">
+            <select id="actStore"></select>
+            <button id="makeAct">Generar acta</button>
+            <button id="print">Imprimir / PDF</button>
+          </div>
+          <div id="actContent"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./excel.js"></script>
+  <script>
+    'use strict';
+
+    const API_URL = window.INVGN_API_URL || '';
+    const $ = id => document.getElementById(id),
+      esc = x =>
+        String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
+      fmt = x => Number(x || 0).toLocaleString('es-CO'),
+      money = x => '$' + Math.round(x || 0).toLocaleString('es-CO');
+    const num = x => Number(x || 0),
+      pct = m => (m.teorico ? (100 * num(m.cruzados)) / m.teorico : 0),
+      labels = {
+        ABIERTO_D4: 'Día 4 · En conteo',
+        PENDIENTE_D5: 'Conciliación día 5',
+        CERRADO_D4: 'Cerrado día 4',
+        CERRADO_D5: 'Cerrado día 5'
+      };
+
+    let auth = null,
+      data = { tiendas: [], auditores: [] },
+      view = 'general',
+      busy = false,
+      open = new Set(),
+      parsed = null;
+
+    try {
+      auth = JSON.parse(sessionStorage.getItem('invgn_admin_v3') || 'null');
+    } catch (e) {}
+
+    async function api(action, b = {}) {
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(API_URL)) {
+        throw Error('Configura la URL de Apps Script de prueba en config.js.');
+      }
+      let c = new AbortController(),
+        t = setTimeout(() => c.abort(), 65000);
+      try {
+        let r = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action, token: auth?.token, ...b }),
+          signal: c.signal,
+          cache: 'no-store'
+        });
+        let j = await r.json();
+        if (!j.ok) throw Error(j.error);
+        return j;
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    function say(t, cls = 'muted') {
+      $('notice').textContent = t;
+      $('notice').className = 'statusline ' + cls;
+    }
+
+    function show() {
+      if (auth.rol === 'JEFE_BODEGA') {
+        document.querySelector('.top a').hidden = true;
+        $('auth').classList.add('hidden');
+        $('app').classList.remove('hidden');
+        $('who').textContent = auth.usuario + ' · Jefe de bodega';
+        document.querySelectorAll('nav button').forEach(b => (b.hidden = b.dataset.view !== 'bodega'));
+        document.querySelectorAll('.view').forEach(b => b.classList.toggle('hidden', b.id !== 'bodega'));
+        $('filters').hidden = true;
+        $('heading').textContent = 'Operación de bodega';
+        view = 'bodega';
+        refresh();
+        return;
+      }
+      $('auth').classList.add('hidden');
+      $('app').classList.remove('hidden');
+      $('who').textContent = auth.usuario + ' · ' + auth.rol;
+      $('importBox').hidden = !['ADMIN', 'OPERADOR'].includes(auth.rol);
+      if (auth.rol === 'LECTURA') {
+        document.querySelectorAll('nav button[data-view=archivos],nav button[data-view=acta]').forEach(b => (b.hidden = true));
+      }
+      $('regionBox').hidden = auth.rol !== 'ADMIN';
+      $('accessBox').hidden = auth.rol !== 'ADMIN';
+      $('resetBox').hidden = auth.rol !== 'ADMIN' || auth.empresas !== 'TODAS';
+      $('chiefBox').hidden = auth.rol !== 'ADMIN' || auth.empresas !== 'TODAS';
+      refresh();
+    }
+
+    $('login').onsubmit = async e => {
+      e.preventDefault();
+      try {
+        auth = await api('login_admin', { codigo: $('code').value });
+        sessionStorage.setItem('invgn_admin_v3', JSON.stringify(auth));
+        show();
+      } catch (e) {
+        $('loginMsg').textContent = e.message;
+      }
+    };
+
+    const logout = () => {
+      sessionStorage.removeItem('invgn_admin_v3');
+      location.reload();
+    };
+    $('logout').onclick = $('logoutMobile').onclick = logout;
+
+    const sets = { empFilter: null, regFilter: null, storeFilter: null, famFilter: null, subFilter: null };
+
+    function multi(id, title, options) {
+      let old = sets[id],
+        prev = $(id).querySelector('details')?.open;
+      let selected = old === null ? new Set(options) : new Set(options.filter(o => old.has(o)));
+      sets[id] = old === null ? null : selected;
+      let d = document.createElement('details');
+      d.className = 'filter';
+      d.open = !!prev;
+      let s = document.createElement('summary');
+      s.textContent = title + ': ' + (selected.size === options.length ? 'Todas' : selected.size);
+      d.append(s);
+      let body = document.createElement('div');
+
+      function label(v, all = false) {
+        let l = document.createElement('label'),
+          i = document.createElement('input');
+        i.type = 'checkbox';
+        i.checked = all ? selected.size === options.length : selected.has(v);
+        i.onchange = () => {
+          if (all) {
+            sets[id] = i.checked ? null : new Set();
+          } else {
+            let a = new Set(selected);
+            i.checked ? a.add(v) : a.delete(v);
+            sets[id] = a.size === options.length ? null : a;
+          }
+          buildFilters();
+          render();
+        };
+        l.append(i, document.createTextNode(all ? 'Seleccionar todas' : v));
+        return l;
+      }
+
+      body.append(label('', true), ...options.map(x => label(x)));
+      d.append(body);
+      $(id).replaceChildren(d);
+    }
+
+    function BuildOpts() {
+      let ts = data.tiendas;
+      return {
+        empFilter: [...new Set(ts.flatMap(t => t.empresas))].sort(),
+        regFilter: [...new Set(ts.map(t => t.zona))].sort(),
+        storeFilter: ts.map(t => t.tienda).sort(),
+        famFilter: [...new Set(ts.flatMap(t => (t.familias || []).map(f => f.familia)))].sort(),
+        subFilter: [...new Set(ts.flatMap(t => (t.familias || []).map(f => f.subfamilia)))].sort()
+      };
+    }
+
+    function buildFilters() {
+      let o = BuildOpts();
+      for (let [id, title] of Object.entries({
+        empFilter: 'Empresas',
+        regFilter: 'Regiones',
+        storeFilter: 'Ubicaciones',
+        famFilter: 'Familias',
+        subFilter: 'Subfamilias'
+      })) {
+        multi(id, title, o[id]);
+      }
+    }
+
+    const selected = (id, v) => sets[id] === null || sets[id].has(v);
+
+    function stores() {
+      let q = $('search').value.trim().toUpperCase();
+      return data.tiendas.filter(
+        t =>
+          selected('storeFilter', t.tienda) &&
+          selected('regFilter', t.zona) &&
+          t.empresas.some(e => selected('empFilter', e)) &&
+          (!q || (t.tienda + ' ' + t.empresa).toUpperCase().includes(q))
+      );
+    }
+
+    function frows(ts = stores()) {
+      return ts.flatMap(t =>
+        (t.familias || [])
+          .filter(
+            f =>
+              selected('empFilter', f.empresa) &&
+              selected('famFilter', f.familia) &&
+              selected('subFilter', f.subfamilia)
+          )
+          .map(f => ({ ...f, tienda: t.tienda, zona: t.zona }))
+      );
+    }
+
+    function sum(rows) {
+      return rows.reduce(
+        (m, r) => {
+          for (let k of [
+            'teorico',
+            'cruzados',
+            'faltantes',
+            'sobrantes',
+            'costo_total',
+            'costo_cruzado',
+            'costo_faltante',
+            'venta_total'
+          ]) {
+            m[k] += num(r[k]);
+          }
+          return m;
+        },
+        {
+          teorico: 0,
+          cruzados: 0,
+          faltantes: 0,
+          sobrantes: 0,
+          costo_total: 0,
+          costo_cruzado: 0,
+          costo_faltante: 0,
+          venta_total: 0
+        }
+      );
+    }
+
+    function tm(t) {
+      let day = $('jornada').value === '4';
+      let some = t.empresas.filter(e => selected('empFilter', e));
+      if (day) {
+        return some.length === t.empresas.length
+          ? t.dia4 || t
+          : sum(some.map(e => t.empresasDetalleDia4?.[e] || {}));
+      }
+      if (some.length === t.empresas.length) return t;
+      return sum(some.map(e => t.empresasDetalle?.[e] || {}));
+    }
+
+    function bar(p) {
+      return '<div class="bar"><i style="width:' + Math.min(100, Math.max(0, p)) + '%"></i></div>';
+    }
+
+    function tag(t) {
+      if (!t.ingresoDisponible && !t.estado.startsWith('CERRADO')) {
+        return '<span class="pill idle">Programada · sin habilitar</span>';
+      }
+      let c = t.estado.startsWith('CERRADO')
+        ? 'done'
+        : t.estado === 'PENDIENTE_D5'
+        ? 'pending'
+        : !t.cruzados
+        ? 'idle'
+        : '';
+      return (
+        '<span class="pill ' +
+        c +
+        '">' +
+        esc(!t.cruzados && t.estado === 'ABIERTO_D4' ? 'Sin iniciar' : labels[t.estado] || t.estado) +
+        '</span>'
+      );
+    }
+
+    function render() {
+      let ts = stores(),
+        a = sum(ts.map(tm)),
+        p = pct(a);
+
+      $('kpis').innerHTML = [
+        ['Teórico', fmt(a.teorico), ''],
+        ['Cruzados', fmt(a.cruzados), 'green'],
+        ['Pendientes', fmt(a.faltantes), 'red'],
+        ['Sobrantes', fmt(a.sobrantes), 'amber'],
+        ['Avance general', p.toFixed(1) + '%', 'green']
+      ]
+        .map(
+          ([n, v, c]) =>
+            '<div class="card kpi"><small>' + n + '</small><strong class="' + c + '">' + v + '</strong></div>'
+        )
+        .join('');
+
+      $('costs').innerHTML =
+        '<div class="card"><small>Avance nacional</small><div class="bar bigbar"><i style="width:' +
+        p +
+        '%"></i></div><small>' +
+        fmt(a.cruzados) +
+        ' cruzadas / ' +
+        fmt(a.faltantes) +
+        ' pendientes</small></div>' +
+        [
+          ['Costo inventario', a.costo_total],
+          ['Costo cruzado', a.costo_cruzado],
+          ['Costo pendiente', a.costo_faltante]
+        ]
+          .map(([n, v]) => '<div class="card"><small>' + n + '</small><h3>' + money(v) + '</h3></div>')
+          .join('');
+
+      let ord = $('order').value;
+      ts.sort((x, y) =>
+        ord === 'name'
+          ? x.tienda.localeCompare(y.tienda)
+          : ord === 'low'
+          ? pct(tm(x)) - pct(tm(y))
+          : pct(tm(y)) - pct(tm(x))
+      );
+
+      let tb = $('storeRows');
+      tb.replaceChildren();
+
+      for (let t of ts) {
+        let m = tm(t),
+          r = document.createElement('tr');
+        r.innerHTML =
+          '<td><button class="closeBtn expand">' +
+          (open.has(t.tienda) ? '▾' : '▸') +
+          ' ' +
+          esc(t.tienda) +
+          '</button></td><td>' +
+          esc(t.empresa) +
+          '</td><td>' +
+          esc(t.zona) +
+          '</td><td class="num">' +
+          fmt(m.teorico) +
+          '</td><td class="green num">' +
+          fmt(m.cruzados) +
+          '</td><td class="red num">' +
+          fmt(m.faltantes) +
+          '</td><td class="amber num">' +
+          fmt(m.sobrantes) +
+          '</td><td>' +
+          bar(pct(m)) +
+          pct(m).toFixed(1) +
+          '%</td><td>' +
+          t.ocupados +
+          '/' +
+          t.cupo +
+          '</td><td>' +
+          (t.ultimo_ts ? new Date(t.ultimo_ts).toLocaleTimeString('es-CO') : '—') +
+          '</td><td>' +
+          tag(t) +
+          '</td>';
+        r.querySelector('button').onclick = () => {
+          open.has(t.tienda) ? open.delete(t.tienda) : open.add(t.tienda);
+          render();
+        };
+        tb.append(r);
+
+        if (open.has(t.tienda)) {
+          let d = document.createElement('tr');
+          d.className = 'detailsrow';
+          let cell = document.createElement('td');
+          cell.colSpan = 11;
+          let us = data.auditores.filter(u => u.tienda === t.tienda);
+          for (let u of us) {
+            let b = document.createElement('div');
+            b.className = 'aud';
+            let s = document.createElement('span');
+            s.innerHTML =
+              '<b>' +
+              esc(u.auditor) +
+              '</b> · ' +
+              (u.conectado ? 'Sesión abierta' : 'Salió: ' + esc(u.motivo || '—')) +
+              ' · ' +
+              fmt(u.unidades) +
+              ' unid. · último lote: ' +
+              fmt(u.ultimo_lote) +
+              ' · Última lectura: ' +
+              (u.ultima_ts ? new Date(u.ultima_ts).toLocaleTimeString('es-CO') : '—');
+            b.append(s);
+            if (auth.rol === 'ADMIN' && u.conectado && u.sesionId) {
+              let x = document.createElement('button');
+              x.textContent = 'Liberar';
+              x.onclick = () =>
+                act(
+                  'desbloquear_sesion',
+                  { tienda: t.tienda, sesionId: u.sesionId, confirmado: true },
+                  '¿Confirmaste que ' + u.auditor + ' no tiene lecturas pendientes en su dispositivo?'
+                );
+              b.append(x);
+            }
+            cell.append(b);
+          }
+          if (!us.length) cell.textContent = 'Sin usuarios registrados';
+          if (t.otraUbicacion) {
+            let note = document.createElement('p');
+            note.className = 'amber';
+            note.textContent =
+              '⚠ ' +
+              fmt(t.otraUbicacion) +
+              ' producto(s) registrado(s) en otra ubicación. Consulta el Excel de diferencias.';
+            cell.append(note);
+          }
+          if (t.baseBodega) {
+            let note = document.createElement('p');
+            note.textContent =
+              'Base de bodega actualizada por ' +
+              t.baseBodega.usuario +
+              ' · ' +
+              fmt(t.baseBodega.filas) +
+              ' unidades';
+            cell.append(note);
+          }
+          if (t.corteBodega) {
+            let info = document.createElement('p');
+            let c = t.corteBodega;
+            info.textContent =
+              'Corte físico cargado: ' +
+              fmt(c.filas) +
+              ' unidades · ' +
+              fmt(c.metricas.faltantes) +
+              ' pendientes · ' +
+              fmt(c.metricas.sobrantes) +
+              ' sobrantes (independiente del pistoleo)';
+            cell.append(info);
+          }
+          if (auth.rol === 'ADMIN' && !t.permisoAnticipado && !t.ingresoDisponible && !t.estado.startsWith('CERRADO')) {
+            let early = document.createElement('button');
+            early.textContent = 'Habilitar inicio anticipado';
+            early.onclick = () =>
+              act(
+                'habilitar_anticipado',
+                { tienda: t.tienda, confirmado: true },
+                '¿Habilitar la toma oficial anticipada únicamente para ' +
+                  t.tienda +
+                  '? Se protegerá del reinicio de pruebas.'
+              );
+            cell.append(early);
+          }
+          if (
+            auth.rol !== 'LECTURA' &&
+            auth.rol === 'ADMIN' &&
+            t.ingresoDisponible &&
+            !t.ocupados &&
+            !t.estado.startsWith('CERRADO')
+          ) {
+            let b = document.createElement('button');
+            b.textContent = 'Finalizar jornada de esta ubicación';
+            b.onclick = () =>
+              act(
+                'finalizar_grupo',
+                { tienda: t.tienda },
+                '¿Confirmar que terminó la jornada, sin lecturas pendientes?'
+              );
+            cell.append(b);
+          }
+          d.append(cell);
+          tb.append(d);
+        }
+      }
+
+      $('feed').innerHTML =
+        data.auditores
+          .filter(x => ts.some(t => t.tienda === x.tienda) && x.ultima_ts)
+          .sort((a, b) => b.ultima_ts - a.ultima_ts)
+          .slice(0, 8)
+          .map(
+            u =>
+              '<div><small>' +
+              new Date(u.ultima_ts).toLocaleTimeString('es-CO') +
+              '</small><p><b>' +
+              esc(u.auditor) +
+              '</b> · ' +
+              '+' +
+              fmt(u.ultimo_lote) +
+              ' último lote · ' +
+              fmt(u.unidades) +
+              ' acum.</p><small>' +
+              esc(u.tienda) +
+              '</small></div>'
+          )
+          .join('') || '<small>Sin registros.</small>';
+
+      $('statusCounts').innerHTML =
+        '<b>Estado de ubicaciones:</b> <span class="green">Cerradas ' +
+        ts.filter(t => t.estado.startsWith('CERRADO')).length +
+        '</span> · <span class="amber">Conciliación ' +
+        ts.filter(t => t.estado === 'PENDIENTE_D5').length +
+        '</span> · <span>En conteo ' +
+        ts.filter(t => t.estado === 'ABIERTO_D4' && t.cruzados).length +
+        '</span> · <span class="red">Sin iniciar ' +
+        ts.filter(t => t.estado === 'ABIERTO_D4' && !t.cruzados).length +
+        '</span>';
+
+      let rows = frows(ts);
+      let groups = new Map();
+      for (let f of rows) {
+        let k = sets.famFilter === null ? f.familia : f.subfamilia;
+        let a = groups.get(k) || [];
+        a.push(f);
+        groups.set(k, a);
+      }
+      $('familyChart').innerHTML =
+        [...groups]
+          .map(([n, x]) => {
+            let m = sum(x);
+            return (
+              '<div class="chartrow"><span>' +
+              esc(n) +
+              '</span>' +
+              bar(pct(m)) +
+              '<span>' +
+              fmt(m.cruzados) +
+              ' / ' +
+              fmt(m.teorico) +
+              '</span></div>'
+            );
+          })
+          .join('') || '<small>Sin coincidencias.</small>';
+
+      let regions = [...new Set(rows.map(r => r.zona))];
+      $('regionChart').innerHTML = regions
+        .map(n => {
+          let m = sum(rows.filter(x => x.zona === n));
+          return (
+            '<div class="chartrow"><span>' +
+            esc(n) +
+            '</span>' +
+            bar(m.costo_total ? (100 * m.costo_cruzado) / m.costo_total : 0) +
+            '<span>' +
+            money(m.costo_cruzado) +
+            '</span></div><small>Teórico ' +
+            money(m.costo_total) +
+            '</small>'
+          );
+        })
+        .join('');
+
+      $('familyRows').innerHTML = rows
+        .slice(0, 3000)
+        .map(
+          r =>
+            '<tr>' +
+            [
+              r.tienda,
+              r.empresa,
+              r.familia,
+              r.subfamilia,
+              fmt(r.teorico),
+              fmt(r.cruzados),
+              fmt(r.faltantes),
+              money(r.costo_total),
+              money(r.costo_cruzado),
+              money(r.venta_total)
+            ]
+              .map(x => '<td>' + esc(x) + '</td>')
+              .join('') +
+            '</tr>'
+        )
+        .join('');
+
+      $('storeComposition').innerHTML = ts
+        .map(t => {
+          let f = rows.filter(x => x.tienda === t.tienda);
+          let m = sum(f);
+          return (
+            '<details class="card" style="margin:7px 0"><summary><b>' +
+            esc(t.tienda) +
+            '</b> · ' +
+            fmt(m.teorico) +
+            ' unid. · Costo ' +
+            money(m.costo_total) +
+            ' · Venta ' +
+            money(m.venta_total) +
+            '</summary><div class="table"><table><thead><tr><th>Empresa</th><th>Familia / Subfamilia</th><th>Teórico</th><th>Pendiente</th><th>Costo</th><th>Venta</th></tr></thead><tbody>' +
+            f
+              .map(
+                x =>
+                  '<tr>' +
+                  [
+                    x.empresa,
+                    x.familia + ' / ' + x.subfamilia,
+                    fmt(x.teorico),
+                    fmt(x.faltantes),
+                    money(x.costo_total),
+                    money(x.venta_total)
+                  ]
+                    .map(y => '<td>' + esc(y) + '</td>')
+                    .join('') +
+                  '</tr>'
+              )
+              .join('') +
+            '</tbody></table></div></details>'
+          );
+        })
+        .join('');
+    }
+
+    async function act(action, body, msg) {
+      if (!confirm(msg)) return;
+      try {
+        await api(action, body);
+        await refresh();
+      } catch (e) {
+        say(e.message, 'red');
+      }
+    }
+
+    function selects() {
+      $('cutExcel').hidden = $('histStore').value !== 'BODEGA GENERAL';
+      for (let id of ['histStore', 'actStore']) {
+        let v = $(id).value;
+        $(id).replaceChildren(...data.tiendas.map(t => new Option(t.tienda, t.tienda)));
+        if (data.tiendas.some(t => t.tienda === v)) $(id).value = v;
+      }
+      let rr = $('regionRows');
+      rr.replaceChildren();
+      if (auth.rol === 'ADMIN') {
+        for (let t of data.tiendas) {
+          let line = document.createElement('div');
+          line.className = 'row';
+          let name = document.createElement('span');
+          name.textContent = t.tienda;
+          let sel = document.createElement('select');
+          for (let x of ['SIN CLASIFICAR', 'BOGOTA', 'REGIONALES']) sel.append(new Option(x, x));
+          sel.value = t.zona;
+          sel.onchange = async () => {
+            try {
+              await api('region_grupo', { tienda: t.tienda, region: sel.value });
+              await refresh();
+            } catch (e) {
+              say(e.message, 'red');
+            }
+          };
+          line.append(name, sel);
+          rr.append(line);
+        }
+      }
+    }
+
+    async function refresh() {
+      if (busy || !auth) return;
+      if (auth.rol === 'JEFE_BODEGA') {
+        busy = true;
+        try {
+          await refreshWarehouse();
+        } catch (e) {
+          say(e.message, 'red');
+        } finally {
+          busy = false;
+        }
+        return;
+      }
+      busy = true;
+      try {
+        data = await api('dashboard_data');
+        $('updated').textContent =
+          'Actualizado ' +
+          new Date(data.serverTime).toLocaleTimeString('es-CO') +
+          ' · ' +
+          data.tiendas.length +
+          ' ubicaciones · consulta automática 30 s';
+        buildFilters();
+        selects();
+        render();
+        say('');
+      } catch (e) {
+        say(e.message, 'red');
+        $('updated').textContent = 'Sin actualización confirmada';
+      } finally {
+        busy = false;
+      }
+    }
+
+    $('refresh').onclick = refresh;
+    for (let id of ['search', 'jornada', 'order']) {
+      $(id).addEventListener(id === 'search' ? 'input' : 'change', render);
+    }
+
+    document.querySelectorAll('nav button').forEach(
+      b =>
+        (b.onclick = () => {
+          view = b.dataset.view;
+          document.querySelectorAll('nav button').forEach(q => q.classList.toggle('active', q === b));
+          document.querySelectorAll('.view').forEach(q => q.classList.toggle('hidden', q.id !== view));
+          $('heading').textContent = b.textContent;
+          $('filters').hidden = ['archivos', 'acta', 'bodega'].includes(view);
+          $('jornada').disabled = view !== 'general';
+          $('famFilter').hidden = view === 'general';
+          $('subFilter').hidden = view === 'general';
+          if (view !== 'general') $('jornada').value = '0';
+          if (view !== 'bodega') render();
+        })
+    );
+
+    const COMPANY = [
+      ['HOGAR_Y_CREDITO', 'HYC'],
+      ['TECNOLOGIA_Y_CREDITO', 'TYC'],
+      ['CREDI_LIGHT', 'CDL'],
+      ['LTE_COLOMBIA', 'LTE']
+    ];
+
+    const groupName = s => {
+      s = s.trim().toUpperCase();
+      if (/^BODEGA(?:S)?(?:\s|$)/.test(s)) return 'BODEGA GENERAL';
+      if (/^GARANT[IÍ]AS(?:\s|$)/.test(s)) return 'GARANTIAS GENERAL';
+      if (/^BAJAS(?:\s|$)/.test(s)) return 'BAJAS GENERAL';
+      if (/^OFICINA PRINCIPAL(?:\s|$)/.test(s)) return 'OFICINA PRINCIPAL GENERAL';
+      return s;
+    };
+
+    async function unzip(file) {
+      let buf = await file.arrayBuffer(),
+        a = new Uint8Array(buf),
+        d = new DataView(buf);
+      if (!file.name.toLowerCase().endsWith('.zip')) return new TextDecoder().decode(a);
+      let e = -1;
+      for (let i = a.length - 22; i >= Math.max(0, a.length - 65557); i--) {
+        if (d.getUint32(i, true) === 0x06054b50) {
+          e = i;
+          break;
+        }
+      }
+      if (e < 0 || d.getUint16(e + 10, true) !== 1) throw Error('ZIP debe contener un único archivo de inventario');
+      let c = d.getUint32(e + 16, true);
+      if (d.getUint32(c, true) !== 0x02014b50) throw Error('ZIP inválido');
+      let flags = d.getUint16(c + 8, true),
+        method = d.getUint16(c + 10, true),
+        size = d.getUint32(c + 20, true),
+        raw = d.getUint32(c + 24, true),
+        local = d.getUint32(c + 42, true);
+      if (flags & 1 || raw > 60 * 1024 * 1024) throw Error('ZIP cifrado o demasiado grande');
+      if (d.getUint32(local, true) !== 0x04034b50) throw Error('Cabecera inválida');
+      let start = local + 30 + d.getUint16(local + 26, true) + d.getUint16(local + 28, true),
+        z = a.slice(start, start + size);
+      let plain;
+      if (method === 0) plain = z;
+      else if (method === 8) {
+        plain = new Uint8Array(
+          await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()
+        );
+      } else throw Error('Compresión no compatible');
+      if (plain.length !== raw) throw Error('Tamaño descomprimido inválido');
+      return new TextDecoder().decode(plain);
+    }
+
+    const decimal = x => {
+      let t = String(x).trim();
+      if (!/^\d+(?:[.,]\d+)?$/.test(t)) throw Error('Valor numérico inválido: ' + t);
+      return Number(t.replace(',', '.'));
+    };
+
+    async function exportRows(file) {
+      let txt = (await unzip(file)).replace(/^\uFEFF/, '').trim();
+      if (txt.startsWith('[')) {
+        let data = JSON.parse(txt);
+        if (!Array.isArray(data) || !data.length) throw Error('JSON vacío');
+        return data.map((r, i) => {
+          if (!r || typeof r.imei !== 'string' || typeof r.sucursal !== 'string' || r.valorcosto == null || r.valorVenta == null) {
+            throw Error('Registro JSON inválido: ' + (i + 1));
+          }
+          return [
+            r.compra,
+            r.sucursal,
+            r.codigo,
+            r.producto,
+            r.categoria,
+            r.marca,
+            r.referencia,
+            r.familia,
+            r.subfamilia,
+            r.generales,
+            r.imei,
+            r.valorcosto,
+            r.proveedor,
+            r.valorVenta,
+            r.valorMinimo,
+            r.diasSerialInv,
+            r.saldo
+          ].map(v => String(v ?? ''));
+        });
+      }
+      let trs = new DOMParser().parseFromString(txt, 'text/html').querySelectorAll('tr');
+      if (!trs.length) throw Error('Formato no reconocido: ' + file.name);
+      let h = [...trs[0].cells].map(td => td.textContent.trim());
+      if (h.length !== 17 || h[1] !== 'Sucursal' || h[10] !== 'Serial 1' || h[16] !== 'Existencias') {
+        throw Error('Formato de exportación no reconocido');
+      }
+      let rows = [];
+      for (let tr of [...trs].slice(1)) {
+        let c = [...tr.cells].map(td => td.textContent.trim());
+        if (c.length !== 17) {
+          if (c.length === 4 && c[0].includes('registros')) {
+            if (parseInt(c[0]) !== rows.length) throw Error('Totales del archivo no coinciden');
+            continue;
+          }
+          throw Error('Fila inesperada');
+        }
+        rows.push(c);
+      }
+      return rows;
+    }
+
+    $('parse').onclick = async () => {
+      parsed = null;
+      $('import').disabled = true;
+      $('fileSummary').replaceChildren();
+      let fs = [...$('files').files];
+      if (!fs.length) return;
+      try {
+        let groups = new Map(),
+          companies = new Map(),
+          seen = new Set(),
+          originalRows = [];
+        for (let file of fs) {
+          let e = COMPANY.find(([x]) => file.name.toUpperCase().includes(x))?.[1];
+          if (!e || companies.has(e)) {
+            throw Error('Selecciona un archivo reconocido por empresa, sin repetir: ' + file.name);
+          }
+          $('uploadStatus').textContent = 'Leyendo ' + file.name;
+          await new Promise(r => setTimeout(r, 20));
+          let rows = 0,
+            cost = 0;
+          for (let c of await exportRows(file)) {
+            let [entrada, s, plu, prod, cat, marca, ref, fam, sub, gen, serial, co, prov, ve, prest, dias, q] = c;
+            s = s.toUpperCase();
+            serial = serial.toUpperCase().replace(/\s/g, '');
+            if (!s || !serial || q !== '1') throw Error('Serial o cantidad inválida');
+            let k = e + '|' + serial;
+            if (seen.has(k)) throw Error('Serial duplicado dentro de ' + e + ': ' + serial);
+            seen.add(k);
+            let g = groupName(s);
+            if (!groups.has(g)) groups.set(g, []);
+            let val = decimal(co);
+            let row = [e, s, serial, prod, cat, fam, sub, 1, val, decimal(ve), plu];
+            groups.get(g).push(row);
+            originalRows.push(row);
+            rows++;
+            cost += val;
+          }
+          companies.set(e, { rows, cost });
+        }
+        let total = [...companies.values()].reduce((s, c) => s + c.rows, 0);
+        parsed = { groups, companies, total, originalRows, bodegaSources: [] };
+        $('bodegaMap').hidden = false;
+        let list = $('bodegaOptions');
+        list.replaceChildren();
+        for (let name of [...new Set(originalRows.map(r => r[1]))].sort()) {
+          let l = document.createElement('label');
+          l.style.display = 'block';
+          let c = document.createElement('input');
+          c.type = 'checkbox';
+          c.value = name;
+          c.checked = groupName(name) === 'BODEGA GENERAL';
+          c.onchange = rebuildBodega;
+          l.append(c, document.createTextNode(' ' + name));
+          list.append(l);
+        }
+        $('fileSummary').innerHTML =
+          [...companies]
+            .map(([e, v]) => '<p><b>' + e + '</b>: ' + fmt(v.rows) + ' unidades · ' + money(v.cost) + '</p>')
+            .join('') +
+          '<p><b>Total: ' + fmt(total) + ' · ' + groups.size + ' ubicaciones físicas</b></p>';
+        $('uploadStatus').textContent =
+          companies.size === 4
+            ? 'Verificación nacional completa.'
+            : 'Verificación parcial completa: ' + companies.size + ' de 4 empresas.';
+        $('import').disabled = total === 0;
+      } catch (e) {
+        $('uploadStatus').textContent = e.message;
+      }
+    };
+
+    function rebuildBodega() {
+      if (!parsed) return;
+      let aliases = [...$('bodegaOptions').querySelectorAll('input:checked')].map(x => x.value),
+        set = new Set(aliases),
+        groups = new Map();
+      for (let r of parsed.originalRows) {
+        let g = set.has(r[1]) ? 'BODEGA GENERAL' : groupName(r[1]);
+        if (!groups.has(g)) groups.set(g, []);
+        groups.get(g).push(r);
+      }
+      parsed.groups = groups;
+      parsed.bodegaSources = aliases;
+      $('fileSummary').innerHTML =
+        [...parsed.companies]
+          .map(([e, v]) => '<p><b>' + e + '</b>: ' + fmt(v.rows) + ' unidades · ' + money(v.cost) + '</p>')
+          .join('') +
+        '<p><b>Total: ' +
+        fmt(parsed.total) +
+        ' · ' +
+        groups.size +
+        ' ubicaciones físicas</b></p><p>Bodega general: ' +
+        fmt(groups.get('BODEGA GENERAL')?.length || 0) +
+        ' unidades</p>';
+    }
+
+    $('import').onclick = async () => {
+      if (
+        !parsed ||
+        !confirm(
+          '¿Cargar una nueva base de prueba y activarla al verificar los totales? No reemplaza una base con lecturas.'
+        )
+      ) {
+        return;
+      }
+      $('import').disabled = true;
+      $('parse').disabled = true;
+      for (let c of $('bodegaOptions').querySelectorAll('input')) c.disabled = true;
+      let count = 0;
+      try {
+        let v = (await api('carga_inicio', { bodegaSources: parsed.bodegaSources })).version;
+        for (let [g, rows] of parsed.groups) {
+          for (let i = 0; i < rows.length; i += 1000) {
+            let b = rows.slice(i, i + 1000);
+            await api('carga_bloque', { version: v, grupo: g, rows: b });
+            count += b.length;
+            $('uploadBar').style.width = (100 * count) / parsed.total + '%';
+            $('uploadStatus').textContent = g + ' · ' + fmt(count) + ' / ' + fmt(parsed.total);
+          }
+          await api('carga_verificar', { version: v, grupo: g, total: rows.length });
+        }
+        let a = await api('carga_activar', {
+          version: v,
+          total: parsed.total,
+          grupos: parsed.groups.size
+        });
+        $('uploadStatus').textContent =
+          'Base activada: ' + fmt(a.total) + ' unidades, ' + a.grupos + ' ubicaciones.';
+        await refresh();
+      } catch (e) {
+        $('uploadStatus').textContent =
+          'Carga no activada: ' + e.message + '. No repitas un bloque; cancela la preparación e inicia nuevamente.';
+      } finally {
+        $('parse').disabled = false;
+        for (let c of $('bodegaOptions').querySelectorAll('input')) c.disabled = false;
+      }
+    };
+
+    $('cancelStage').onclick = async () => {
+      if (confirm('¿Cancelar preparación? Las hojas de respaldo no se borran.')) {
+        try {
+          await api('carga_cancelar');
+          $('uploadStatus').textContent = 'Preparación cancelada.';
+          $('import').disabled = !parsed;
+        } catch (e) {
+          $('uploadStatus').textContent = e.message;
+        }
+      }
+    };
+
+    let accessList = [];
+    let resetting = false;
+
+    async function runReset(mode) {
+      if (resetting) return;
+      resetting = true;
+      const buttons = ['resetTests', 'resetAll', 'resetResume'];
+      buttons.forEach(id => ($(id).disabled = true));
+      try {
+        let info = await api('reset_info'),
+          r = info.pendiente;
+        if (!r && mode) {
+          if (!info.version) throw Error('No hay base activa para reiniciar.');
+          if (
+            !confirm(
+              '¿Todas las sesiones están cerradas y comprobaste que no hay lecturas pendientes, incluso en equipos sin internet?'
+            )
+          ) {
+            return;
+          }
+          let confirmacion = prompt(
+            mode === 'PRUEBAS'
+              ? 'Se quitarán los conteos y se reabrirá el día 4. Escribe REINICIAR PRUEBAS'
+              : 'Se quitará también la base activa. Conservaremos configuración y respaldo. Escribe REINICIAR COMPLETO'
+          );
+          if (confirmacion !== 'REINICIAR ' + mode) return;
+          $('resetStatus').textContent = 'Creando respaldo en Drive. No cierres la pestaña.';
+          info = await api('reset_start', {
+            modo: mode,
+            version: info.version,
+            confirmacion,
+            colasVacias: true
+          });
+          r = info.pendiente;
+        }
+        while (r) {
+          $('resetStatus').textContent =
+            'Reinicio ' + r.modo + ' · ' + r.hechos + ' / ' + r.total + ' ubicaciones. No cierres la pestaña.';
+          $('resetBackup').href = r.backupUrl;
+          $('resetBackup').hidden = false;
+          info = await api('reset_step', { version: r.version });
+          r = info.pendiente;
+        }
+        if (info.ultimo) {
+          $('resetBackup').href = info.ultimo.backupUrl;
+          $('resetBackup').hidden = false;
+          $('resetStatus').textContent =
+            'Último reinicio completado: ' +
+            info.ultimo.modo +
+            ' · ' +
+            new Date(info.ultimo.terminado).toLocaleString('es-CO');
+          accessList = [];
+          $('accessRows').replaceChildren();
+          $('actContent').replaceChildren();
+          if (info.ultimo.modo === 'COMPLETO') {
+            data = { tiendas: [], auditores: [] };
+            open.clear();
+            buildFilters();
+            selects();
+            render();
+            $('import').disabled = !parsed;
+          }
+          await refresh();
+        } else {
+          $('resetStatus').textContent = 'No hay reinicio pendiente.';
+        }
+      } catch (e) {
+        $('resetStatus').textContent =
+          e.message + '. Si quedó en curso, usa Consultar / continuar reinicio.';
+      } finally {
+        resetting = false;
+        buttons.forEach(id => ($(id).disabled = false));
+      }
+    }
+
+    $('resetTests').onclick = () => runReset('PRUEBAS');
+    $('resetAll').onclick = () => runReset('COMPLETO');
+    $('resetResume').onclick = () => runReset(null);
+
+    $('getAccess').onclick = async () => {
+      try {
+        accessList = (await api('accesos_operativos')).rows;
+        let tb = $('accessRows');
+        tb.replaceChildren();
+        for (let r of accessList) {
+          let tr = document.createElement('tr'),
+            td = document.createElement('td'),
+            c = document.createElement('input');
+          c.type = 'checkbox';
+          c.value = r[0];
+          td.append(c);
+          tr.append(td);
+          for (let x of r.slice(0, 4)) {
+            let t = document.createElement('td');
+            t.textContent = x;
+            tr.append(t);
+          }
+          tb.append(tr);
+        }
+      } catch (e) {
+        say(e.message, 'red');
+      }
+    };
+
+    $('allAccess').onclick = () => {
+      let all = [...$('accessRows').querySelectorAll('input')],
+        v = !all.every(x => x.checked);
+      for (let x of all) x.checked = v;
+    };
+
+    $('setCupo').onclick = async () => {
+      let tiendas = [...$('accessRows').querySelectorAll('input:checked')].map(x => x.value);
+      try {
+        await api('cupos_masivos', { tiendas, cupo: Number($('newCupo').value) });
+        $('getAccess').click();
+        refresh();
+      } catch (e) {
+        say(e.message, 'red');
+      }
+    };
+
+    $('exportAccess').onclick = () => {
+      if (!accessList.length) return;
+      let rows = [['Ubicación', 'Código día 4', 'Código día 5', 'Cupo'], ...accessList.map(r => r.slice(0, 4))];
+      let url = URL.createObjectURL(
+          new Blob(['\ufeff' + rows.map(r => r.map(csvCell).join(';')).join('\r\n')], {
+            type: 'text/csv;charset=utf-8'
+          })
+        ),
+        a = document.createElement('a');
+      a.href = url;
+      a.download = 'INVGN_accesos_privados.csv';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    const csvCell = v => '"' + String(v ?? '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
+
+    $('export').onclick = async () => {
+      let g = $('histStore').value;
+      if (!g) return;
+      try {
+        let rows = [],
+          p = 0,
+          r;
+        do {
+          r = await api('historico', { tienda: g, dia: Number($('histDay').value), offset: p });
+          if (!p) rows.push(r.headers);
+          rows.push(...r.rows);
+          p += r.rows.length;
+          $('histMsg').textContent = 'Descargando ' + fmt(p) + ' / ' + fmt(r.total);
+        } while (p < r.total && r.rows.length);
+        let url = URL.createObjectURL(
+            new Blob(['\ufeff' + rows.map(r => r.map(csvCell).join(';')).join('\r\n')], {
+              type: 'text/csv;charset=utf-8'
+            })
+          ),
+          a = document.createElement('a');
+        a.href = url;
+        a.download = 'INVGN_' + g.replace(/[^\p{L}\p{N}]+/gu, '_') + '_' + $('histDay').value + '.csv';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (e) {
+        $('histMsg').textContent = e.message;
+      }
+    };
+
+    function downloadBytes(bytes, name, type) {
+      let url = URL.createObjectURL(new Blob([bytes], { type })),
+        a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function exportDifferences(tienda, fuente, msg) {
+      let el = $(msg);
+      try {
+        let rows = [],
+          off = 0,
+          revision = '',
+          first;
+        do {
+          let r = await api('diferencias_excel', { tienda, fuente, offset: off, revision });
+          if (!first) {
+            first = r;
+            revision = r.revision;
+          }
+          rows.push(...r.rows);
+          off += r.rows.length;
+          el.textContent = 'Preparando ' + fmt(off) + ' de ' + fmt(r.total) + ' diferencias';
+          if (off >= r.total) break;
+          if (!r.rows.length) throw Error('Descarga incompleta');
+        } while (true);
+
+        let m = first.metricas,
+          idx = first.headers.indexOf('Diferencia'),
+          negative = rows.filter(r => r[idx] < 0),
+          positive = rows.filter(r => r[idx] > 0),
+          originIdx = first.headers.indexOf('Clasificación de ubicación'),
+          other = positive.filter(r => /OTRA UBICACIÓN|VARIAS UBICACIONES/.test(String(r[originIdx])));
+
+        let summary = [
+          ['Indicador', 'Valor'],
+          ['Ubicación', first.tienda],
+          ['Estado', first.estado],
+          ['Fecha del reporte', first.fecha],
+          ['Fuente', fuente === 'ARCHIVO' ? 'Archivo físico: ' + (first.archivo || '') : 'Pistoleo confirmado'],
+          ['Inventario teórico', m.teorico],
+          ['Inventario físico', m.fisico],
+          ['Cruzados', m.cruzados],
+          ['Pendientes o faltantes', m.faltantes],
+          ['Sobrantes', m.sobrantes],
+          ['De otra ubicación (incluidos en sobrantes)', other.length],
+          ['Costo pendiente COP', m.costo_faltante],
+          ['Nota', 'Los sobrantes fuera de base no tienen valor de costo asignado.']
+        ];
+
+        let bytes = INVGN_XLSX([
+          { name: 'Resumen', rows: summary },
+          { name: 'Pendientes y faltantes', rows: [first.headers, ...negative] },
+          { name: 'Sobrantes', rows: [first.headers, ...positive] },
+          { name: 'Otra ubicación', rows: [first.headers, ...other] }
+        ]);
+        downloadBytes(
+          bytes,
+          'Diferencias_' + tienda.replace(/[^\p{L}\p{N}]+/gu, '_') + '.xlsx',
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        );
+        el.textContent = 'Excel preparado: ' + fmt(rows.length) + ' diferencias.';
+      } catch (e) {
+        el.textContent = e.message;
+      }
+    }
+
+    $('createChief').onclick = async () => {
+      let name = $('chiefName').value.trim();
+      if (!name) return;
+      try {
+        let r = await api('crear_usuario_dashboard', { usuario: name, rol: $('dashboardRole').value });
+        $('chiefMsg').textContent =
+          'Acceso creado para ' + r.usuario + ': ' + r.codigo + ' · Comparte el código en privado.';
+        $('chiefName').value = '';
+      } catch (e) {
+        $('chiefMsg').textContent = e.message;
+      }
+    };
+
+    $('histStore').onchange = () => ($('cutExcel').hidden = $('histStore').value !== 'BODEGA GENERAL');
+    $('diffExcel').onclick = () => exportDifferences($('histStore').value, 'PISTOLEO', 'histMsg');
+    $('cutExcel').onclick = () => exportDifferences('BODEGA GENERAL', 'ARCHIVO', 'histMsg');
+
+    let warehouseData = null,
+      warehouseBaseParsed = null,
+      warehouseBaseBusy = false;
+
+    async function refreshWarehouse() {
+      warehouseData = await api('bodega_estado');
+      let c = warehouseData.cut;
+      $('warehouseBaseInfo').textContent = warehouseData.base
+        ? 'Base actualizada: ' + fmt(warehouseData.base.filas) + ' unidades · ' + warehouseData.base.usuario
+        : 'Base teórica nacional vigente, asignada a bodega.';
+      $('warehouseBasePreview').disabled =
+        !warehouseData.baseEditable || warehouseBaseBusy || !!warehouseData.stage;
+      $('warehouseBaseUpload').disabled =
+        !warehouseData.baseEditable || warehouseBaseBusy || !!warehouseData.stage || !warehouseBaseParsed;
+      $('warehouseBaseCancel').hidden = !warehouseData.stage;
+      $('warehouseBaseCancel').disabled = warehouseBaseBusy;
+      if (warehouseData.stage && !warehouseBaseBusy) {
+        $('warehouseBaseMsg').textContent = 'Existe una carga pendiente. Cancélala antes de iniciar otra.';
+      }
+      $('warehouseState').textContent =
+        warehouseData.tienda +
+        ' · ' +
+        (warehouseData.ingresoDisponible ? 'Habilitada' : 'Pendiente de autorización anticipada') +
+        ' · ' +
+        warehouseData.empresas.join(', ');
+      $('warehouseUpload').disabled = !warehouseData.ingresoDisponible;
+      $('warehouseExcel').disabled = !c;
+      $('warehouseSummary').textContent = c
+        ? 'Última carga: ' +
+          c.archivo +
+          ' · ' +
+          fmt(c.filas) +
+          ' físicos · ' +
+          fmt(c.metricas.faltantes) +
+          ' pendientes · ' +
+          fmt(c.metricas.sobrantes) +
+          ' sobrantes'
+        : 'Sin corte físico cargado.';
+      $('updated').textContent = 'Actualizado ' + new Date().toLocaleTimeString('es-CO');
+    }
+
+    async function parseWarehouseExport(file, allowed, aliases) {
+      let e = COMPANY.find(([x]) => file.name.toUpperCase().includes(x))?.[1];
+      if (!e || !allowed.includes(e)) {
+        throw Error('Empresa no autorizada o nombre de archivo no reconocido: ' + file.name);
+      }
+      let rows = [],
+        seen = new Set(),
+        read = 0;
+      for (let c of await exportRows(file)) {
+        read++;
+        let [entrada, site, plu, prod, cat, marca, ref, fam, sub, gen, serial, co, prov, ve, prest, dias, q] = c;
+        site = site.toUpperCase();
+        if (groupName(site) !== 'BODEGA GENERAL' && !aliases.has(site)) continue;
+        serial = serial.toUpperCase().replace(/\s/g, '');
+        if (!serial || q !== '1' || seen.has(serial)) {
+          throw Error('Serial, cantidad o duplicado inválido en ' + site);
+        }
+        seen.add(serial);
+        rows.push([e, site, serial, prod, cat, fam, sub, 1, decimal(co), decimal(ve), plu]);
+      }
+      if (!rows.length) throw Error('No hay registros de Bodega General para ' + e);
+      return { empresa: e, rows, leidos: read };
+    }
+
+    $('warehouseBaseFiles').onchange = () => {
+      warehouseBaseParsed = null;
+      $('warehouseBaseUpload').disabled = true;
+    };
+
+    $('warehouseBasePreview').onclick = async () => {
+      let msg = $('warehouseBaseMsg');
+      warehouseBaseParsed = null;
+      $('warehouseBaseUpload').disabled = true;
+      try {
+        let fs = [...$('warehouseBaseFiles').files];
+        if (!fs.length) throw Error('Selecciona los archivos exportados');
+        let emp = new Set(),
+          rows = [],
+          total = 0,
+          alias = new Set(warehouseData.aliases || []);
+        for (let f of fs) {
+          msg.textContent = 'Verificando ' + f.name;
+          let x = await parseWarehouseExport(f, warehouseData.empresas, alias);
+          if (emp.has(x.empresa)) throw Error('Empresa repetida');
+          emp.add(x.empresa);
+          rows.push(...x.rows);
+          total += x.leidos;
+        }
+        if (rows.length > 25000) throw Error('Máximo 25.000 seriales de bodega por carga');
+        warehouseBaseParsed = { empresas: [...emp], rows };
+        msg.textContent =
+          'Verificado: ' +
+          fmt(rows.length) +
+          ' registros de bodega; ' +
+          fmt(total - rows.length) +
+          ' de otras ubicaciones excluidos. Empresas: ' +
+          [...emp].join(', ') +
+          '. Las empresas no seleccionadas se conservan.';
+        $('warehouseBaseUpload').disabled = !warehouseData.baseEditable;
+      } catch (e) {
+        msg.textContent = e.message;
+      }
+    };
+
+    $('warehouseBaseUpload').onclick = async () => {
+      let x = warehouseBaseParsed,
+        msg = $('warehouseBaseMsg');
+      if (
+        !x ||
+        warehouseBaseBusy ||
+        !confirm(
+          '¿Activar ' +
+            fmt(x.rows.length) +
+            ' registros de base teórica únicamente en Bodega General? No modifica las otras ubicaciones.'
+        )
+      ) {
+        return;
+      }
+      warehouseBaseBusy = true;
+      $('warehouseBaseUpload').disabled = true;
+      $('warehouseBasePreview').disabled = true;
+      try {
+        let r = await api('bodega_base_inicio', { empresas: x.empresas, total: x.rows.length });
+        for (let off = 0; off < x.rows.length; off += 1000) {
+          let b = x.rows.slice(off, off + 1000);
+          await api('bodega_base_bloque', { id: r.id, offset: off, rows: b });
+          msg.textContent = 'Guardados ' + fmt(off + b.length) + ' / ' + fmt(x.rows.length);
+        }
+        let result = await api('bodega_base_activar', { id: r.id, confirmado: true });
+        warehouseBaseParsed = null;
+        msg.textContent =
+          'Base de bodega activada: ' +
+          fmt(result.base.filas) +
+          ' unidades totales. Catálogo anterior conservado.';
+      } catch (e) {
+        msg.textContent =
+          e.message + ' · Si quedó preparación pendiente, cancélala y comienza nuevamente.';
+      } finally {
+        warehouseBaseBusy = false;
+        try {
+          await refreshWarehouse();
+        } catch (e) {
+          msg.textContent = e.message;
+        }
+      }
+    };
+
+    $('warehouseBaseCancel').onclick = async () => {
+      if (!confirm('¿Cancelar la preparación? La base activa no cambia.')) return;
+      try {
+        await api('bodega_base_cancelar');
+        warehouseBaseParsed = null;
+        $('warehouseBaseMsg').textContent = 'Preparación cancelada';
+        await refreshWarehouse();
+      } catch (e) {
+        $('warehouseBaseMsg').textContent = e.message;
+      }
+    };
+
+    function parsePhysical(text) {
+      text = text.replace(/^\uFEFF/, '').trim();
+      let lines = text.split(/\r?\n/),
+        sep = lines[0].includes(';') ? ';' : ',';
+      let split = line => {
+        let out = [],
+          v = '',
+          quoted = false;
+        for (let i = 0; i < line.length; i++) {
+          let c = line[i];
+          if (c === '"') {
+            if (quoted && line[i + 1] === '"') {
+              v += '"';
+              i++;
+            } else {
+              quoted = !quoted;
+            }
+          } else if (c === sep && !quoted) {
+            out.push(v.trim());
+            v = '';
+          } else {
+            v += c;
+          }
+        }
+        if (quoted) throw Error('Comillas sin cerrar');
+        out.push(v.trim());
+        return out;
+      };
+      let h = split(lines.shift()).map(v => v.toUpperCase()),
+        e = h.indexOf('EMPRESA'),
+        s = h.indexOf('SERIAL');
+      if (e < 0 || s < 0) throw Error('El CSV requiere encabezados Empresa y Serial.');
+      return lines
+        .filter(x => x.trim())
+        .map(x => {
+          let row = split(x);
+          return [row[e] || '', row[s] || ''];
+        });
+    }
+
+    $('warehouseTemplate').onclick = () =>
+      downloadBytes('\ufeffEmpresa;Serial\r\n', 'Plantilla_Conteo_Bodega.csv', 'text/csv;charset=utf-8');
+
+    $('warehouseUpload').onclick = async () => {
+      let f = $('warehouseFile').files[0],
+        msg = $('warehouseMsg');
+      if (!f) {
+        msg.textContent = 'Selecciona un CSV.';
+        return;
+      }
+      try {
+        let rows = parsePhysical(await f.text());
+        if (!rows.length) throw Error('El CSV está vacío.');
+        if (
+          !confirm(
+            '¿Confirmar ' +
+              fmt(rows.length) +
+              ' seriales físicos de Bodega General? Se conservarán los cortes anteriores; no sustituye el pistoleo.'
+          )
+        ) {
+          return;
+        }
+        $('warehouseUpload').disabled = true;
+        msg.textContent = 'Cargando…';
+        let r = await api('bodega_cargar', { rows, archivo: f.name, confirmado: true });
+        msg.textContent = 'Carga confirmada: ' + fmt(r.cut.filas) + ' seriales.';
+        await refreshWarehouse();
+      } catch (e) {
+        msg.textContent = e.message;
+      } finally {
+        $('warehouseUpload').disabled = !warehouseData?.ingresoDisponible;
+      }
+    };
+
+    $('warehouseExcel').onclick = () =>
+      exportDifferences('BODEGA GENERAL', 'ARCHIVO', 'warehouseExportMsg');
+    $('warehouseScanExcel').onclick = () =>
+      exportDifferences('BODEGA GENERAL', 'PISTOLEO', 'warehouseExportMsg');
+
+    $('makeAct').onclick = async () => {
+      try {
+        let d = await api('detalle_grupo', { tienda: $('actStore').value });
+        $('actContent').innerHTML =
+          '<h1>Acta de inventario general 2027</h1><h2>' +
+          esc(d.tienda) +
+          '</h2><p>' +
+          esc(labels[d.estado] || d.estado) +
+          ' · ' +
+          (d.estado.startsWith('CERRADO') ? 'Resultado cerrado' : 'Resultado preliminar') +
+          '</p><table><thead><tr><th>Familia / subfamilia</th><th>Teórico</th><th>Cruzado</th><th>Pendiente</th><th>Costo</th></tr></thead><tbody>' +
+          d.familias
+            .map(
+              f =>
+                '<tr>' +
+                [
+                  f.empresa + ' · ' + f.familia + ' / ' + f.subfamilia,
+                  fmt(f.teorico),
+                  fmt(f.cruzados),
+                  fmt(f.faltantes),
+                  money(f.costo_total)
+                ]
+                  .map(x => '<td>' + esc(x) + '</td>')
+                  .join('') +
+                '</tr>'
+            )
+            .join('') +
+          '</tbody></table><p><b>Totales:</b> ' +
+          fmt(d.teorico) +
+          ' teórico · ' +
+          fmt(d.cruzados) +
+          ' cruzado · ' +
+          fmt(d.faltantes) +
+          ' pendiente/faltante · ' +
+          fmt(d.sobrantes) +
+          ' sobrante.</p><div class="signs">' +
+          ['Responsable del conteo', 'Líder de tienda', 'Supervisor', 'Director comercial', 'Gerente general']
+            .map(x => '<div>' + x + '</div>')
+            .join('') +
+          '</div>';
+      } catch (e) {
+        say(e.message, 'red');
+      }
+    };
+
+    $('print').onclick = () => {
+      if ($('actContent').textContent) window.print();
+    };
+
+    $('famFilter').hidden = true;
+    $('subFilter').hidden = true;
+    if (auth) show();
+    setInterval(refresh, 30000);
+
+    let officeParsed = null;
+
+    $('officeFiles').onchange = () => {
+      officeParsed = null;
+      $('officeUpload').disabled = true;
+    };
+
+    $('officePreview').onclick = async () => {
+      const out = $('officeResult'),
+        btn = $('officePreview');
+      btn.disabled = true;
+      officeParsed = null;
+      $('officeUpload').disabled = true;
+      out.textContent = 'Verificando…';
+      try {
+        const files = [...$('officeFiles').files];
+        if (!files.length) throw Error('Selecciona al menos un archivo.');
+        const companies = new Set(),
+          seen = new Set(),
+          summary = [],
+          officeRows = [];
+        let total = 0;
+        for (const f of files) {
+          const e = COMPANY.find(([x]) => f.name.toUpperCase().includes(x))?.[1];
+          if (!e || companies.has(e)) throw Error('Empresa no reconocida o repetida: ' + f.name);
+          companies.add(e);
+          let n = 0,
+            excluded = 0,
+            cost = 0;
+          for (const c of await exportRows(f)) {
+            const site = c[1].trim().toUpperCase();
+            if (groupName(site) !== 'OFICINA PRINCIPAL GENERAL') {
+              excluded++;
+              continue;
+            }
+            const serial = c[10].toUpperCase().replace(/\s/g, '');
+            if (!serial || c[16] !== '1') throw Error('Serial o cantidad inválida en ' + e);
+            const k = e + '|' + serial;
+            if (seen.has(k)) throw Error('Serial duplicado: ' + k);
+            seen.add(k);
+            cost += decimal(c[11]);
+            officeRows.push([e, site, serial, c[3], c[4], c[7], c[8], 1, decimal(c[11]), decimal(c[13]), c[2]]);
+            n++;
+          }
+          total += n;
+          summary.push(
+            e +
+              ': ' +
+              fmt(n) +
+              ' unidades de Oficina Principal · ' +
+              money(cost) +
+              ' · ' +
+              fmt(excluded) +
+              ' registros de otras ubicaciones excluidos'
+          );
+        }
+        if (!total) throw Error('No se encontraron registros de Oficina Principal.');
+        officeParsed = { rows: officeRows, empresas: [...new Set(officeRows.map(r => r[0]))] };
+        $('officeUpload').disabled = !['ADMIN', 'OPERADOR'].includes(auth?.rol);
+        out.textContent =
+          summary.join('\n') +
+          '\nTotal Oficina Principal: ' +
+          fmt(total) +
+          ' unidades. Verificación local: no se guardó ni modificó ninguna base.';
+      } catch (e) {
+        out.textContent = 'Error: ' + e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    $('officeStatus').onclick = async () => {
+      try {
+        let r = await api('office_status');
+        $('officeResult').textContent = r.base
+          ? 'Base diaria guardada: ' +
+            fmt(r.base.total) +
+            ' unidades · ' +
+            money(r.base.costo) +
+            ' · ' +
+            r.base.empresas.join(', ')
+          : r.stage
+          ? 'Preparación pendiente: ' + r.stage.id
+          : 'Sin base diaria activa.';
+      } catch (e) {
+        $('officeResult').textContent = e.message;
+      }
+    };
+
+    $('officeCancel').onclick = async () => {
+      if (!confirm('¿Cancelar solo la preparación diaria? No elimina la base activa.')) return;
+      try {
+        await api('office_cancel');
+        $('officeResult').textContent = 'Preparación cancelada. Las hojas previas se conservan.';
+      } catch (e) {
+        $('officeResult').textContent = e.message;
+      }
+    };
+
+    $('officeUpload').onclick = async () => {
+      if (!officeParsed || !confirm('¿Guardar una base diaria independiente? No modifica la base nacional ni el pistoleo oficial.')) {
+        return;
+      }
+      let x = officeParsed,
+        msg = $('officeResult');
+      for (let id of ['officeUpload', 'officePreview', 'officeFiles', 'officeCancel', 'officeStatus']) {
+        $(id).disabled = true;
+      }
+      try {
+        let { id } = await api('office_start', { total: x.rows.length, empresas: x.empresas });
+        for (let i = 0; i < x.rows.length; i += 500) {
+          let r = await api('office_block', { id, offset: i, rows: x.rows.slice(i, i + 500) });
+          msg.textContent = 'Guardando ' + fmt(r.guardados) + ' / ' + fmt(x.rows.length);
+        }
+        let r = await api('office_finish', { id });
+        msg.textContent =
+          'Base diaria guardada: ' +
+          fmt(r.base.total) +
+          ' unidades · ' +
+          money(r.base.costo) +
+          '. Pistoleo diario aún no conectado.';
+        officeParsed = null;
+      } catch (e) {
+        msg.textContent =
+          'Carga interrumpida: ' + e.message + '. Consulta el estado antes de cancelar o repetir.';
+      } finally {
+        for (let id of ['officePreview', 'officeFiles', 'officeCancel', 'officeStatus']) {
+          $(id).disabled = false;
+        }
+        $('officeUpload').disabled = true;
+      }
+    };
+  
+    // --- V25 Consolidado Corregido (Bloque 03-C2) ---
+    async function exportExcel10(tienda, msgId) {
+      const el = $(msgId);
+      try {
+        el.textContent = 'Generando Excel consolidado de 10 hojas…';
+        const r = await api('excel_consolidado', { tienda });
+        const h = r.headers;
+        const bytes = INVGN_XLSX([
+          { name: 'Resumen', rows: r.resumen },
+          { name: 'Inventario teórico', rows: [h.base, ...r.teorico] },
+          { name: 'Inventario físico', rows: [h.base, ...r.fisico] },
+          { name: 'Cruzados', rows: [h.base, ...r.cruzados] },
+          { name: 'Pendientes', rows: [h.base, ...r.pendientes] },
+          { name: 'Faltantes definitivos', rows: [h.base, ...r.faltantesDef] },
+          { name: 'Sobrantes', rows: [h.base, ...r.sobrantes] },
+          { name: 'Coincidencias nacionales', rows: [h.coincidencias, ...r.coincidencias] },
+          { name: 'Conciliación', rows: [h.conciliacion, ...r.conciliacion] },
+          { name: 'Usuarios', rows: [h.usuarios, ...r.usuarios] }
+        ]);
+        downloadBytes(bytes, 'Consolidado_10Hojas_' + tienda.replace(/[^\p{L}\p{N}]+/gu, '_') + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        el.textContent = 'Excel de 10 hojas generado correctamente.';
+      } catch (e) {
+        el.textContent = 'Error Excel 10 hojas: ' + e.message;
+      }
+    }
+
+    async function renderOfficeUsers() {
+      const box = $('officeUsersBox');
+      if (!box) return;
+      try {
+        const r = await api('office_users');
+        if (!r.users || !r.users.length) {
+          box.innerHTML = '<small class="muted">Sin usuarios conectados en la base diaria.</small>';
+          return;
+        }
+        box.replaceChildren();
+        for (const u of r.users) {
+          const div = document.createElement('div');
+          div.className = 'aud';
+          const sp = document.createElement('span');
+          sp.innerHTML = '<b>' + esc(u.auditor) + '</b> · ' + (u.conectado ? 'Sesión abierta' : 'Salió: ' + esc(u.motivo || '—')) + ' · ' + fmt(u.unidades) + ' unid.';
+          div.append(sp);
+          if (u.conectado && u.sesionId) {
+            const btn = document.createElement('button');
+            btn.textContent = 'Liberar usuario';
+            btn.onclick = async () => {
+              if (!confirm('¿Confirmas que ' + u.auditor + ' no tiene lecturas pendientes en su dispositivo?')) return;
+              try {
+                await api('office_release', { sesionId: u.sesionId, confirmado: true });
+                renderOfficeUsers();
+              } catch (e) {
+                $('officeResult').textContent = e.message;
+              }
+            };
+            div.append(btn);
+          }
+          box.append(div);
+        }
+      } catch (e) {}
+    }
+
+    if ($('officeMigrate')) {
+      $('officeMigrate').onclick = async () => {
+        try {
+          const r = await api('office_migrate');
+          $('officeResult').textContent = (r.migrado ? 'Migración 03-B completada. ' : 'Base ya migrada. ') + 'Unidades: ' + fmt(r.filasBase) + ' · Código D4: ' + r.base.codigo + ' · Código D5: ' + r.base.codigo5;
+          renderOfficeUsers();
+        } catch (e) {
+          $('officeResult').textContent = e.message;
+        }
+      };
+    }
+    if ($('officeFinalize')) {
+      $('officeFinalize').onclick = async () => {
+        if (!confirm('¿Finalizar la jornada actual de Oficina Principal Diaria?')) return;
+        try {
+          const r = await api('office_finalizar');
+          $('officeResult').textContent = 'Estado actualizado: ' + r.estado;
+          renderOfficeUsers();
+        } catch (e) {
+          $('officeResult').textContent = e.message;
+        }
+      };
+    }
+    if ($('officeExcel10')) {
+      $('officeExcel10').onclick = () => exportExcel10('OFICINA PRINCIPAL DIARIA', 'officeResult');
+    }
+    if ($('officeDetach')) {
+      $('officeDetach').onclick = async () => {
+        if (!confirm('¿Crear respaldo en Drive y retirar la base diaria activa? No borra las hojas.')) return;
+        try {
+          const r = await api('office_detach', { confirmado: true });
+          $('officeResult').textContent = 'Base diaria archivada. Respaldo: ' + (r.archivado.backupUrl || 'creado');
+          renderOfficeUsers();
+        } catch (e) {
+          $('officeResult').textContent = e.message;
+        }
+      };
+    }
+    if ($('detachNational')) {
+      $('detachNational').onclick = async () => {
+        try {
+          if (auth.rol !== 'ADMIN') throw Error('Solo administrador');
+          if (!data.version) throw Error('Sin base nacional activa');
+          if (!confirm('¿Confirmas que todos los dispositivos oficiales guardaron sus lecturas y cerraron sesión?')) return;
+          if (prompt('Se retirará solo la base nacional de pruebas. Escribe RETIRAR PRUEBAS') !== 'RETIRAR PRUEBAS') return;
+          await api('national_detach_test', { version: data.version, confirmacion: 'RETIRAR PRUEBAS', colasVacias: true });
+          await refresh();
+          $('uploadStatus').textContent = 'Base nacional retirada. Hojas de prueba conservadas; base diaria intacta.';
+        } catch (e) {
+          $('uploadStatus').textContent = e.message;
+        }
+      };
+    }
+
+  </script>
+</body>
+</html>
