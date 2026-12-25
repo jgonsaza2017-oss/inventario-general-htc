@@ -653,6 +653,43 @@
         overflow: visible;
       }
     }
+
+    /* === V35 CIERRE DEFINITIVO === */
+    /* C01: Filtros desplegables sin recorte */
+    #analysisFilters, #analysisFilters .mgmt-acc-body, #analysisFilters .filters { overflow: visible !important; }
+    #analysisFilters .filter[open] > div { z-index: 200; }
+
+    /* C03: Tabla expandida de análisis por producto */
+    .pd-detail-cell { white-space: normal !important; background: #f8fafc; padding: 12px !important; border-left: 4px solid #365be8; }
+    .pd-inner-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 8px; background: #fff; }
+    .pd-inner-table th, .pd-inner-table td { border: 1px solid #dbe4f0; padding: 6px 8px; }
+    .pd-inner-table th { position: static; background: #eef3fa; color: #122a52; }
+    .pd-row-empty { color: #64748b; background: #f8fafc; }
+    .pd-row-ok { background: #ecfdf5; }
+
+    /* C08: Formulario de Actas con etiquetas visibles */
+    .acta-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .acta-field label { display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .acta-field input, .acta-field select, .acta-field textarea { width: 100%; }
+
+    /* C11: Menú móvil con backdrop y botón de cierre */
+    .mob-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 999; }
+    .mob-backdrop.mob-open { display: block; }
+    .mob-close-btn { display: none; background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28); border-radius: 8px; padding: 5px 10px; font-size: 14px; cursor: pointer; }
+    @media (max-width: 650px) {
+      .mob-close-btn { display: inline-block; }
+      aside nav { display: grid !important; flex-direction: column; overflow-y: auto; }
+      aside nav button { text-align: left; white-space: normal; }
+    }
+
+    /* C09: Impresión limpia de Actas (sin #analysisFilters ni menús) */
+    @media print {
+      #analysisFilters, .mob-backdrop, .mob-menu-btn, .mob-close-btn, #notice { display: none !important; }
+      .acta-print-head { display: block !important; margin-bottom: 10px; }
+      .pd-inner-table, table thead { display: table-header-group; }
+      tr { break-inside: avoid; page-break-inside: avoid; }
+    }
+
   </style>
 </head>
 <body>
@@ -671,10 +708,11 @@
   </section>
 
   <div id="app" class="app hidden">
+    <div id="mobBackdrop" class="mob-backdrop"></div>
     <aside>
-      <div class="brand">
-        HTC AuditPro
-        <small>INVENTARIO GENERAL 2027</small>
+      <div class="brand" style="display:flex;justify-content:space-between;align-items:center">
+        <div>HTC AuditPro<small>INVENTARIO GENERAL 2027</small></div>
+        <button type="button" id="mobCloseBtn" class="mob-close-btn" aria-label="Cerrar menú">✕</button>
       </div>
       <nav>
         <button data-view="general" class="active">Panel general</button>
@@ -1025,27 +1063,35 @@
             <button id="makeAct">Generar acta</button>
             <button id="print">Imprimir / PDF</button>
           </div>
-          <div class="no-print" style="margin-top:10px;padding:10px;border:1px solid #dbe4f0;border-radius:8px;background:#f8fafc">
-            <div class="row" style="margin-bottom:6px">
-              <input id="sigResp" placeholder="Responsable del conteo (opcional)" style="max-width:210px">
-              <input id="sigLider" placeholder="Líder de tienda (opcional)" style="max-width:210px">
-              <input id="sigSup" placeholder="Supervisor (opcional)" style="max-width:210px">
-              <input id="sigDir" placeholder="Director comercial (opcional)" style="max-width:210px">
-              <input id="sigGer" placeholder="Gerente general (opcional)" style="max-width:210px">
+          <div class="no-print" style="margin-top:10px;padding:12px;border:1px solid #dbe4f0;border-radius:8px;background:#f8fafc">
+            <div class="acta-form-grid">
+              <div class="acta-field"><label for="sigResp">Responsable del conteo</label><input id="sigResp" placeholder="Nombre completo (opcional)"></div>
+              <div class="acta-field"><label for="sigLider">Líder de tienda</label><input id="sigLider" placeholder="Nombre completo (opcional)"></div>
+              <div class="acta-field"><label for="sigSup">Supervisor</label><input id="sigSup" placeholder="Nombre completo (opcional)"></div>
+              <div class="acta-field"><label for="sigDir">Director comercial</label><input id="sigDir" placeholder="Nombre completo (opcional)"></div>
+              <div class="acta-field"><label for="sigGer">Gerente general</label><input id="sigGer" placeholder="Nombre completo (opcional)"></div>
             </div>
-            <div class="row">
-              <select id="actAdminState" style="max-width:280px">
-                <option value="SIN_NOVEDADES">Estado administrativo: Sin novedades pendientes</option>
-                <option value="CON_NOVEDADES">Estado administrativo: Con novedades pendientes de gestión</option>
-              </select>
-              <div id="actAdminAreas" class="area-checks">
-                <span class="muted">Áreas:</span>
-                <label><input type="checkbox" class="actAreaChk" value="Logística" disabled> Logística</label>
-                <label><input type="checkbox" class="actAreaChk" value="Financiera" disabled> Financiera</label>
-                <label><input type="checkbox" class="actAreaChk" value="Profinanciera" disabled> Profinanciera</label>
-                <label><input type="checkbox" class="actAreaChk" value="Otra área" disabled> Otra área</label>
+            <div class="acta-form-grid">
+              <div class="acta-field">
+                <label for="actAdminState">Estado administrativo (independiente del operativo)</label>
+                <select id="actAdminState">
+                  <option value="SIN_NOVEDADES">Sin novedades pendientes</option>
+                  <option value="CON_NOVEDADES">Con novedades pendientes de gestión</option>
+                </select>
               </div>
-              <input id="actAdminObs" placeholder="Observaciones documentales (opcional)" style="flex:1;min-width:220px">
+              <div class="acta-field">
+                <label>Áreas administrativas (solo si hay novedades pendientes)</label>
+                <div id="actAdminAreas" class="area-checks">
+                  <label><input type="checkbox" class="actAreaChk" value="Logística" disabled> Logística</label>
+                  <label><input type="checkbox" class="actAreaChk" value="Financiera" disabled> Financiera</label>
+                  <label><input type="checkbox" class="actAreaChk" value="Profinanciera" disabled> Profinanciera</label>
+                  <label><input type="checkbox" class="actAreaChk" value="Otra área" disabled> Otra área</label>
+                </div>
+              </div>
+            </div>
+            <div class="acta-field">
+              <label for="actAdminObs">Observaciones administrativas (opcional)</label>
+              <textarea id="actAdminObs" rows="2" placeholder="Observaciones documentales…"></textarea>
             </div>
           </div>
           <div id="actContent"></div>
@@ -1423,16 +1469,14 @@
             else stateGroups.sin.push(u);
           }
           const grpMeta = [
-            ['activo', 'st-activo', 'Activo'],
-            ['descanso', 'st-descanso', 'Descanso'],
-            ['almuerzo', 'st-almuerzo', 'Almuerzo'],
-            ['inactivo', 'st-inactivo', 'Inactivo / Jornada finalizada'],
-            ['sin', 'st-sin', 'Sin iniciar']
+            ['activo', 'st-activo', 'En línea'],
+            ['descanso', 'st-descanso', 'En descanso'],
+            ['almuerzo', 'st-almuerzo', 'En almuerzo'],
+            ['inactivo', 'st-inactivo', 'Inactivos / Finalizados']
           ];
           const accWrap = document.createElement('div');
           for (const [k, cls, label] of grpMeta) {
             const arr = stateGroups[k];
-            if (!arr.length) continue;
             const det = document.createElement('details');
             det.className = 'acc-state ' + cls;
             const sumEl = document.createElement('summary');
@@ -1800,7 +1844,9 @@
           document.querySelectorAll('nav button').forEach(q => q.classList.toggle('active', q === b));
           document.querySelectorAll('.view').forEach(q => q.classList.toggle('hidden', q.id !== view));
           $('heading').textContent = b.textContent;
-          $('filters').hidden = ['archivos', 'acta', 'bodega'].includes(view);
+          const hideF = ['archivos', 'acta', 'bodega'].includes(view);
+          if ($('analysisFilters')) $('analysisFilters').hidden = hideF;
+          $('filters').hidden = hideF;
           $('jornada').disabled = view !== 'general';
           $('famFilter').hidden = view === 'general';
           $('subFilter').hidden = view === 'general';
@@ -2572,9 +2618,9 @@
           '<h1>Acta de inventario general 2027</h1><h2>' +
           esc(d.tienda) +
           '</h2><p>' +
-          esc(labels[d.estado] || d.estado) +
+          (d.estado === 'ABIERTO_D4' && !(d.cruzados > 0) ? 'Programada · Sin iniciar' : esc(labels[d.estado] || d.estado)) +
           ' · ' +
-          (d.estado.startsWith('CERRADO') ? 'Resultado cerrado' : 'Resultado preliminar') +
+          (d.estado.startsWith('CERRADO') ? 'Jornada cerrada · Resultado definitivo' : 'Resultado preliminar') +
           '</p><table><thead><tr><th>Familia / subfamilia</th><th>Teórico</th><th>Cruzado</th><th>Pendiente</th><th>Faltante definitivo</th><th>Costo</th></tr></thead><tbody>' +
           d.familias
             .map(
@@ -2649,16 +2695,20 @@
     // === Menú hamburguesa móvil ===
     if ($('mobMenuBtn')) {
       const asideEl = document.querySelector('aside');
+      const bdEl = $('mobBackdrop');
+      const closeMob = () => {
+        asideEl.classList.remove('mob-open');
+        if (bdEl) bdEl.classList.remove('mob-open');
+        document.body.classList.remove('mob-nav-open');
+      };
       $('mobMenuBtn').onclick = () => {
         const openNow = asideEl.classList.toggle('mob-open');
+        if (bdEl) bdEl.classList.toggle('mob-open', openNow);
         document.body.classList.toggle('mob-nav-open', openNow);
       };
-      document.querySelectorAll('nav button').forEach(b => {
-        b.addEventListener('click', () => {
-          asideEl.classList.remove('mob-open');
-          document.body.classList.remove('mob-nav-open');
-        });
-      });
+      if ($('mobCloseBtn')) $('mobCloseBtn').onclick = closeMob;
+      if (bdEl) bdEl.onclick = closeMob;
+      document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', closeMob));
     }
 
 
@@ -2699,13 +2749,40 @@
           return;
         }
         msg.textContent = 'Mostrando ' + r.rows.length + ' de ' + fmt(r.total) + ' referencia(s) · Página ' + r.page;
-        wrap.innerHTML = '<table><thead><tr><th>Marca</th><th>Producto</th><th>Referencia</th><th class="num">Teórico</th><th class="num">Cruzado</th><th class="num">Pend.</th><th class="num">Falt. def.</th><th class="num">Costo unit.</th><th class="num">Costo dif.</th><th class="num">Exist./Dif.</th></tr></thead><tbody>' +
-          r.rows.map(row => {
+        wrap.innerHTML = '<table class="pd-main-table"><thead><tr>' +
+          '<th>Familia</th><th>Subfamilia</th><th>Marca</th><th>Producto y variante</th><th>Referencia</th><th>PLU</th>' +
+          '<th class="num">Teórico</th><th class="num">Cruzado</th><th class="num">Pend.</th><th class="num">Falt. def.</th><th class="num">Sobrantes</th>' +
+          '<th class="num">Costo unit.</th><th class="num">Costo dif.</th><th class="num">Con exist.</th><th class="num">Con dif.</th>' +
+          '</tr></thead><tbody>' +
+          r.rows.map((row, idx) => {
             const cu = row.costosMultiples ? 'Varios' : (row.costoUnitario != null ? money(row.costoUnitario) : '—');
-            return '<tr><td>' + esc(row.marca) + '</td><td><details><summary style="cursor:pointer">' + esc(row.producto) + '</summary><div style="padding:4px 0;font-size:11px">' +
-              (row.detalle || []).map(dt => '<div>' + (dt.sinExistenciaTeorica && !dt.sobrantes ? '<span class="muted">[Sin existencia teórica]</span> ' : '') + esc(dt.tienda) + ' (' + esc(dt.empresa) + ') · Teó: ' + fmt(dt.teorico) + ' · Cruz: ' + fmt(dt.cruzado) + ' · Pend: ' + fmt(dt.pendientes) + ' · Falt. def.: ' + fmt(dt.faltantesDef) + ' · ' + money(dt.costoDif) + '</div>').join('') +
-              '</div></details></td><td>' + esc(row.referencia) + '</td><td class="num">' + fmt(row.teorico) + '</td><td class="num green">' + fmt(row.cruzado) + '</td><td class="num amber">' + fmt(row.pendientes) + '</td><td class="num red">' + fmt(row.faltantesDef) + '</td><td class="num amber">' + fmt(row.sobrantes || 0) + '</td><td class="num">' + cu + '</td><td class="num red">' + money(row.costoTotalDif) + '</td><td class="num">' + (row.tiendasConExistencia ?? 0) + '/' + row.tiendasAfectadas + '</td></tr>';
+            const detRows = (row.detalle || []).map(dt => {
+              const cls = dt.sinExistenciaTeorica && !dt.sobrantes ? 'pd-row-empty' : (dt.pendientes === 0 && dt.faltantesDef === 0 && dt.sobrantes === 0 && dt.teorico > 0 ? 'pd-row-ok' : '');
+              const stLabel = dt.sinExistenciaTeorica && !dt.sobrantes ? 'Sin existencia teórica' : (dt.pendientes === 0 && dt.faltantesDef === 0 && dt.sobrantes === 0 ? 'Conciliado' : (dt.sobrantes > 0 ? 'Sobrante' : (dt.faltantesDef > 0 ? 'Faltante definitivo' : 'Pendiente')));
+              return '<tr class="' + cls + '"><td>' + esc(dt.empresa) + '</td><td>' + esc(dt.tienda) + '</td><td class="num">' + fmt(dt.teorico) + '</td><td class="num green">' + fmt(dt.cruzado) + '</td><td class="num amber">' + fmt(dt.pendientes) + '</td><td class="num red">' + fmt(dt.faltantesDef) + '</td><td class="num amber">' + fmt(dt.sobrantes || 0) + '</td><td class="num red">' + money(dt.costoDif) + '</td><td>' + stLabel + '</td></tr>';
+            }).join('');
+            return '<tr class="pd-prod-row" data-pdidx="' + idx + '" style="cursor:pointer">' +
+              '<td>' + esc(row.familia) + '</td><td>' + esc(row.subfamilia) + '</td><td>' + esc(row.marca) + '</td>' +
+              '<td><b>▸ ' + esc(row.producto) + '</b></td><td>' + esc(row.referencia) + '</td><td>' + esc(row.codigoProducto || '—') + '</td>' +
+              '<td class="num">' + fmt(row.teorico) + '</td><td class="num green">' + fmt(row.cruzado) + '</td>' +
+              '<td class="num amber">' + fmt(row.pendientes) + '</td><td class="num red">' + fmt(row.faltantesDef) + '</td>' +
+              '<td class="num amber">' + fmt(row.sobrantes || 0) + '</td><td class="num">' + cu + '</td>' +
+              '<td class="num red">' + money(row.costoTotalDif) + '</td>' +
+              '<td class="num">' + (row.tiendasConExistencia ?? 0) + '</td><td class="num">' + (row.tiendasAfectadas ?? 0) + '</td></tr>' +
+              '<tr id="pdDet_' + idx + '" class="hidden"><td colspan="15" class="pd-detail-cell">' +
+              '<b>' + esc(row.producto) + '</b> · Marca: ' + esc(row.marca) + ' · Ref: ' + esc(row.referencia) + ' · PLU: ' + esc(row.codigoProducto || '—') +
+              ' · Ubicaciones con existencia: ' + (row.tiendasConExistencia ?? 0) + ' · Con diferencias: ' + (row.tiendasAfectadas ?? 0) +
+              '<table class="pd-inner-table"><thead><tr><th>Empresa</th><th>Ubicación</th><th class="num">Teórico</th><th class="num">Cruzado</th><th class="num">Pendiente</th><th class="num">Falt. def.</th><th class="num">Sobrante</th><th class="num">Costo dif.</th><th>Estado</th></tr></thead><tbody>' +
+              detRows +
+              '<tr style="font-weight:700;background:#eef3fa"><td colspan="2">TOTALES</td><td class="num">' + fmt(row.teorico) + '</td><td class="num green">' + fmt(row.cruzado) + '</td><td class="num amber">' + fmt(row.pendientes) + '</td><td class="num red">' + fmt(row.faltantesDef) + '</td><td class="num amber">' + fmt(row.sobrantes || 0) + '</td><td class="num red">' + money(row.costoTotalDif) + '</td><td></td></tr>' +
+              '</tbody></table></td></tr>';
           }).join('') + '</tbody></table>';
+        wrap.querySelectorAll('.pd-prod-row').forEach(tr => {
+          tr.onclick = () => {
+            const det = $('pdDet_' + tr.dataset.pdidx);
+            if (det) det.classList.toggle('hidden');
+          };
+        });
         const totalPages = Math.max(1, Math.ceil(r.total / r.pageSize));
         pager.innerHTML = (r.page > 1 ? '<button type="button" id="pdPrev">Anterior</button>' : '') +
           ' <span class="muted">Pág. ' + r.page + ' / ' + totalPages + '</span> ' +
