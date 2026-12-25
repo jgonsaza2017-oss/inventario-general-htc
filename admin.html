@@ -757,6 +757,8 @@
           </div>
           <p id="officeResult" role="status" style="white-space:pre-wrap"></p>
           <div id="officeUsersBox" style="margin-top:6px"></div>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid #dbe4f0"><h3>Validación digital · Duplas</h3><p class="muted">Confirma la existencia digital de duplas (incluyendo Duplas FC) sin registrarlas falsamente como pistoleo físico.</p><div class="row" style="margin-top:6px"><select id="duplasStore"><option value="OFICINA PRINCIPAL DIARIA">Oficina Principal Diaria</option></select><button id="loadDuplas">Cargar duplas</button><button id="selectAllDuplas">Seleccionar todas</button><button id="confirmDuplas" class="primary">Confirmar existencia digital</button></div><p id="duplasMsg" role="status"></p><div id="duplasList" style="max-height:220px;overflow:auto;margin-top:6px"></div></div>
+          <div id="adminInterveneBox" style="margin-top:10px;padding-top:10px;border-top:1px solid #dbe4f0" hidden><h3>Intervención administrativa excepcional</h3><p class="muted">Solo ADMIN. Registra o valida un serial excepcional con motivo y referencia de soporte sin ocupar cupo operativo.</p><div class="row" style="margin-top:6px"><select id="intStore"><option value="OFICINA PRINCIPAL DIARIA">Oficina Principal Diaria</option></select><input id="intSerial" placeholder="Serial / IMEI" style="max-width:170px"><input id="intEmpresa" placeholder="Empresa (opcional)" style="max-width:130px"><input id="intMotivo" placeholder="Motivo obligatorio" style="min-width:180px"><input id="intSoporte" placeholder="Ref. soporte / foto" style="min-width:160px"><button id="btnAdminIntervene" class="primary">Registrar intervención</button></div><p id="intMsg" role="status"></p></div>
         </div>
 
         <div class="card filebox" id="importBox">
@@ -767,6 +769,8 @@
             <button id="parse" class="primary">Verificar archivos</button>
             <button id="import" disabled>Cargar y activar</button>
             <button id="cancelStage">Cancelar preparación</button>
+            <button id="markTestBase">Clasificar como PRUEBAS</button>
+            <button id="markOfficialBase">Clasificar como OFICIAL</button>
             <button id="detachNational">Retirar base nacional de pruebas</button>
           </div>
           <div class="progress"><i id="uploadBar"></i></div>
@@ -996,6 +1000,10 @@
       $('accessBox').hidden = auth.rol !== 'ADMIN';
       $('resetBox').hidden = auth.rol !== 'ADMIN' || auth.empresas !== 'TODAS';
       $('chiefBox').hidden = auth.rol !== 'ADMIN' || auth.empresas !== 'TODAS';
+      if ($('adminInterveneBox')) $('adminInterveneBox').hidden = auth.rol !== 'ADMIN';
+      if ($('markTestBase')) $('markTestBase').hidden = auth.rol !== 'ADMIN';
+      if ($('markOfficialBase')) $('markOfficialBase').hidden = auth.rol !== 'ADMIN';
+      if ($('detachNational')) $('detachNational').hidden = auth.rol !== 'ADMIN';
       refresh();
     }
 
@@ -1508,6 +1516,22 @@
 
     function selects() {
       $('cutExcel').hidden = $('histStore').value !== 'BODEGA GENERAL';
+      if ($('duplasStore')) {
+        const prevD = $('duplasStore').value;
+        $('duplasStore').replaceChildren(
+          new Option('Oficina Principal Diaria', 'OFICINA PRINCIPAL DIARIA'),
+          ...data.tiendas.map(t => new Option(t.tienda, t.tienda))
+        );
+        if ([...$('duplasStore').options].some(o => o.value === prevD)) $('duplasStore').value = prevD;
+      }
+      if ($('intStore')) {
+        const prevI = $('intStore').value;
+        $('intStore').replaceChildren(
+          new Option('Oficina Principal Diaria', 'OFICINA PRINCIPAL DIARIA'),
+          ...data.tiendas.map(t => new Option(t.tienda, t.tienda))
+        );
+        if ([...$('intStore').options].some(o => o.value === prevI)) $('intStore').value = prevI;
+      }
       for (let id of ['histStore', 'actStore']) {
         let v = $(id).value;
         $(id).replaceChildren(...data.tiendas.map(t => new Option(t.tienda, t.tienda)));
@@ -2470,16 +2494,21 @@
     $('officeStatus').onclick = async () => {
       try {
         let r = await api('office_status');
-        $('officeResult').textContent = r.base
-          ? 'Base diaria guardada: ' +
-            fmt(r.base.total) +
-            ' unidades · ' +
-            money(r.base.costo) +
-            ' · ' +
-            r.base.empresas.join(', ')
-          : r.stage
-          ? 'Preparación pendiente: ' + r.stage.id
-          : 'Sin base diaria activa.';
+        if (r.base) {
+          let uList = (r.usuarios || []).map(u => u.usuario + ' (D' + u.dia + ' · ' + u.estado + ')').join(', ');
+          $('officeResult').textContent =
+            'Base diaria: ' + fmt(r.base.total) + ' unidades · ' + money(r.base.costo) +
+            ' · ' + r.base.empresas.join(', ') +
+            '\nEstado: ' + (r.estado || r.base.estado || 'ABIERTO_D4') +
+            (r.codigoD4 ? '\nCódigo D4: ' + r.codigoD4 : '') +
+            (r.codigoD5 ? ' · Código D5: ' + r.codigoD5 : '') +
+            (uList ? '\nUsuarios: ' + uList : '');
+          renderOfficeUsers();
+        } else {
+          $('officeResult').textContent = r.stage
+            ? 'Preparación pendiente: ' + r.stage.id
+            : 'Sin base diaria activa.';
+        }
       } catch (e) {
         $('officeResult').textContent = e.message;
       }
@@ -2516,7 +2545,7 @@
           fmt(r.base.total) +
           ' unidades · ' +
           money(r.base.costo) +
-          '. Pistoleo diario aún no conectado.';
+          '. Código D4: ' + r.base.codigo + ' · Código D5: ' + r.base.codigo5 + '.';
         officeParsed = null;
       } catch (e) {
         msg.textContent =
@@ -2640,6 +2669,167 @@
           $('uploadStatus').textContent = 'Base nacional retirada. Hojas de prueba conservadas; base diaria intacta.';
         } catch (e) {
           $('uploadStatus').textContent = e.message;
+        }
+      };
+    }
+
+  
+    // --- V25 Actualización Integral Definitiva ---
+    let currentDuplas = [];
+    if ($('loadDuplas')) {
+      $('loadDuplas').onclick = async () => {
+        const tienda = $('duplasStore').value;
+        const msg = $('duplasMsg');
+        const list = $('duplasList');
+        msg.textContent = 'Consultando duplas…';
+        try {
+          const r = await api('duplas_listar', { tienda });
+          currentDuplas = r.duplas || [];
+          list.replaceChildren();
+          if (!currentDuplas.length) {
+            msg.textContent = 'No se encontraron duplas en ' + tienda + '.';
+            return;
+          }
+          msg.textContent = fmt(currentDuplas.length) + ' dupla(s) encontrada(s) en ' + tienda + '.';
+          for (const d of currentDuplas) {
+            const label = document.createElement('label');
+            label.style.display = 'flex';
+            label.style.gap = '8px';
+            label.style.padding = '4px 2px';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.value = d.codigo;
+            cb.disabled = d.validadoDigital || d.pistoleado;
+            const estadoTxt = d.validadoDigital ? ' [Validado digitalmente]' : d.pistoleado ? ' [Pistoleado]' : ' [Pendiente]';
+            label.append(cb, document.createTextNode(d.empresa + ' · ' + d.serial + ' · ' + d.producto + ' (' + d.cantidad + ')' + estadoTxt));
+            if (d.validadoDigital && ['ADMIN', 'OPERADOR', 'JEFE_BODEGA'].includes(auth?.rol)) {
+              const rBtn = document.createElement('button');
+              rBtn.type = 'button';
+              rBtn.className = 'closeBtn';
+              rBtn.textContent = 'Revertir';
+              rBtn.style.marginLeft = 'auto';
+              rBtn.onclick = async ev => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                const motivo = prompt('Motivo obligatorio para revertir la validación digital de ' + d.serial + ':');
+                if (!motivo || motivo.trim().length < 3) return;
+                try {
+                  const rv = await api('duplas_revertir', { tienda, codigo: d.codigo, motivo: motivo.trim() });
+                  msg.textContent = 'Reversión digital registrada (' + rv.revertidas + ' unid.).';
+                  $('loadDuplas').click();
+                } catch (err) {
+                  msg.textContent = err.message;
+                }
+              };
+              label.append(rBtn);
+            }
+            list.append(label);
+          }
+        } catch (e) {
+          msg.textContent = e.message;
+        }
+      };
+    }
+    if ($('selectAllDuplas')) {
+      $('selectAllDuplas').onclick = () => {
+        const cbs = [...$('duplasList').querySelectorAll('input[type=checkbox]:not(:disabled)')];
+        const next = !cbs.every(x => x.checked);
+        cbs.forEach(x => (x.checked = next));
+      };
+    }
+    if ($('confirmDuplas')) {
+      $('confirmDuplas').onclick = async () => {
+        const tienda = $('duplasStore').value;
+        const codigos = [...$('duplasList').querySelectorAll('input[type=checkbox]:checked')].map(x => x.value);
+        if (!codigos.length) {
+          $('duplasMsg').textContent = 'Selecciona al menos una dupla pendiente.';
+          return;
+        }
+        if (!confirm('¿Confirmar existencia digital de ' + codigos.length + ' dupla(s) en ' + tienda + '? No se registrará como pistoleo físico.')) return;
+        try {
+          const r = await api('duplas_confirmar', { tienda, codigos });
+          $('duplasMsg').textContent = 'Existencia digital confirmada: ' + r.confirmadas + ' unidad(es).';
+          $('loadDuplas').click();
+        } catch (e) {
+          $('duplasMsg').textContent = e.message;
+        }
+      };
+    }
+    if ($('markTestBase')) {
+      $('markTestBase').onclick = async () => {
+        if (auth.rol !== 'ADMIN') {
+          $('uploadStatus').textContent = 'Permiso denegado: exclusivo del administrador.';
+          return;
+        }
+        if (!confirm('¿Clasificar la base nacional activa como PRUEBAS?')) return;
+        try {
+          const r = await api('clasificar_base_nacional', { tipo: 'PRUEBAS', confirmado: true });
+          $('uploadStatus').textContent = 'Base nacional ' + r.version + ' clasificada como PRUEBAS.';
+        } catch (e) {
+          if (/procedimiento excepcional|CONFIRMAR BASE PRUEBAS/i.test(e.message)) {
+            const conf = prompt(
+              'Esta base sin clasificar tiene actividad o jornadas cerradas.\n' +
+              'Si confirmas que corresponde a PRUEBAS (se creará respaldo verificado en Drive), escribe:\n' +
+              'CONFIRMAR BASE PRUEBAS'
+            );
+            if (conf !== 'CONFIRMAR BASE PRUEBAS') return;
+            const motivo = prompt('Indica el motivo de la clasificación excepcional (mínimo 5 caracteres):');
+            if (!motivo || motivo.trim().length < 5) return;
+            try {
+              const r2 = await api('clasificar_base_nacional', {
+                tipo: 'PRUEBAS',
+                confirmado: true,
+                excepcionAntigua: true,
+                confirmacion: conf,
+                motivo: motivo.trim()
+              });
+              $('uploadStatus').textContent =
+                'Base ' + r2.version + ' clasificada excepcionalmente como PRUEBAS. Respaldo: ' +
+                (r2.audit?.backupUrl || 'creado');
+            } catch (e2) {
+              $('uploadStatus').textContent = e2.message;
+            }
+          } else {
+            $('uploadStatus').textContent = e.message;
+          }
+        }
+      };
+    }
+    if ($('markOfficialBase')) {
+      $('markOfficialBase').onclick = async () => {
+        if (!confirm('¿Clasificar la base nacional activa como OFICIAL? Quedará protegida contra retiro de pruebas.')) return;
+        try {
+          const r = await api('clasificar_base_nacional', { tipo: 'OFICIAL', confirmado: true });
+          $('uploadStatus').textContent = 'Base nacional ' + r.version + ' clasificada como OFICIAL.';
+        } catch (e) {
+          $('uploadStatus').textContent = e.message;
+        }
+      };
+    }
+
+  
+    if ($('btnAdminIntervene')) {
+      $('btnAdminIntervene').onclick = async () => {
+        const msg = $('intMsg');
+        const tienda = $('intStore').value;
+        const serial = $('intSerial').value.trim();
+        const empresa = $('intEmpresa').value.trim();
+        const motivo = $('intMotivo').value.trim();
+        const soporte = $('intSoporte').value.trim();
+        if (!serial || motivo.length < 3 || !soporte) {
+          msg.textContent = 'Serial, motivo y referencia de soporte son obligatorios.';
+          return;
+        }
+        if (!confirm('¿Registrar intervención administrativa para ' + serial + ' en ' + tienda + '?')) return;
+        try {
+          const r = await api('intervencion_admin', { tienda, serial, empresa, motivo, soporte });
+          msg.textContent = 'Intervención registrada (' + r.id + ') por ' + r.usuario + '.';
+          $('intSerial').value = '';
+          $('intMotivo').value = '';
+          $('intSoporte').value = '';
+          await refresh();
+        } catch (e) {
+          msg.textContent = 'Error: ' + e.message;
         }
       };
     }
