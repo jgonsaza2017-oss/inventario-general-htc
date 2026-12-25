@@ -267,7 +267,7 @@
       height: 8px;
       border-radius: 8px;
       overflow: hidden;
-      background: #f0cbd1;
+      background: #e2e8f0;
       min-width: 55px;
     }
 
@@ -558,6 +558,59 @@
       }
     }
 
+
+    /* === V32 COMPLETO: Full-width compact layout & Power BI cards === */
+    .kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+    .costs { grid-template-columns: 2fr repeat(4, 1fr); gap: 8px; }
+    .panel-grid { grid-template-columns: minmax(0, 1fr); }
+    .pbi-header { background: #122a52; color: #fff; padding: 10px 14px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .pbi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+    .pbi-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    .pbi-kpi { background: #fff; border: 1px solid #dbe4f0; border-top: 4px solid #122a52; border-radius: 10px; padding: 10px 12px; }
+    .pbi-kpi small { font-size: 11px; color: #64748b; display: block; }
+    .pbi-kpi strong { font-size: 19px; color: #102544; }
+    .mgmt-grid { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: start; }
+    .mgmt-grid .filebox { max-width: 100%; }
+    .acc-state { border: 1px solid #dbe4f0; border-radius: 8px; margin: 5px 0; overflow: hidden; }
+    .acc-state summary { padding: 7px 10px; cursor: pointer; font-weight: 700; font-size: 12px; display: flex; justify-content: space-between; align-items: center; background: #f8fafc; }
+    .acc-state.st-activo summary { border-left: 4px solid #059669; color: #065f46; }
+    .acc-state.st-descanso summary { border-left: 4px solid #2563eb; color: #1e40af; }
+    .acc-state.st-almuerzo summary { border-left: 4px solid #0284c7; color: #075985; }
+    .acc-state.st-inactivo summary { border-left: 4px solid #dc2626; color: #991b1b; }
+    .acc-state.st-sin summary { border-left: 4px solid #94a3b8; color: #475569; }
+    .acc-body { padding: 6px 10px; display: grid; gap: 4px; }
+    .area-checks { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+    .area-checks label { display: flex; gap: 4px; align-items: center; cursor: pointer; }
+    @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .costs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mgmt-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 650px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    /* === V33 CORREGIDO: 6 acordeones Gestión, Familias desplegables, Hamburger móvil === */
+    .mgmt-acc { background: #fff; border: 1px solid #dbe4f0; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 6px rgba(16,37,68,0.06); }
+    .mgmt-acc > summary { cursor: pointer; list-style: none; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; color: #122a52; background: #f8fafc; }
+    .mgmt-acc > summary::-webkit-details-marker { display: none; }
+    .mgmt-acc > summary:hover { background: #eef3fa; }
+    .mgmt-acc > summary .acc-arrow { transition: transform .2s ease; font-size: 12px; color: #64748b; }
+    .mgmt-acc[open] > summary .acc-arrow { transform: rotate(90deg); }
+    .mgmt-acc[open] > summary { border-bottom: 1px solid #dbe4f0; background: #eef3fa; }
+    .mgmt-acc-body { padding: 14px 16px; display: grid; gap: 10px; }
+    .mgmt-subgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; align-items: start; }
+    .fam-acc { border: 1px solid #dbe4f0; border-radius: 8px; margin: 6px 0; overflow: hidden; background: #fff; }
+    .fam-acc > summary { cursor: pointer; padding: 9px 12px; background: #f8fafc; font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .fam-acc-body { padding: 8px 12px; }
+    .mob-menu-btn { display: none; background: #122a52; color: #fff; border: 0; border-radius: 8px; padding: 7px 11px; font-size: 18px; line-height: 1; cursor: pointer; }
+    @media (max-width: 650px) {
+      .mob-menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+      aside { position: fixed !important; top: 0; left: 0; bottom: 0; width: 250px; z-index: 1000; transform: translateX(-105%); transition: transform .22s ease; box-shadow: 4px 0 24px rgba(0,0,0,0.35); overflow-y: auto; }
+      aside.mob-open { transform: translateX(0); }
+      aside .bottom { display: block !important; }
+      body.mob-nav-open { overflow: hidden; }
+      .mgmt-acc-body { padding: 10px; }
+      .mgmt-subgrid { grid-template-columns: 1fr; }
+      .top { align-items: flex-start; }
+    }
+
+    @media print { .signs, .adm-doc-box { break-inside: avoid; page-break-inside: avoid; } }
+
     @media print {
       aside,
       .top,
@@ -629,9 +682,12 @@
 
     <main>
       <div class="top">
-        <div>
-          <h1 id="heading">Panel general · Seguimiento nacional</h1>
+        <div class="row">
+          <button type="button" id="mobMenuBtn" class="mob-menu-btn" aria-label="Abrir menú">☰</button>
+          <div>
+            <h1 id="heading">Panel general · Seguimiento nacional</h1>
           <small id="updated">Conectando…</small>
+          </div>
         </div>
         <div class="row">
           <a href="./index.html">Toma física</a>
@@ -689,46 +745,18 @@
               </table>
             </div>
           </div>
-          <div class="card">
-            <h2>Últimas lecturas confirmadas</h2>
-            <div id="feed" class="feed"></div>
-          </div>
+
         </div>
         <div class="card row" id="statusCounts"></div>
       </section>
 
       <section id="familias" class="view hidden">
-        <div class="charts">
-          <div class="card">
-            <h2>Avance por familia / subfamilia</h2>
-            <div id="familyChart"></div>
-          </div>
-          <div class="card">
-            <h2>Costo cruzado por región</h2>
-            <div id="regionChart"></div>
-          </div>
-        </div>
         <div class="card">
-          <h2>Detalle de familias y subfamilias</h2>
-          <div class="table">
-            <table>
-              <thead>
-                <tr>
-                  <th>Ubicación</th>
-                  <th>Empresa</th>
-                  <th>Familia</th>
-                  <th>Subfamilia</th>
-                  <th>Teórico</th>
-                  <th>Cruzado</th>
-                  <th>Pendiente</th><th>Faltante definitivo</th>
-                  <th>Costo</th>
-                  <th>Costo cruzado</th>
-                  <th>Valor venta</th>
-                </tr>
-              </thead>
-              <tbody id="familyRows"></tbody>
-            </table>
+          <div class="section-title">
+            <h2>Consulta detallada · Ubicación, Familia y Subfamilia</h2>
+            <small class="muted">Usa los filtros superiores para acotar la consulta</small>
           </div>
+          <div id="familyTree" style="margin-top:10px"></div>
         </div>
       </section>
 
@@ -741,137 +769,184 @@
       </section>
 
       <section id="archivos" class="view hidden">
-        <div class="card filebox" id="officePreviewBox">
-          <h2>Oficina Principal · Verificar inventario diario</h2>
-          <p class="muted">Verificación local de ZIP o XLS exportados. No activa ni modifica la base nacional ni las lecturas oficiales.</p>
-          <input id="officeFiles" type="file" accept=".zip,.xls,.html" multiple>
-          <button id="officePreview" class="primary">Verificar Oficina Principal</button>
-          <div class="row">
-            <button id="officeUpload" disabled>Cargar y activar base diaria</button>
-            <button id="officeStatus">Consultar base diaria</button>
-            <button id="officeMigrate">Recuperar inventario diario existente</button>
-            <button id="officeFinalize">Finalizar jornada diaria</button>
-            <button id="officeExcel10" class="primary">Descargar inventario diario completo</button>
-            <button id="officeDetach">Archivar inventario diario</button>
-            <button id="officeCancel">Cancelar preparación diaria</button>
-          </div>
-          <p id="officeResult" role="status" style="white-space:pre-wrap"></p>
-          <div id="officeUsersBox" style="margin-top:6px"></div>
-          <div style="margin-top:10px;padding-top:10px;border-top:1px solid #dbe4f0"><h3>Validación digital · Duplas</h3><p class="muted">Confirma la existencia digital de duplas (incluyendo Duplas FC) sin registrarlas falsamente como pistoleo físico.</p><div class="row" style="margin-top:6px"><select id="duplasStore"><option value="OFICINA PRINCIPAL DIARIA">Oficina Principal Diaria</option></select><button id="loadDuplas">Cargar duplas</button><button id="selectAllDuplas">Seleccionar todas</button><button id="confirmDuplas" class="primary">Confirmar existencia digital</button></div><p id="duplasMsg" role="status"></p><div id="duplasList" style="max-height:220px;overflow:auto;margin-top:6px"></div></div>
-          <div id="adminInterveneBox" style="margin-top:10px;padding-top:10px;border-top:1px solid #dbe4f0" hidden><h3>Intervención administrativa excepcional</h3><p class="muted">Solo ADMIN. Registra o valida un serial excepcional con motivo y referencia de soporte sin ocupar cupo operativo.</p><div class="row" style="margin-top:6px"><select id="intStore"><option value="OFICINA PRINCIPAL DIARIA">Oficina Principal Diaria</option></select><input id="intSerial" placeholder="Serial / IMEI" style="max-width:170px"><input id="intEmpresa" placeholder="Empresa (opcional)" style="max-width:130px"><input id="intMotivo" placeholder="Motivo obligatorio" style="min-width:180px"><input id="intSoporte" placeholder="Ref. soporte / foto" style="min-width:160px"><button id="btnAdminIntervene" class="primary">Registrar intervención</button></div><p id="intMsg" role="status"></p></div>
-        </div>
-
-        <div class="card filebox" id="importBox">
-          <h2>Cargar base teórica</h2>
-          <p class="muted">Selecciona uno o varios ZIP exportados del sistema. Puedes verificar una o cuatro empresas (o cualquier cantidad intermedia). La activación es acumulativa: incorpora empresas o ubicaciones nuevas conservando los inventarios, lecturas y accesos anteriores.</p>
-          <input id="files" type="file" accept=".zip,.xls,.html" multiple>
-          <div class="row">
-            <button id="parse" class="primary">Verificar archivos</button>
-            <button id="import" disabled>Cargar y activar</button>
-            <button id="cancelStage">Cancelar preparación</button>
-            <button id="markTestBase">Clasificar como PRUEBAS</button>
-            <button id="markOfficialBase">Clasificar como OFICIAL</button>
-            <button id="detachNational">Retirar base nacional de pruebas</button>
-          </div>
-          <div class="progress"><i id="uploadBar"></i></div>
-          <p id="uploadStatus" class="statusline"></p>
-          <div id="fileSummary"></div>
-          <details id="bodegaMap" hidden>
-            <summary>Ubicaciones que corresponden a Bodega General</summary>
-            <p class="muted">Selecciona únicamente las sucursales del sistema que son físicamente la bodega. Se conservan la empresa y sucursal original.</p>
-            <div id="bodegaOptions" style="max-height:200px;overflow:auto"></div>
+        <div class="mgmt-grid">
+          <!-- 1. Inventario diario -->
+          <details class="mgmt-acc">
+            <summary><span>📅 Inventario diario <small class="muted" style="font-weight:400">· Carga, verificación, consulta, descarga, finalización y archivo</small></span><span class="acc-arrow">▶</span></summary>
+            <div class="mgmt-acc-body" id="officePreviewBox">
+              <p class="muted">Verificación local de ZIP o XLS exportados. No activa ni modifica la base nacional ni las lecturas oficiales.</p>
+              <input id="officeFiles" type="file" accept=".zip,.xls,.html" multiple>
+              <div class="row">
+                <button id="officePreview" class="primary">Verificar Oficina Principal</button>
+                <button id="officeUpload" disabled>Cargar y activar base diaria</button>
+                <button id="officeStatus">Consultar base diaria</button>
+                <button id="officeFinalize">Finalizar jornada diaria</button>
+                <button id="officeExcel10" class="primary">Descargar inventario diario completo</button>
+                <button id="officeDetach">Archivar inventario diario</button>
+                <button id="officeCancel">Cancelar preparación diaria</button>
+              </div>
+              <p id="officeResult" role="status" style="white-space:pre-wrap"></p>
+              <div id="officeUsersBox" style="margin-top:4px"></div>
+            </div>
           </details>
-        </div>
 
-        <div class="card">
-          <h2>Histórico de jornadas</h2>
-          <p class="muted">Día 4 y día 5 conservados por separado. Descarga de registros confirmados (CSV compatible con Excel).</p>
-          <div class="row">
-            <select id="histStore"></select>
-            <select id="histDay">
-              <option value="4">Jornada 4 · toma inicial</option>
-              <option value="5">Jornada 5 · conciliación</option>
-              <option value="0">Consolidado de eventos</option>
-              <option value="6">Resultado por producto</option>
-            </select>
-            <button id="export">Descargar CSV histórico</button>
-            <button id="diffExcel" class="primary">Descargar Excel de diferencias</button>
-            <button id="cutExcel" hidden>Excel corte físico de bodega</button>
-          </div>
-          <div class="row" style="margin-top:8px;padding-top:8px;border-top:1px solid #dbe4f0">
-            <select id="consScope" title="Alcance del Excel consolidado de 10 hojas">
-              <option value="TIENDA">Consolidado por tienda / ubicación</option>
-              <option value="EMPRESA:CDL">Consolidado por empresa · CDL</option>
-              <option value="EMPRESA:HYC">Consolidado por empresa · HYC</option>
-              <option value="EMPRESA:TYC">Consolidado por empresa · TYC</option>
-              <option value="EMPRESA:LTE">Consolidado por empresa · LTE</option>
-              <option value="NACIONAL">Consolidado general nacional (4 empresas)</option>
-            </select>
-            <button id="consExcelBtn" class="primary">Descargar Excel consolidado</button>
-          </div>
-          <p id="histMsg"></p>
-        </div>
+          <!-- 2. Inventario nacional -->
+          <details class="mgmt-acc">
+            <summary><span>🏢 Inventario nacional <small class="muted" style="font-weight:400">· Carga acumulativa, verificación y activación de bases</small></span><span class="acc-arrow">▶</span></summary>
+            <div class="mgmt-acc-body" id="importBox">
+              <p class="muted">Selecciona uno o varios ZIP exportados del sistema. Puedes verificar una o cuatro empresas (o cualquier cantidad intermedia). La activación es acumulativa.</p>
+              <input id="files" type="file" accept=".zip,.xls,.html" multiple>
+              <div class="row">
+                <button id="parse" class="primary">Verificar archivos</button>
+                <button id="import" disabled>Cargar y activar</button>
+                <button id="cancelStage">Cancelar preparación</button>
+              </div>
+              <div class="progress"><i id="uploadBar"></i></div>
+              <p id="uploadStatus" class="statusline"></p>
+              <div id="fileSummary"></div>
+              <details id="bodegaMap" hidden>
+                <summary>Ubicaciones que corresponden a Bodega General</summary>
+                <p class="muted">Selecciona únicamente las sucursales del sistema que son físicamente la bodega.</p>
+                <div id="bodegaOptions" style="max-height:200px;overflow:auto"></div>
+              </details>
+            </div>
+          </details>
 
-        <div class="card" id="accessBox">
-          <h2>Accesos y equipos por ubicación</h2>
-          <p class="muted">Un código por ubicación física y jornada. Configura 1, 2 o 3 personas por ubicación, de forma individual o masiva.</p>
-          <div class="row">
-            <button id="getAccess">Consultar códigos</button>
-            <button id="allAccess">Seleccionar todas</button>
-            <select id="newCupo">
-              <option value="1">1 persona</option>
-              <option value="2">2 personas</option>
-              <option value="3" selected>3 personas</option>
-            </select>
-            <button id="setCupo">Asignar cantidad de auditores</button>
-            <button id="exportAccess">Descargar códigos CSV</button>
-          </div>
-          <div class="table">
-            <table>
-              <thead>
-                <tr>
-                  <th>Selección</th>
-                  <th>Ubicación</th>
-                  <th>Código día 4</th>
-                  <th>Código día 5</th>
-                  <th>Cupo</th>
-                </tr>
-              </thead>
-              <tbody id="accessRows"></tbody>
-            </table>
-          </div>
-        </div>
+          <!-- 3. Reportes e histórico -->
+          <details class="mgmt-acc">
+            <summary><span>📊 Reportes e histórico <small class="muted" style="font-weight:400">· Consolidados de 10 hojas, CSV históricos y diferencias</small></span><span class="acc-arrow">▶</span></summary>
+            <div class="mgmt-acc-body">
+              <p class="muted">Día 4 y día 5 conservados por separado. Descarga de registros confirmados y consolidados de 10 hojas.</p>
+              <div class="row">
+                <select id="histStore"></select>
+                <select id="histDay">
+                  <option value="4">Jornada 4 · toma inicial</option>
+                  <option value="5">Jornada 5 · conciliación</option>
+                  <option value="0">Consolidado de eventos</option>
+                  <option value="6">Resultado por producto</option>
+                </select>
+                <button id="export">Descargar CSV histórico</button>
+                <button id="diffExcel" class="primary">Descargar Excel de diferencias</button>
+                <button id="cutExcel" hidden>Excel corte físico de bodega</button>
+              </div>
+              <div class="row" style="margin-top:6px;padding-top:8px;border-top:1px solid #dbe4f0">
+                <select id="consScope" title="Alcance del Excel consolidado de 10 hojas">
+                  <option value="TIENDA">Consolidado por tienda / ubicación</option>
+                  <option value="EMPRESA:CDL">Consolidado por empresa · CDL</option>
+                  <option value="EMPRESA:HYC">Consolidado por empresa · HYC</option>
+                  <option value="EMPRESA:TYC">Consolidado por empresa · TYC</option>
+                  <option value="EMPRESA:LTE">Consolidado por empresa · LTE</option>
+                  <option value="NACIONAL">Consolidado nacional — Todas las empresas cargadas</option>
+                </select>
+                <button id="consExcelBtn" class="primary">Descargar Excel consolidado</button>
+              </div>
+              <p id="histMsg"></p>
+            </div>
+          </details>
 
-        <div class="card" id="chiefBox" hidden>
-          <h2>Accesos del dashboard</h2>
-          <p class="muted">Crea un código privado individual. Operador: carga y Excel. Invitado: solo visualización.</p>
-          <div class="row">
-            <input id="chiefName" placeholder="Nombre completo" value="Andrés Medina">
-            <select id="dashboardRole">
-              <option value="OPERADOR">Operador</option>
-              <option value="LECTURA">Solo visualización</option>
-            </select>
-            <button id="createChief">Crear acceso</button>
-          </div>
-          <p id="chiefMsg" role="status"></p>
-        </div>
+          <!-- 4. Usuarios y accesos -->
+          <details class="mgmt-acc">
+            <summary><span>👥 Usuarios y accesos <small class="muted" style="font-weight:400">· Códigos por ubicación, cupos y accesos del dashboard</small></span><span class="acc-arrow">▶</span></summary>
+            <div class="mgmt-acc-body">
+              <div id="accessBox">
+                <h3>Accesos y equipos por ubicación</h3>
+                <p class="muted">Un código por ubicación física y jornada. Configura 1, 2 o 3 personas por ubicación.</p>
+                <div class="row" style="margin:6px 0">
+                  <button id="getAccess">Consultar códigos</button>
+                  <button id="allAccess">Seleccionar todas</button>
+                  <select id="newCupo" style="max-width:130px">
+                    <option value="1">1 persona</option>
+                    <option value="2">2 personas</option>
+                    <option value="3" selected>3 personas</option>
+                  </select>
+                  <button id="setCupo">Asignar cantidad de personal</button>
+                  <button id="exportAccess">Descargar códigos CSV</button>
+                </div>
+                <div class="table">
+                  <table>
+                    <thead>
+                      <tr><th>Selección</th><th>Ubicación</th><th>Código día 4</th><th>Código día 5</th><th>Cupo</th></tr>
+                    </thead>
+                    <tbody id="accessRows"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div id="chiefBox" style="padding-top:10px;border-top:1px solid #dbe4f0" hidden>
+                <h3>Accesos del dashboard</h3>
+                <p class="muted">Crea un código privado individual. Operador: carga y Excel. Invitado: solo visualización.</p>
+                <div class="row" style="margin-top:6px">
+                  <input id="chiefName" placeholder="Nombre completo" value="Andrés Medina" style="max-width:260px">
+                  <select id="dashboardRole" style="max-width:200px">
+                    <option value="OPERADOR">Operador</option>
+                    <option value="LECTURA">Solo visualización</option>
+                  </select>
+                  <button id="createChief" class="primary">Crear acceso</button>
+                </div>
+                <p id="chiefMsg" role="status"></p>
+              </div>
+            </div>
+          </details>
 
-        <div class="card" id="resetBox" hidden>
-          <h2>Reinicio de pruebas</h2>
-          <p class="muted">Solo antes del 4 de enero de 2027. Cierra todas las sesiones y verifica que no queden lecturas por enviar. Se creará primero una copia de respaldo del libro en Drive; comprueba sus permisos. Las hojas antiguas no se modifican.</p>
-          <div class="row">
-            <button id="resetTests">Reiniciar pruebas (conservar base)</button>
-            <button id="resetAll" style="color:#b91c1c">Reinicio completo (quitar base activa)</button>
-            <button id="resetResume">Consultar / continuar reinicio</button>
-          </div>
-          <p id="resetStatus" class="statusline" aria-live="polite"></p>
-          <a id="resetBackup" target="_blank" rel="noopener noreferrer" hidden>Abrir respaldo en Drive</a>
-        </div>
+          <!-- 5. Validaciones especiales -->
+          <details class="mgmt-acc">
+            <summary><span>✅ Validaciones especiales <small class="muted" style="font-weight:400">· Validación digital de duplas e intervención administrativa</small></span><span class="acc-arrow">▶</span></summary>
+            <div class="mgmt-acc-body">
+              <div>
+                <h3>Validación digital · Duplas</h3>
+                <p class="muted">Confirma la existencia digital de duplas (incluyendo Duplas FC) sin registrarlas como pistoleo físico.</p>
+                <div class="row" style="margin-top:6px">
+                  <select id="duplasStore" style="max-width:260px"><option value="OFICINA PRINCIPAL DIARIA">Oficina Principal Diaria</option></select>
+                  <button id="loadDuplas">Cargar duplas</button>
+                  <button id="selectAllDuplas">Seleccionar todas</button>
+                  <button id="confirmDuplas" class="primary">Confirmar existencia digital</button>
+                </div>
+                <p id="duplasMsg" role="status"></p>
+                <div id="duplasList" style="max-height:220px;overflow:auto;margin-top:6px"></div>
+              </div>
+              <div id="adminInterveneBox" style="padding-top:10px;border-top:1px solid #dbe4f0" hidden>
+                <h3>Intervención administrativa excepcional</h3>
+                <p class="muted">Solo ADMIN. Registra o valida un serial excepcional con motivo y referencia de soporte.</p>
+                <div class="row" style="margin-top:6px">
+                  <select id="intStore" style="max-width:220px"><option value="OFICINA PRINCIPAL DIARIA">Oficina Principal Diaria</option></select>
+                  <input id="intSerial" placeholder="Serial / IMEI" style="max-width:170px">
+                  <input id="intEmpresa" placeholder="Empresa (opcional)" style="max-width:140px">
+                  <input id="intMotivo" placeholder="Motivo obligatorio" style="min-width:180px">
+                  <input id="intSoporte" placeholder="Ref. soporte / foto" style="min-width:160px">
+                  <button id="btnAdminIntervene" class="primary">Registrar intervención</button>
+                </div>
+                <p id="intMsg" role="status"></p>
+              </div>
+            </div>
+          </details>
 
-        <div class="card" id="regionBox">
-          <h2>Clasificación regional</h2>
-          <p class="muted">Asigna Bogotá o Regionales según el maestro real de ubicaciones. No se infiere por nombre.</p>
-          <div id="regionRows"></div>
+          <!-- 6. Configuración avanzada -->
+          <details class="mgmt-acc">
+            <summary><span>⚙️ Configuración avanzada <small class="muted" style="font-weight:400">· Clasificación regional, bases, recuperación, retiro y reinicios</small></span><span class="acc-arrow">▶</span></summary>
+            <div class="mgmt-acc-body">
+              <div class="row">
+                <button id="officeMigrate">Recuperar inventario diario existente</button>
+                <button id="markTestBase">Clasificar como PRUEBAS</button>
+                <button id="markOfficialBase">Clasificar como OFICIAL</button>
+                <button id="detachNational">Retirar base nacional de pruebas</button>
+              </div>
+              <div id="resetBox" style="padding-top:10px;border-top:1px solid #dbe4f0" hidden>
+                <h3>Reinicio de pruebas</h3>
+                <p class="muted">Solo antes del 4 de enero de 2027. Crea copia de respaldo en Drive; las hojas antiguas no se modifican.</p>
+                <div class="row" style="margin-top:6px">
+                  <button id="resetTests">Reiniciar pruebas (conservar base)</button>
+                  <button id="resetAll" style="color:#b91c1c">Reinicio completo (quitar base activa)</button>
+                  <button id="resetResume">Consultar / continuar reinicio</button>
+                </div>
+                <p id="resetStatus" class="statusline" aria-live="polite"></p>
+                <a id="resetBackup" target="_blank" rel="noopener noreferrer" hidden>Abrir respaldo en Drive</a>
+              </div>
+              <div id="regionBox" style="padding-top:10px;border-top:1px solid #dbe4f0">
+                <h3>Clasificación regional</h3>
+                <p class="muted">Asigna Bogotá o Regionales según el maestro real de ubicaciones.</p>
+                <div id="regionRows"></div>
+              </div>
+            </div>
+          </details>
         </div>
       </section>
 
@@ -923,6 +998,29 @@
             <button id="makeAct">Generar acta</button>
             <button id="print">Imprimir / PDF</button>
           </div>
+          <div class="no-print" style="margin-top:10px;padding:10px;border:1px solid #dbe4f0;border-radius:8px;background:#f8fafc">
+            <div class="row" style="margin-bottom:6px">
+              <input id="sigResp" placeholder="Responsable del conteo (opcional)" style="max-width:210px">
+              <input id="sigLider" placeholder="Líder de tienda (opcional)" style="max-width:210px">
+              <input id="sigSup" placeholder="Supervisor (opcional)" style="max-width:210px">
+              <input id="sigDir" placeholder="Director comercial (opcional)" style="max-width:210px">
+              <input id="sigGer" placeholder="Gerente general (opcional)" style="max-width:210px">
+            </div>
+            <div class="row">
+              <select id="actAdminState" style="max-width:280px">
+                <option value="SIN_NOVEDADES">Estado administrativo: Sin novedades pendientes</option>
+                <option value="CON_NOVEDADES">Estado administrativo: Con novedades pendientes de gestión</option>
+              </select>
+              <div id="actAdminAreas" class="area-checks">
+                <span class="muted">Áreas:</span>
+                <label><input type="checkbox" class="actAreaChk" value="Logística" disabled> Logística</label>
+                <label><input type="checkbox" class="actAreaChk" value="Financiera" disabled> Financiera</label>
+                <label><input type="checkbox" class="actAreaChk" value="Profinanciera" disabled> Profinanciera</label>
+                <label><input type="checkbox" class="actAreaChk" value="Otra área" disabled> Otra área</label>
+              </div>
+              <input id="actAdminObs" placeholder="Observaciones documentales (opcional)" style="flex:1;min-width:220px">
+            </div>
+          </div>
           <div id="actContent"></div>
         </div>
       </section>
@@ -935,6 +1033,7 @@
     'use strict';
 
     const API_URL = window.INVGN_API_URL || '';
+    const SHOW_SALE_PRICES = false; // Configuración sencilla: cambiar a true para mostrar indicadores de venta
     const $ = id => document.getElementById(id),
       esc = x =>
         String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
@@ -1207,7 +1306,7 @@
         ['Pendientes', fmt(a.pendientes), 'amber'],
         ['Faltantes definitivos', fmt(a.definitivos), 'red'],
         ['Sobrantes', fmt(a.sobrantes), 'amber'],
-        ['Avance general', p.toFixed(2) + '%', 'green']
+        ['Avance general', p.toFixed(2) + '%', p>=100?'green':p>=90?'green':p>=50?'amber':p>0?'red':'muted']
       ]
         .map(
           ([n, v, c]) =>
@@ -1216,8 +1315,8 @@
         .join('');
 
       $('costs').innerHTML =
-        '<div class="card"><small>Avance nacional</small><div class="bar bigbar"><i style="width:' +
-        p +
+        '<div class="card"><small>Avance nacional</small><div class="bar bigbar"><i style="background:' + (p>=100?'#16a34a':p>=90?'#65a30d':p>=50?'#ea580c':p>0?'#dc2626':'#94a3b8') + ';width:' +
+        Math.min(100, Math.max(0, p)) +
         '%"></i></div><small>' +
         fmt(a.cruzados) +
         ' cruzadas / ' +
@@ -1286,37 +1385,71 @@
           d.className = 'detailsrow';
           let cell = document.createElement('td');
           cell.colSpan = 12;
-          let us = data.auditores.filter(u => u.tienda === t.tienda);
+          let us = data.auditores.filter(u => u.tienda === t.tienda && !/\((Digital|Reversión Digital|Admin)\)/i.test(String(u.auditor || '')));
+          const stateGroups = { activo: [], descanso: [], almuerzo: [], inactivo: [], sin: [] };
           for (let u of us) {
-            let b = document.createElement('div');
-            b.className = 'aud';
-            let s = document.createElement('span');
-            s.innerHTML =
-              '<b>' +
-              esc(u.auditor) +
-              '</b> · ' +
-              (u.conectado ? 'Sesión abierta' : 'Salió: ' + esc(u.motivo || '—')) +
-              ' · ' +
-              fmt(u.unidades) +
-              ' unid. · último lote: ' +
-              fmt(u.ultimo_lote) +
-              ' · Última lectura: ' +
-              (u.ultima_ts ? new Date(u.ultima_ts).toLocaleTimeString('es-CO') : '—');
-            b.append(s);
-            if (auth.rol === 'ADMIN' && u.conectado && u.sesionId) {
-              let x = document.createElement('button');
-              x.textContent = 'Liberar';
-              x.onclick = () =>
-                act(
-                  'desbloquear_sesion',
-                  { tienda: t.tienda, sesionId: u.sesionId, confirmado: true },
-                  '¿Confirmaste que ' + u.auditor + ' no tiene lecturas pendientes en su dispositivo?'
-                );
-              b.append(x);
-            }
-            cell.append(b);
+            const mot = String(u.motivo || '').toUpperCase();
+            if (u.conectado) stateGroups.activo.push(u);
+            else if (mot.includes('ALMUERZO')) stateGroups.almuerzo.push(u);
+            else if (mot.includes('DESCANSO')) stateGroups.descanso.push(u);
+            else if (u.unidades > 0 || u.motivo) stateGroups.inactivo.push(u);
+            else stateGroups.sin.push(u);
           }
-          if (!us.length) cell.textContent = 'Sin usuarios registrados';
+          const grpMeta = [
+            ['activo', 'st-activo', 'Activo'],
+            ['descanso', 'st-descanso', 'Descanso'],
+            ['almuerzo', 'st-almuerzo', 'Almuerzo'],
+            ['inactivo', 'st-inactivo', 'Inactivo / Jornada finalizada'],
+            ['sin', 'st-sin', 'Sin iniciar']
+          ];
+          const accWrap = document.createElement('div');
+          for (const [k, cls, label] of grpMeta) {
+            const arr = stateGroups[k];
+            if (!arr.length) continue;
+            const det = document.createElement('details');
+            det.className = 'acc-state ' + cls;
+            const sumEl = document.createElement('summary');
+            sumEl.innerHTML = '<span>' + label + '</span><span>' + arr.length + '</span>';
+            det.append(sumEl);
+            const body = document.createElement('div');
+            body.className = 'acc-body';
+            for (const u of arr) {
+              const row = document.createElement('div');
+              row.className = 'aud';
+              const sp = document.createElement('span');
+              sp.innerHTML = '<b>' + esc(u.auditor) + '</b> · ' + esc(t.empresa) + ' · ' + fmt(u.unidades) + ' unid.' +
+                (u.ultima_ts ? ' · Últ. act.: ' + new Date(u.ultima_ts).toLocaleTimeString('es-CO') : '') +
+                (!u.conectado && u.motivo ? ' · ' + esc(u.motivo) : '');
+              row.append(sp);
+              if (auth.rol === 'ADMIN' && u.conectado && u.sesionId) {
+                const btn = document.createElement('button');
+                btn.textContent = 'Liberar';
+                btn.onclick = () => act('desbloquear_sesion', { tienda: t.tienda, sesionId: u.sesionId, confirmado: true }, '¿Confirmaste que ' + u.auditor + ' no tiene lecturas pendientes en su dispositivo?');
+                row.append(btn);
+              }
+              body.append(row);
+            }
+            det.append(body);
+            accWrap.append(det);
+          }
+          if (us.length) cell.append(accWrap);
+          else {
+            const emptyP = document.createElement('p');
+            emptyP.className = 'muted';
+            emptyP.textContent = 'Sin personal de inventario registrado en esta ubicación.';
+            cell.append(emptyP);
+          }
+          const recentLoc = data.auditores.filter(u => u.tienda === t.tienda && u.ultima_ts).sort((x, y) => y.ultima_ts - x.ultima_ts).slice(0, 5);
+          if (recentLoc.length) {
+            const rDet = document.createElement('details');
+            rDet.className = 'acc-state st-sin';
+            rDet.innerHTML = '<summary><span>Últimas lecturas registradas (' + recentLoc.length + ')</span><span>▸</span></summary>' +
+              '<div class="acc-body">' + recentLoc.map(u =>
+                '<div class="aud"><span><b>' + esc(u.auditor) + '</b> · ' + new Date(u.ultima_ts).toLocaleTimeString('es-CO') +
+                ' · +' + fmt(u.ultimo_lote || 0) + ' último lote · ' + fmt(u.unidades || 0) + ' acum.</span></div>'
+              ).join('') + '</div>';
+            cell.append(rDet);
+          }
           if (t.otraUbicacion) {
             let note = document.createElement('p');
             note.className = 'amber';
@@ -1384,27 +1517,9 @@
         }
       }
 
-      $('feed').innerHTML =
-        data.auditores
-          .filter(x => ts.some(t => t.tienda === x.tienda) && x.ultima_ts)
-          .sort((a, b) => b.ultima_ts - a.ultima_ts)
-          .slice(0, 8)
-          .map(
-            u =>
-              '<div><small>' +
-              new Date(u.ultima_ts).toLocaleTimeString('es-CO') +
-              '</small><p><b>' +
-              esc(u.auditor) +
-              '</b> · ' +
-              '+' +
-              fmt(u.ultimo_lote) +
-              ' último lote · ' +
-              fmt(u.unidades) +
-              ' acum.</p><small>' +
-              esc(u.tienda) +
-              '</small></div>'
-          )
-          .join('') || '<small>Sin registros.</small>';
+      if ($('feed')) {
+        $('feed').innerHTML = '';
+      }
 
       $('statusCounts').innerHTML =
         '<b>Estado de ubicaciones:</b> <span class="green">Cerradas ' +
@@ -1425,100 +1540,108 @@
         a.push(f);
         groups.set(k, a);
       }
-      $('familyChart').innerHTML =
-        [...groups]
-          .map(([n, x]) => {
-            let m = sum(x);
-            return (
-              '<div class="chartrow"><span>' +
-              esc(n) +
-              '</span>' +
-              bar(pct(m)) +
-              '<span>' +
-              fmt(m.cruzados) +
-              ' / ' +
-              fmt(m.teorico) +
-              '</span></div>'
-            );
-          })
-          .join('') || '<small>Sin coincidencias.</small>';
+      const famTreeEl = $('familyTree');
+      if (famTreeEl) {
+        const byStore = new Map();
+        for (const r of rows) {
+          if (!byStore.has(r.tienda)) byStore.set(r.tienda, new Map());
+          const fMap = byStore.get(r.tienda);
+          if (!fMap.has(r.familia)) fMap.set(r.familia, []);
+          fMap.get(r.familia).push(r);
+        }
+        famTreeEl.innerHTML = [...byStore].sort(([x], [y]) => x.localeCompare(y)).map(([stName, fMap]) => {
+          const stAll = [...fMap.values()].flat();
+          const sm = sum(stAll);
+          const fHtml = [...fMap].sort(([x], [y]) => x.localeCompare(y)).map(([famName, subRows]) => {
+            const fm = sum(subRows);
+            const subTable = '<div class="table"><table><thead><tr><th>Empresa</th><th>Subfamilia</th><th class="num">Teórico</th><th class="num">Cruzado</th><th class="num">Pendiente</th><th class="num">Falt. def.</th><th class="num">Costo</th><th class="num">Avance</th>' + (SHOW_SALE_PRICES ? '<th class="num">Venta</th>' : '') + '</tr></thead><tbody>' +
+              subRows.map(sr => {
+                const pend = sr.cerrado ? 0 : sr.faltantes;
+                const fdef = sr.cerrado ? sr.faltantes : 0;
+                const sp = sr.teorico ? (100 * sr.cruzados / sr.teorico) : 0;
+                return '<tr><td>' + esc(sr.empresa) + '</td><td>' + esc(sr.subfamilia) + '</td><td class="num">' + fmt(sr.teorico) + '</td><td class="num green">' + fmt(sr.cruzados) + '</td><td class="num amber">' + fmt(pend) + '</td><td class="num red">' + fmt(fdef) + '</td><td class="num">' + money(sr.costo_total) + '</td><td class="num">' + sp.toFixed(2) + '%</td>' + (SHOW_SALE_PRICES ? '<td class="num">' + money(sr.venta_total) + '</td>' : '') + '</tr>';
+              }).join('') + '</tbody></table></div>';
+            return '<details class="fam-acc"><summary><span>' + esc(famName) + '</span><span class="muted">Teó: ' + fmt(fm.teorico) + ' · Cruz: ' + fmt(fm.cruzados) + ' · ' + pct(fm).toFixed(2) + '%</span></summary><div class="fam-acc-body">' + subTable + '</div></details>';
+          }).join('');
+          return '<details class="fam-acc"><summary><span><b>' + esc(stName) + '</b></span><span class="muted">Teó: ' + fmt(sm.teorico) + ' · Cruz: ' + fmt(sm.cruzados) + ' · Costo: ' + money(sm.costo_total) + ' · ' + pct(sm).toFixed(2) + '%</span></summary><div class="fam-acc-body">' + fHtml + '</div></details>';
+        }).join('') || '<p class="muted">Sin coincidencias para los filtros actuales.</p>';
+      }
 
-      let regions = [...new Set(rows.map(r => r.zona))];
-      $('regionChart').innerHTML = regions
-        .map(n => {
-          let m = sum(rows.filter(x => x.zona === n));
-          return (
-            '<div class="chartrow"><span>' +
-            esc(n) +
-            '</span>' +
-            bar(m.costo_total ? (100 * m.costo_cruzado) / m.costo_total : 0) +
-            '<span>' +
-            money(m.costo_cruzado) +
-            '</span></div><small>Teórico ' +
-            money(m.costo_total) +
-            '</small>'
-          );
-        })
-        .join('');
+      // === V32 COMPLETO: Dashboard Ejecutivo estilo Power BI en Tiendas HTC ===
+      const byFam = new Map(), bySub = new Map(), byEmp = new Map(), byReg = new Map();
+      for (let f of rows) {
+        for (let [mp, key] of [[byFam, f.familia], [bySub, f.subfamilia], [byEmp, f.empresa], [byReg, f.zona]]) {
+          const cur = mp.get(key) || { teorico: 0, cruzados: 0, costo_total: 0, costo_cruzado: 0 };
+          cur.teorico += num(f.teorico); cur.cruzados += num(f.cruzados);
+          cur.costo_total += num(f.costo_total); cur.costo_cruzado += num(f.costo_cruzado);
+          mp.set(key, cur);
+        }
+      }
+      const rankStores = [...ts].sort((x, y) => pct(tm(y)) - pct(tm(x)));
+      const miniBars = (mp, limit = 8) => [...mp].sort((x, y) => y[1].teorico - x[1].teorico).slice(0, limit)
+        .map(([k, v]) => '<div class="chartrow"><span>' + esc(k) + '</span>' + bar(pct(v)) + '<span class="num">' + fmt(v.teorico) + ' · ' + pct(v).toFixed(2) + '%</span></div>').join('') || '<small class="muted">Sin datos.</small>';
+      const costBars = (mp, limit = 8) => [...mp].sort((x, y) => y[1].costo_total - x[1].costo_total).slice(0, limit)
+        .map(([k, v]) => '<div class="chartrow"><span>' + esc(k) + '</span>' + bar(v.costo_total ? 100 * v.costo_cruzado / v.costo_total : 0) + '<span class="num">' + money(v.costo_total) + '</span></div>').join('') || '<small class="muted">Sin datos.</small>';
 
-      $('familyRows').innerHTML = rows
-        .slice(0, 3000)
-        .map(
-          r =>
-            '<tr>' +
-            [
-              r.tienda,
-              r.empresa,
-              r.familia,
-              r.subfamilia,
-              fmt(r.teorico),
-              fmt(r.cruzados),
-              fmt(r.cerrado ? 0 : r.faltantes), fmt(r.cerrado ? r.faltantes : 0),
-              money(r.costo_total),
-              money(r.costo_cruzado),
-              money(r.venta_total)
-            ]
-              .map(x => '<td>' + esc(x) + '</td>')
-              .join('') +
-            '</tr>'
-        )
-        .join('');
-
-      $('storeComposition').innerHTML = ts
-        .map(t => {
-          let f = rows.filter(x => x.tienda === t.tienda);
-          let m = sum(f);
-          return (
-            '<details class="card" style="margin:7px 0"><summary><b>' +
-            esc(t.tienda) +
-            '</b> · ' +
-            fmt(m.teorico) +
-            ' unid. · Costo ' +
-            money(m.costo_total) +
-            ' · Venta ' +
-            money(m.venta_total) +
-            '</summary><div class="table"><table><thead><tr><th>Empresa</th><th>Familia / Subfamilia</th><th>Teórico</th><th>Pendiente</th><th>Faltante definitivo</th><th>Costo</th><th>Venta</th></tr></thead><tbody>' +
-            f
-              .map(
-                x =>
-                  '<tr>' +
-                  [
-                    x.empresa,
-                    x.familia + ' / ' + x.subfamilia,
-                    fmt(x.teorico),
-                    fmt(x.cerrado ? 0 : x.faltantes), fmt(x.cerrado ? x.faltantes : 0),
-                    money(x.costo_total),
-                    money(x.venta_total)
-                  ]
-                    .map(y => '<td>' + esc(y) + '</td>')
-                    .join('') +
-                  '</tr>'
-              )
-              .join('') +
-            '</tbody></table></div></details>'
-          );
-        })
-        .join('');
+      const pbiHtml =
+        '<div class="pbi-header"><b>Dashboard Ejecutivo · HTC AuditPro</b><small style="color:#dbeafe">' + ts.length + ' ubicación(es) · Avance ' + pct(a).toFixed(2) + '%</small></div>' +
+        '<div class="pbi-kpis" style="margin:10px 0">' +
+        [['Teórico', fmt(a.teorico)], ['Cruzados', fmt(a.cruzados)], ['Pendientes', fmt(a.pendientes)], ['Faltantes definitivos', fmt(a.definitivos)], ['Sobrantes', fmt(a.sobrantes)], ['Costo teórico', money(a.costo_total)], ['Costo cruzado', money(a.costo_cruzado)], ['Avance', pct(a).toFixed(2) + '%']]
+          .map(([l, v]) => '<div class="pbi-kpi"><small>' + l + '</small><strong>' + v + '</strong></div>').join('') +
+        '</div>' +
+        (() => {
+          const famSorted = [...byFam].sort((x, y) => y[1].teorico - x[1].teorico);
+          const famTotal = famSorted.reduce((s, [, v]) => s + v.teorico, 0) || 1;
+          const famCostTotal = famSorted.reduce((s, [, v]) => s + v.costo_total, 0) || 1;
+          const pal = ['#122a52', '#2563eb', '#087b50', '#ea580c', '#7c3aed', '#0d9488', '#d97706', '#64748b'];
+          let off = 0;
+          const slices = famSorted.slice(0, 6).map(([k, v], i) => {
+            const p = (v.teorico / famTotal) * 100;
+            const dash = (p / 100) * 100;
+            const seg = '<circle r="15.915" cx="21" cy="21" fill="transparent" stroke="' + pal[i % pal.length] + '" stroke-width="6" stroke-dasharray="' + dash.toFixed(2) + ' ' + (100 - dash).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '"></circle>';
+            off += dash;
+            return { k, v, p, color: pal[i % pal.length], seg };
+          });
+          const donutSvg = '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">' +
+            '<svg viewBox="0 0 42 42" style="width:128px;height:128px;transform:rotate(-90deg)">' +
+            '<circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#e2e8f0" stroke-width="6"></circle>' +
+            slices.map(s => s.seg).join('') +
+            '</svg><div style="font-size:12px;display:grid;gap:4px">' +
+            slices.map(s => '<div><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:' + s.color + ';margin-right:6px"></span><b>' + esc(s.k) + '</b>: ' + fmt(s.v.teorico) + ' (' + s.p.toFixed(1) + '%)</div>').join('') +
+            '</div></div>';
+          const costPropBars = [...byFam].sort((x, y) => y[1].costo_total - x[1].costo_total).slice(0, 8)
+            .map(([k, v]) => {
+              const w = (100 * v.costo_total) / famCostTotal;
+              return '<div class="chartrow"><span>' + esc(k) + '</span><div class="bar"><i style="width:' + w.toFixed(2) + '%;background:#2563eb"></i></div><span class="num">' + money(v.costo_total) + ' (' + w.toFixed(1) + '%)</span></div>';
+            }).join('') || '<small class="muted">Sin datos.</small>';
+          const regCostTotal = [...byReg.values()].reduce((s, v) => s + v.costo_total, 0) || 1;
+          const regPropBars = [...byReg].sort((x, y) => y[1].costo_total - x[1].costo_total)
+            .map(([k, v]) => {
+              const w = (100 * v.costo_total) / regCostTotal;
+              return '<div class="chartrow"><span>' + esc(k) + '</span><div class="bar"><i style="width:' + w.toFixed(2) + '%;background:#122a52"></i></div><span class="num">' + money(v.costo_total) + ' (' + w.toFixed(1) + '%)</span></div>';
+            }).join('') || '<small class="muted">Sin datos.</small>';
+          return '<div class="pbi-grid">' +
+            '<div class="card"><h3>Composición por familia (dona)</h3>' + donutSvg + '</div>' +
+            '<div class="card"><h3>Distribución de costo por familia</h3>' + costPropBars + '</div>' +
+            '<div class="card"><h3>Principales subfamilias (avance)</h3>' + miniBars(bySub, 8) + '</div>' +
+            (byEmp.size > 1 ? '<div class="card"><h3>Comparativo por empresa</h3>' + miniBars(byEmp, 8) + '</div>' : '') +
+            '<div class="card"><h3>Resumen financiero por región</h3>' + regPropBars + '</div>' +
+            '<div class="card"><h3>Avance por región</h3>' + miniBars(byReg, 8) + '</div>' +
+            '</div>';
+        })() +
+        '<details class="card" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Ranking de tiendas por avance (' + rankStores.length + ')</summary>' +
+        rankStores.map((t, idx) => '<div class="chartrow"><span>' + (idx + 1) + '. ' + esc(t.tienda) + '</span>' + bar(pct(tm(t))) + '<span class="num">' + pct(tm(t)).toFixed(2) + '%</span></div>').join('') +
+        '</details>' +
+        '<details class="card" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Detalle por ubicación (' + ts.length + ')</summary>' +
+        ts.map(t => {
+          let f = rows.filter(x => x.tienda === t.tienda), m = sum(f);
+          return '<details style="margin:6px 0;border:1px solid #dbe4f0;border-radius:8px;padding:6px"><summary><b>' + esc(t.tienda) + '</b> · ' + fmt(m.teorico) + ' unid. · Costo ' + money(m.costo_total) + (SHOW_SALE_PRICES ? ' · Venta ' + money(m.venta_total) : '') + '</summary><div class="table"><table><thead><tr><th>Empresa</th><th>Familia / Subfamilia</th><th>Teórico</th><th>Pendiente</th><th>Faltante definitivo</th><th>Costo</th>' + (SHOW_SALE_PRICES ? '<th>Venta</th>' : '') + '</tr></thead><tbody>' +
+            f.map(x => '<tr>' + [x.empresa, x.familia + ' / ' + x.subfamilia, fmt(x.teorico), fmt(x.cerrado ? 0 : x.faltantes), fmt(x.cerrado ? x.faltantes : 0), money(x.costo_total), ...(SHOW_SALE_PRICES ? [money(x.venta_total)] : [])].map(y => '<td>' + esc(y) + '</td>').join('') + '</tr>').join('') +
+            '</tbody></table></div></details>';
+        }).join('') +
+        '</details>';
+      $('storeComposition').innerHTML = pbiHtml;
+      document.querySelectorAll('.sale-col').forEach(el => { el.hidden = !SHOW_SALE_PRICES; });
     }
 
     async function act(action, body, msg) {
@@ -2422,12 +2545,35 @@
           ' teórico · ' +
           fmt(d.cruzados) +
           ' cruzado · ' +
-          fmt(d.faltantes) +
-          ' pendiente/faltante · ' +
+          fmt(d.fisico || 0) +
+          ' físico · ' +
+          fmt(d.digitales || 0) +
+          ' digital · ' +
+          fmt(d.estado.startsWith('CERRADO') ? 0 : d.faltantes) +
+          ' pendientes · ' +
+          fmt(d.estado.startsWith('CERRADO') ? d.faltantes : 0) +
+          ' faltantes definitivos · ' +
           fmt(d.sobrantes) +
-          ' sobrante.</p><div class="signs">' +
-          ['Responsable del conteo', 'Líder de tienda', 'Supervisor', 'Director comercial', 'Gerente general']
-            .map(x => '<div>' + x + '</div>')
+          ' sobrante.</p>' +
+          '<div style="margin-top:12px;padding:10px;border:1px solid #cbd5e1;border-radius:8px">' +
+          '<h3>Estado administrativo del inventario</h3>' +
+          '<p>' + ($('actAdminState')?.value === 'CON_NOVEDADES'
+            ? 'Con novedades pendientes de gestión · Área: <b>' + esc([...document.querySelectorAll('.actAreaChk:checked')].map(c=>c.value).join(', ') || 'Sin área seleccionada') + '</b>'
+            : 'Sin novedades pendientes') + '</p>' +
+          ($('actAdminObs')?.value?.trim() ? '<p><b>Observaciones:</b> ' + esc($('actAdminObs').value.trim()) + '</p>' : '') +
+          (d.estado.startsWith('CERRADO')
+            ? '<p class="muted" style="margin-top:6px">Se deja constancia de la finalización del proceso de toma física y conciliación del inventario. Los resultados quedan sujetos a la gestión posterior de las novedades administrativas y ajustes correspondientes por parte de las áreas responsables identificadas en la presente acta.</p>'
+            : '') +
+          '</div>' +
+          '<div class="signs">' +
+          [
+            ['Responsable del conteo', $('sigResp')?.value?.trim() || ''],
+            ['Líder de tienda', $('sigLider')?.value?.trim() || ''],
+            ['Supervisor', $('sigSup')?.value?.trim() || ''],
+            ['Director comercial', $('sigDir')?.value?.trim() || ''],
+            ['Gerente general', $('sigGer')?.value?.trim() || '']
+          ]
+            .map(([role, name]) => '<div><b>' + role + '</b>' + (name ? '<br>' + esc(name) : '') + '</div>')
             .join('') +
           '</div>';
       } catch (e) {
@@ -2435,12 +2581,34 @@
       }
     };
 
+    if ($('actAdminState')) {
+      $('actAdminState').onchange = () => {
+        const dis = $('actAdminState').value !== 'CON_NOVEDADES'; document.querySelectorAll('.actAreaChk').forEach(c => { c.disabled = dis; if (dis) c.checked = false; });
+      };
+    }
+
     $('print').onclick = () => {
       if ($('actContent').textContent) window.print();
     };
 
     $('famFilter').hidden = true;
     $('subFilter').hidden = true;
+
+    // === Menú hamburguesa móvil ===
+    if ($('mobMenuBtn')) {
+      const asideEl = document.querySelector('aside');
+      $('mobMenuBtn').onclick = () => {
+        const openNow = asideEl.classList.toggle('mob-open');
+        document.body.classList.toggle('mob-nav-open', openNow);
+      };
+      document.querySelectorAll('nav button').forEach(b => {
+        b.addEventListener('click', () => {
+          asideEl.classList.remove('mob-open');
+          document.body.classList.remove('mob-nav-open');
+        });
+      });
+    }
+
     if (auth) show();
     setInterval(refresh, 30000);
 
@@ -2603,6 +2771,7 @@
         ]);
         downloadBytes(bytes, 'Consolidado_10Hojas_' + tienda.replace(/[^\p{L}\p{N}]+/gu, '_') + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         el.textContent = 'Excel de 10 hojas generado correctamente.';
+        setTimeout(() => { if (el.textContent === 'Excel de 10 hojas generado correctamente.') el.textContent = ''; }, 4000);
       } catch (e) {
         el.textContent = 'Error Excel 10 hojas: ' + e.message;
       }
