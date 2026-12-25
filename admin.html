@@ -609,6 +609,16 @@
       .top { align-items: flex-start; }
     }
 
+
+    /* === V34 DEFINITIVA: Monitor nacional 4 estados & Análisis por producto === */
+    .staff-nat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 10px; }
+    .staff-nat-btn { border-radius: 10px; padding: 10px 12px; font-weight: 800; font-size: 13px; display: flex; justify-content: space-between; align-items: center; border: 1px solid transparent; cursor: pointer; }
+    .staff-nat-btn.sn-online { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+    .staff-nat-btn.sn-break { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+    .staff-nat-btn.sn-lunch { background: #f0f9ff; color: #075985; border-color: #bae6fd; }
+    .staff-nat-btn.sn-off { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+    .staff-nat-list { margin-top: 8px; display: grid; gap: 6px; }
+
     @media print { .signs, .adm-doc-box { break-inside: avoid; page-break-inside: avoid; } }
 
     @media print {
@@ -676,7 +686,7 @@
       </nav>
       <div class="bottom">
         <div id="who"></div>
-        <button id="logout">Salir</button>
+        <button id="logout" style="margin-top:8px;width:100%;background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.28)">Cerrar sesión</button>
       </div>
     </aside>
 
@@ -696,7 +706,7 @@
         </div>
       </div>
 
-      <div class="filters" id="filters">
+      <details id="analysisFilters" class="mgmt-acc" style="margin-bottom:4px"><summary><span id="analysisFiltersLabel">🔎 Filtros de análisis (0 activos)</span><span class="acc-arrow">▶</span></summary><div class="mgmt-acc-body"><div class="filters" id="filters">
         <div id="empFilter"></div>
         <div id="regFilter"></div>
         <div id="storeFilter"></div>
@@ -707,7 +717,8 @@
           <option value="4">Día 4</option>
         </select>
         <input id="search" placeholder="Buscar tienda…">
-      </div>
+        <button type="button" id="clearAnalysisFilters" class="closeBtn">Limpiar filtros</button>
+      </div></div></details>
 
       <p id="notice" class="statusline" role="status"></p>
 
@@ -766,6 +777,22 @@
           <p class="muted">Utiliza los filtros superiores para comparar tiendas y empresas. Los costos corresponden a la base teórica.</p>
           <div id="storeComposition"></div>
         </div>
+        <details id="prodDiffSection" class="mgmt-acc" style="margin-top:10px">
+          <summary><span>🔍 Análisis de inventario y diferencias por producto <small class="muted" style="font-weight:400">· Consulta bajo demanda con paginación</small></span><span class="acc-arrow">▶</span></summary>
+          <div class="mgmt-acc-body">
+            <div class="row">
+              <input id="pdSearch" placeholder="Buscar marca, producto o referencia…" style="min-width:220px;flex:1">
+              <select id="pdEmp" style="max-width:140px"><option value="">Todas las empresas</option><option value="CDL">CDL</option><option value="HYC">HYC</option><option value="TYC">TYC</option><option value="LTE">LTE</option></select>
+              <select id="pdReg" style="max-width:150px"><option value="">Todas las regiones</option><option value="BOGOTA">BOGOTA</option><option value="REGIONALES">REGIONALES</option></select>
+              <select id="pdEstado" style="max-width:155px"><option value="">Todos los estados</option><option value="CRUZADO">Completamente cruzados</option><option value="PENDIENTE">Pendientes</option><option value="FALTANTE">Faltantes definitivos</option><option value="SOBRANTE">Sobrantes</option></select>
+              <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px"><input type="checkbox" id="pdVerTodas"> Todas las ubicaciones</label>
+              <button type="button" id="pdQueryBtn" class="primary">Consultar inventario</button>
+            </div>
+            <p id="pdMsg" class="muted"></p>
+            <div id="pdTableWrap" class="table"></div>
+            <div class="row" id="pdPager" style="justify-content:flex-end"></div>
+          </div>
+        </details>
       </section>
 
       <section id="archivos" class="view hidden">
@@ -1640,7 +1667,32 @@
             '</tbody></table></div></details>';
         }).join('') +
         '</details>';
-      $('storeComposition').innerHTML = pbiHtml;
+      // === V34: Monitor Nacional del Personal de Inventario (4 estados siempre visibles) ===
+      const natStaff = (data.auditores || []).filter(u => !/\((Digital|Reversión Digital|Admin)\)/i.test(String(u.auditor || '')));
+      const natG = { online: [], descanso: [], almuerzo: [], off: [] };
+      for (const u of natStaff) {
+        const mot = String(u.motivo || '').toUpperCase();
+        if (u.conectado) natG.online.push(u);
+        else if (mot.includes('ALMUERZO')) natG.almuerzo.push(u);
+        else if (mot.includes('DESCANSO')) natG.descanso.push(u);
+        else natG.off.push(u);
+      }
+      const natCard = (cls, label, arr, stTxt) =>
+        '<details style="flex:1;min-width:190px"><summary class="staff-nat-btn ' + cls + '"><span>' + label + '</span><span>' + arr.length + '</span></summary>' +
+        '<div class="staff-nat-list">' + (arr.length ? arr.map(u =>
+          '<div class="aud"><span><b>' + esc(u.auditor) + '</b> · ' + esc(u.tienda || '') + ' · ' + stTxt + ' · ' + fmt(u.unidades || 0) + ' unid.' +
+          (u.ultima_ts ? ' · ' + new Date(u.ultima_ts).toLocaleTimeString('es-CO') : '') + '</span></div>'
+        ).join('') : '<small class="muted">0 personas en este estado.</small>') + '</div></details>';
+      const natMonHtml = '<div class="card" style="margin-top:10px"><h3>Monitor nacional del personal de inventario</h3>' +
+        '<div class="staff-nat-grid">' +
+        natCard('sn-online', 'En línea', natG.online, 'En línea') +
+        natCard('sn-break', 'En descanso', natG.descanso, 'En descanso') +
+        natCard('sn-lunch', 'En almuerzo', natG.almuerzo, 'En almuerzo') +
+        natCard('sn-off', 'Inactivos / Finalizados', natG.off, 'Inactivo / Finalizado') +
+        '</div></div>';
+
+      $('storeComposition').innerHTML = pbiHtml + natMonHtml;
+      updateFilterBadge();
       document.querySelectorAll('.sale-col').forEach(el => { el.hidden = !SHOW_SALE_PRICES; });
     }
 
@@ -1896,7 +1948,7 @@
             let g = groupName(s);
             if (!groups.has(g)) groups.set(g, []);
             let val = decimal(co);
-            let row = [e, s, serial, prod, cat, fam, sub, 1, val, decimal(ve), plu];
+            let row = [e, s, serial, prod, cat, fam, sub, 1, val, decimal(ve), plu, marca || '', ref || ''];
             groups.get(g).push(row);
             originalRows.push(row);
             rows++;
@@ -2333,7 +2385,7 @@
           throw Error('Serial, cantidad o duplicado inválido en ' + site);
         }
         seen.add(serial);
-        rows.push([e, site, serial, prod, cat, fam, sub, 1, decimal(co), decimal(ve), plu]);
+        rows.push([e, site, serial, prod, cat, fam, sub, 1, decimal(co), decimal(ve), plu, marca || '', ref || '']);
       }
       if (!rows.length) throw Error('No hay registros de Bodega General para ' + e);
       return { empresa: e, rows, leidos: read };
@@ -2609,6 +2661,74 @@
       });
     }
 
+
+    // === V34: Actualizar contador de filtros de análisis ===
+    function updateFilterBadge() {
+      const lbl = $('analysisFiltersLabel');
+      if (!lbl) return;
+      let n = 0;
+      for (const k of ['empFilter', 'regFilter', 'storeFilter', 'famFilter', 'subFilter']) {
+        if (sets[k] !== null) n++;
+      }
+      if ($('search')?.value?.trim()) n++;
+      if ($('jornada')?.value === '4') n++;
+      lbl.textContent = '🔎 Filtros de análisis (' + n + ' activo' + (n === 1 ? '' : 's') + ')';
+    }
+
+    // === V34: Análisis de diferencias por producto (bajo demanda) ===
+    let pdPage = 1;
+    async function loadProdDiff(page = 1) {
+      pdPage = page;
+      const msg = $('pdMsg'), wrap = $('pdTableWrap'), pager = $('pdPager');
+      if (!msg || !wrap) return;
+      msg.textContent = 'Consultando diferencias por producto…';
+      try {
+        const r = await api('diferencias_producto', {
+          empresa: $('pdEmp')?.value || '',
+          region: $('pdReg')?.value || '',
+          estado: $('pdEstado')?.value || '',
+          verTodas: Boolean($('pdVerTodas')?.checked),
+          q: $('pdSearch')?.value?.trim() || '',
+          page,
+          pageSize: 40
+        });
+        if (!r.rows.length) {
+          msg.textContent = 'Sin resultados para los filtros aplicados.';
+          wrap.innerHTML = '';
+          pager.innerHTML = '';
+          return;
+        }
+        msg.textContent = 'Mostrando ' + r.rows.length + ' de ' + fmt(r.total) + ' referencia(s) · Página ' + r.page;
+        wrap.innerHTML = '<table><thead><tr><th>Marca</th><th>Producto</th><th>Referencia</th><th class="num">Teórico</th><th class="num">Cruzado</th><th class="num">Pend.</th><th class="num">Falt. def.</th><th class="num">Costo unit.</th><th class="num">Costo dif.</th><th class="num">Exist./Dif.</th></tr></thead><tbody>' +
+          r.rows.map(row => {
+            const cu = row.costosMultiples ? 'Varios' : (row.costoUnitario != null ? money(row.costoUnitario) : '—');
+            return '<tr><td>' + esc(row.marca) + '</td><td><details><summary style="cursor:pointer">' + esc(row.producto) + '</summary><div style="padding:4px 0;font-size:11px">' +
+              (row.detalle || []).map(dt => '<div>' + (dt.sinExistenciaTeorica && !dt.sobrantes ? '<span class="muted">[Sin existencia teórica]</span> ' : '') + esc(dt.tienda) + ' (' + esc(dt.empresa) + ') · Teó: ' + fmt(dt.teorico) + ' · Cruz: ' + fmt(dt.cruzado) + ' · Pend: ' + fmt(dt.pendientes) + ' · Falt. def.: ' + fmt(dt.faltantesDef) + ' · ' + money(dt.costoDif) + '</div>').join('') +
+              '</div></details></td><td>' + esc(row.referencia) + '</td><td class="num">' + fmt(row.teorico) + '</td><td class="num green">' + fmt(row.cruzado) + '</td><td class="num amber">' + fmt(row.pendientes) + '</td><td class="num red">' + fmt(row.faltantesDef) + '</td><td class="num amber">' + fmt(row.sobrantes || 0) + '</td><td class="num">' + cu + '</td><td class="num red">' + money(row.costoTotalDif) + '</td><td class="num">' + (row.tiendasConExistencia ?? 0) + '/' + row.tiendasAfectadas + '</td></tr>';
+          }).join('') + '</tbody></table>';
+        const totalPages = Math.max(1, Math.ceil(r.total / r.pageSize));
+        pager.innerHTML = (r.page > 1 ? '<button type="button" id="pdPrev">Anterior</button>' : '') +
+          ' <span class="muted">Pág. ' + r.page + ' / ' + totalPages + '</span> ' +
+          (r.page < totalPages ? '<button type="button" id="pdNext">Siguiente</button>' : '');
+        if ($('pdPrev')) $('pdPrev').onclick = () => loadProdDiff(r.page - 1);
+        if ($('pdNext')) $('pdNext').onclick = () => loadProdDiff(r.page + 1);
+      } catch (e) {
+        msg.textContent = 'Error: ' + e.message;
+      }
+    }
+
+    if ($('clearAnalysisFilters')) {
+      $('clearAnalysisFilters').onclick = () => {
+        for (const k of ['empFilter', 'regFilter', 'storeFilter', 'famFilter', 'subFilter']) sets[k] = null;
+        if ($('search')) $('search').value = '';
+        if ($('jornada')) $('jornada').value = '0';
+        buildFilters();
+        render();
+      };
+    }
+
+    if ($('pdQueryBtn')) $('pdQueryBtn').onclick = () => loadProdDiff(1);
+
     if (auth) show();
     setInterval(refresh, 30000);
 
@@ -2653,7 +2773,7 @@
             if (seen.has(k)) throw Error('Serial duplicado: ' + k);
             seen.add(k);
             cost += decimal(c[11]);
-            officeRows.push([e, site, serial, c[3], c[4], c[7], c[8], 1, decimal(c[11]), decimal(c[13]), c[2]]);
+            officeRows.push([e, site, serial, c[3], c[4], c[7], c[8], 1, decimal(c[11]), decimal(c[13]), c[2], c[5] || '', c[6] || '']);
             n++;
           }
           total += n;
