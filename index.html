@@ -495,7 +495,63 @@ const GAP = 85, IDLE = 220;
 let serialIndex=new Map(),pendingUnknown='',captureBusy=false;
 function rebuildCatalog(){serialIndex=new Map();for(let p of state.base){if(!serialIndex.has(p.serial))serialIndex.set(p.serial,[]);serialIndex.get(p.serial).push(p)}}
 function validUnknown(code){return code.length>=10&&code.length<=20&&/^[\p{L}\p{N}±-]+$/u.test(code)}
-function beep(ok){try{let ac=new (window.AudioContext||window.webkitAudioContext)(),o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=ok?850:230;g.gain.value=.07;o.start();o.stop(ac.currentTime+.12);o.onended=()=>ac.close()}catch(e){}}
+function beep(ok) {
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const now = ac.currentTime;
+
+    if (ok) {
+      // Aprobado: Opción 4 — doble tono ascendente (850 Hz + 1200 Hz)
+      [[850, 0, 0.08], [1200, 0.105, 0.11]].forEach(([freq, offset, dur]) => {
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(freq, now + offset);
+        g.gain.setValueAtTime(0.001, now + offset);
+        g.gain.linearRampToValueAtTime(0.28, now + offset + 0.008);
+        g.gain.linearRampToValueAtTime(0.001, now + offset + dur);
+        o.connect(g);
+        g.connect(ac.destination);
+        o.start(now + offset);
+        o.stop(now + offset + dur + 0.01);
+      });
+      setTimeout(() => ac.close(), 300);
+    } else {
+      // Error / duplicado: Opción 6 — doble golpe tipo stack (220, 233, 440, 660 Hz)
+      const freqs = [220, 233, 440, 660];
+      const weights = [0.35, 0.30, 0.25, 0.20];
+      const curve = new Float32Array(256);
+      for (let i = 0; i < 256; i++) {
+        const x = (i * 2) / 255 - 1;
+        curve[i] = Math.tanh(x * 2.2);
+      }
+      const shaper = ac.createWaveShaper();
+      shaper.curve = curve;
+      shaper.connect(ac.destination);
+
+      [[0, 0.15], [0.23, 0.20]].forEach(([offset, dur]) => {
+        const master = ac.createGain();
+        master.gain.setValueAtTime(0.001, now + offset);
+        master.gain.linearRampToValueAtTime(0.55, now + offset + 0.006);
+        master.gain.linearRampToValueAtTime(0.001, now + offset + dur);
+        master.connect(shaper);
+
+        freqs.forEach((f, idx) => {
+          const o = ac.createOscillator();
+          const wg = ac.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(f, now + offset);
+          wg.gain.value = weights[idx];
+          o.connect(wg);
+          wg.connect(master);
+          o.start(now + offset);
+          o.stop(now + offset + dur + 0.01);
+        });
+      });
+      setTimeout(() => ac.close(), 500);
+    }
+  } catch (e) {}
+}
 
 let needsReason = false, lastKey = 0, lastValue = '', idleTimer = 0;
 function normalCode(v) { return String(v ?? '').trim().toUpperCase().replace(/\s/g, ''); }
